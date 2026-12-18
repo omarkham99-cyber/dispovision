@@ -4,3 +4,4 @@
 /assets/data.js
 /_site/
 .DS_Store
+dns-before-*.json

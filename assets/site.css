@@ -36,6 +36,7 @@ html[data-em-tab="dispovision"] .dvv{display:block}
 .ft__in{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:center;justify-content:space-between}
 .ft a{color:#111;text-decoration:none;margin-right:22px}
 .ft a:hover,.ft a:focus-visible{text-decoration:underline}
+.ft a.ft__cp{margin-right:0;text-decoration:underline}
 
 /* lens page */
 .lp{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:56px;padding-top:20px;padding-bottom:72px;align-items:start}
