@@ -63,6 +63,11 @@ function mirror(html, {title, canonical}) {
              .replace(/\b(href|src|action|poster|data-src|data-href|data-url)=(["'])\/(?!\/)/g, '$1=$2' + STORE + '/')
              .replace(/url\((["']?)\/(?!\/)/g, 'url($1' + STORE + '/');
   html = html.split(mark).join('');
+  // 3b. the menu has one option, Color Precision, which goes back to the store's main page (Owen 12-19): in the top bar and in the phone's drawer menu
+  { let bars = 0, drawer = 0;
+    html = html.replace(/<ul class="site-nav">[\s\S]*?<\/ul>(\s*<\/nav>)/g, (all, close) => '<ul class="site-nav">' + (bars++ ? '' : '<li class="site-nav__item"><a href="' + STORE + '/" class="site-nav__link"><span class="site-nav__title">Color Precision</span></a></li>') + '</ul>' + close);
+    html = html.replace(/(<ul class="drawer__nav menu-mobile-footer-content">)[\s\S]*?(<\/ul>\s*<ul class="menu-mobile-footer drawer__nav">)/, (all, open, close) => { drawer++; return open + '<li class="drawer__nav-item"><a href="' + STORE + '/" class="drawer__nav-link drawer__nav-link--top-level">Color Precision</a></li>' + close; });
+    if (bars !== 2 || drawer !== 1) throw new Error('the menu changed shape: ' + bars + ' bars, ' + drawer + ' drawer'); }
   // 4. this page's own name and address
   html = html.replace(/<title>[\s\S]*?<\/title>/, '<title>' + title + '</title>')
              .replace(/<link rel="canonical"[^>]*>/, '<link rel="canonical" href="' + canonical + '">')
