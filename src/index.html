@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en" data-em-tab="dispovision">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DispoVision</title>
+<meta name="description" content="A disposable film camera lens, rehoused in a high-quality 3D print. It gives your photos the nostalgic, lo-fi look of a disposable film camera.">
+<link rel="canonical" href="https://dispovision.com/">
+<meta property="og:title" content="DispoVision">
+<meta property="og:description" content="A disposable film camera lens for your mirrorless camera.">
+<meta property="og:image" content="https://cdn.shopify.com/s/files/1/0950/1632/1317/files/dvv-sony-a7-classic-black.jpg?v=20261218b&width=1200">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="icon" href="{{ICON}}">
+<link rel="stylesheet" href="assets/site.css?v={{V}}">
+</head>
+<body>
+<header class="hd"><div class="wrap hd__in"><a class="wm" href="./">DispoVision</a><a class="hd__link" href="lens/">Pre-order</a></div></header>
+<main>
+  <section class="wrap intro">
+    <div>
+      <h1 class="intro__h">DispoVision</h1>
+      <p class="intro__p">A disposable film camera lens, rehoused in a high-quality 3D print. It gives your photos the nostalgic, lo-fi look of a disposable film camera.</p>
+      <div class="intro__buy"><a class="btn btn-theme" href="lens/">Pre-order</a><span class="intro__price" id="price"></span></div>
+    </div>
+    <img class="intro__img" id="hero" alt="DispoVision Classic Black lens" width="900" height="900">
+  </section>
+  <section class="wrap row"><h2 class="row__h">Classic</h2><div class="cards" id="classic"></div></section>
+  <section class="wrap row"><h2 class="row__h">Eyeball</h2><div class="cards" id="eyeball"></div></section>
+  <!--VIEWER-->
+</main>
+<footer class="ft"><div class="wrap ft__in"><span>DispoVision is sold through Color Precision.</span><span><a href="https://www.colorprecision.com/pages/contact">Contact</a><a href="https://www.colorprecision.com/pages/return-policy">Return Policy</a><a href="https://www.colorprecision.com/pages/privacy">Privacy</a><a href="https://www.colorprecision.com/pages/terms">Terms</a></span></div></footer>
+<script src="assets/data.js?v={{V}}"></script>
+<script src="assets/site.js?v={{V}}"></script>
+<script>
+(function () {
+  var D = window.DV, S = window.DVsite;
+  var first = function (color) { return D.lens.filter(function (v) { return v.c === color; })[0]; };
+  var hero = document.getElementById('hero'), h = first(D.colors[0].name);
+  hero.srcset = S.img(h.img, 600) + ' 600w, ' + S.img(h.img, 1000) + ' 1000w'; hero.sizes = '(max-width: 991px) 340px, 520px'; hero.src = S.img(h.img, 1000);
+  D.colors.forEach(function (c) {
+    var v = first(c.name), a = document.createElement('a');
+    a.className = 'card'; a.href = 'lens/?color=' + encodeURIComponent(c.name);
+    var im = document.createElement('img'); im.className = 'card__img'; im.loading = 'lazy'; im.width = 400; im.height = 400; im.alt = 'DispoVision ' + c.name;
+    im.srcset = S.img(v.img, 300) + ' 300w, ' + S.img(v.img, 500) + ' 500w'; im.sizes = '(max-width: 480px) 45vw, (max-width: 991px) 30vw, 190px'; im.src = S.img(v.img, 500);
+    var n = document.createElement('span'); n.className = 'card__name'; n.textContent = c.short;
+    a.appendChild(im); a.appendChild(n); document.getElementById(c.kind).appendChild(a);
+  });
+  var price = document.getElementById('price'); price.textContent = S.money(D.lensPrice);
+  S.live().then(function (L) { if (!L) return; var p = L.lens[D.lens[0].id]; if (p) price.textContent = S.money(p); });
+})();
+</script>
+</body>
+</html>

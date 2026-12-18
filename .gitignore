@@ -1,0 +1,6 @@
+# made by build.mjs
+/index.html
+/lens/
+/assets/data.js
+/_site/
+.DS_Store
