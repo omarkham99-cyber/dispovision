@@ -1,32 +1,166 @@
-/* dispovision.com: prices in the visitor's currency, from the Color Precision store's public storefront interface (no key). */
+/* dispovision.com: the pages are copies of the Color Precision store's pages (see build.mjs). This script does the three things
+   a copy on another address cannot get from the store's own scripts:
+   1. prices in the visitor's currency (the copy is printed in US dollars),
+   2. Pre-order puts the lens (and caps) in a cart kept through the store's public Storefront API, then opens this site's cart page,
+   3. links to the store open in the same tab, as they do on the store. */
 window.DVsite = (function () {
-  var D = window.DV, job = null;
-  // The store prices by country. The store itself is not on this page to tell us the visitor's country, so ask Cloudflare's
-  // plain "where am I" text file; any trouble and the store's own default (US dollars) is shown.
-  function country() {
-    try { var c = sessionStorage.getItem('dv-country'); if (c) return Promise.resolve(c); } catch (e) {}
-    return fetch('https://www.cloudflare.com/cdn-cgi/trace').then(function (r) { return r.text(); }).then(function (t) {
-      var m = t.match(/^loc=([A-Z]{2})$/m), c = m ? m[1] : 'US';
-      try { sessionStorage.setItem('dv-country', c); } catch (e) {}
-      return c;
-    }).catch(function () { return 'US'; });
+  var D = window.DV, root = document.documentElement;
+
+  // ---------- money, written the way the store writes it in each currency ----------
+  function fmt(amount, currency) {
+    var f = D.formats[currency] || ('{{amount}} ' + currency), n = Number(amount);
+    var group = function (s, sep) { return s.replace(/\B(?=(\d{3})+(?!\d))/g, sep); };
+    var write = function (decimals, thousands, point) {
+      var p = n.toFixed(decimals).split('.');
+      return group(p[0], thousands) + (p[1] ? point + p[1] : '');
+    };
+    return f.replace(/\{\{\s*(\w+)\s*\}\}/, function (all, k) {
+      switch (k) {
+        case 'amount': return write(2, ',', '.');
+        case 'amount_no_decimals': return write(0, ',', '.');
+        case 'amount_with_comma_separator': return write(2, '.', ',');
+        case 'amount_no_decimals_with_comma_separator': return write(0, '.', ',');
+        case 'amount_with_apostrophe_separator': return write(2, "'", '.');
+        case 'amount_no_decimals_with_space_separator': return write(0, ' ', ',');
+        case 'amount_with_space_separator': return write(2, ' ', ',');
+        case 'amount_with_period_and_space_separator': return write(2, ' ', '.');
+        default: return write(2, ',', '.');
+      }
+    });
   }
+
   function ask(query, variables) {
     return fetch(D.api, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ query: query, variables: variables }) })
       .then(function (r) { return r.json(); }).then(function (j) { if (j.errors || !j.data) throw new Error('store'); return j.data; });
   }
-  var Q = 'query($c: CountryCode!) @inContext(country: $c) { lens: product(handle: "dispovision-lens") { variants(first: 250) { nodes { id availableForSale price { amount currencyCode } } } } caps: product(handle: "dispovision-cap-set") { variants(first: 250) { nodes { id availableForSale price { amount currencyCode } } } } }';
-  function index(p) { var o = {}; p.variants.nodes.forEach(function (v) { o[v.id.split('/').pop()] = { ok: v.availableForSale, amount: v.price.amount, currency: v.price.currencyCode }; }); return o; }
-  // resolves to { country, lens: {variant id: {ok, amount, currency}}, caps: {...} } or null when the store could not be reached
-  function live() {
-    if (!job) job = country().then(function (c) {
-      return ask(Q, { c: c }).catch(function () { c = 'US'; return ask(Q, { c: c }); }).then(function (d) { return { country: c, lens: index(d.lens), caps: index(d.caps) }; });
-    }).catch(function () { return null; });
-    return job;
+
+  // ---------- the visitor's country and the prices there ----------
+  // The store prices by country. It is not on this page to tell us the visitor's country, so ask Cloudflare's plain
+  // "where am I" text file; any trouble and US dollars are shown, as printed.
+  var store = function (k, v) { try { if (v === undefined) return JSON.parse(localStorage.getItem(k)); localStorage.setItem(k, JSON.stringify(v)); } catch (e) { return null; } };
+  function country() {
+    var c = store('dv-country');
+    if (c && c.at > Date.now() - 864e5) return Promise.resolve(c.code);
+    return fetch('https://www.cloudflare.com/cdn-cgi/trace').then(function (r) { return r.text(); }).then(function (t) {
+      var m = t.match(/^loc=([A-Z]{2})$/m), code = m ? m[1] : 'US';
+      store('dv-country', { code: code, at: Date.now() });
+      return code;
+    }).catch(function () { return 'US'; });
   }
-  function money(p) {
-    try { return new Intl.NumberFormat(undefined, { style: 'currency', currency: p.currency }).format(+p.amount); } catch (e) { return p.amount + ' ' + p.currency; }
+  var usd = { lens: fmt(D.usd.lens, 'USD'), caps: fmt(D.usd.caps, 'USD') };
+  var local = store('dv-prices');   // { country, currency, lens, caps, at }: what the last visit showed, so this page starts right
+  if (local && !(local.at > Date.now() - 36e5)) local = null;
+  function swap(node) {
+    if (!local || local.currency === 'USD') return;
+    var v = node.nodeValue; if (!v || v.indexOf('$') < 0) return;
+    var p = node.parentNode; if (!p || /^(SCRIPT|STYLE|OPTION|TEXTAREA)$/.test(p.nodeName)) return;
+    var w = v.split(usd.lens).join(local.lens).split(usd.caps).join(local.caps);
+    if (w !== v) node.nodeValue = w;
   }
-  function img(url, w) { return url + (url.indexOf('?') < 0 ? '?' : '&') + 'width=' + w; }
-  return { live: live, money: money, img: img, ask: ask };
+  function sweep(el) {
+    if (el.nodeType === 3) return swap(el);
+    if (el.nodeType !== 1) return;
+    var w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT), n; while ((n = w.nextNode())) swap(n);
+  }
+  // the theme reprints the price whenever a color or mount is picked: every new or changed text is checked
+  new MutationObserver(function (list) {
+    for (var i = 0; i < list.length; i++) { var m = list[i]; if (m.type === 'characterData') swap(m.target); else for (var j = 0; j < m.addedNodes.length; j++) sweep(m.addedNodes[j]); }
+  }).observe(root, { childList: true, subtree: true, characterData: true });
+  if (!local) root.classList.add('dv-wait');   // first visit: the price stays blank for a moment instead of showing dollars and then changing
+  var shown = function () { root.classList.remove('dv-wait'); };
+  setTimeout(shown, 2500);
+  var Q = 'query($c: CountryCode!) @inContext(country: $c) { lens: product(handle: "dispovision-lens") { variants(first: 1) { nodes { price { amount currencyCode } } } } caps: product(handle: "dispovision-cap-set") { variants(first: 1) { nodes { price { amount currencyCode } } } } }';
+  var where = country().then(function (c) {
+    if (local && local.country === c) return c;
+    return ask(Q, { c: c }).then(function (d) {
+      var l = d.lens.variants.nodes[0].price, k = d.caps.variants.nodes[0].price;
+      local = { country: c, currency: l.currencyCode, lens: fmt(l.amount, l.currencyCode), caps: fmt(k.amount, k.currencyCode), at: Date.now() };
+      store('dv-prices', local);
+      if (document.body) sweep(document.body);
+      return c;
+    });
+  }).catch(function () { return 'US'; });
+  where.then(shown);
+
+  // ---------- the cart (kept by the store, found again by its id) ----------
+  var CART = 'id checkoutUrl note totalQuantity cost { subtotalAmount { amount currencyCode } } lines(first: 100) { nodes { id quantity cost { totalAmount { amount currencyCode } } merchandise { ... on ProductVariant { id title image { url } product { title handle } } } } }';
+  var cartId = function () { try { return localStorage.getItem('dv-cart'); } catch (e) { return null; } };
+  var remember = function (cart) { try { if (cart) localStorage.setItem('dv-cart', cart.id); else localStorage.removeItem('dv-cart'); } catch (e) {} return cart; };
+  function create(lines) {
+    return where.then(function (c) {
+      return ask('mutation($i: CartInput!) { cartCreate(input: $i) { cart { ' + CART + ' } userErrors { message } } }', { i: { lines: lines, buyerIdentity: { countryCode: c } } });
+    }).then(function (d) { if (!d.cartCreate.cart) throw new Error('cart'); return remember(d.cartCreate.cart); });
+  }
+  // lines: [{ merchandiseId: 'gid://shopify/ProductVariant/…', quantity }]
+  function add(lines) {
+    var id = cartId(); if (!id) return create(lines);
+    return ask('mutation($id: ID!, $l: [CartLineInput!]!) { cartLinesAdd(cartId: $id, lines: $l) { cart { ' + CART + ' } userErrors { message } } }', { id: id, l: lines })
+      .then(function (d) { if (!d.cartLinesAdd.cart) throw new Error('gone'); return remember(d.cartLinesAdd.cart); })
+      .catch(function () { return create(lines); });   // an old cart (already paid for, or expired) is replaced by a new one
+  }
+  function change(name, args, vars) {
+    return ask('mutation(' + args + ') { ' + name + ' { cart { ' + CART + ' } userErrors { message } } }', vars)
+      .then(function (d) { var k = Object.keys(d)[0]; if (!d[k].cart) throw new Error('cart'); return d[k].cart; });
+  }
+  var cart = {
+    get: function () { var id = cartId(); if (!id) return Promise.resolve(null); return ask('query($id: ID!) { cart(id: $id) { ' + CART + ' } }', { id: id }).then(function (d) { return remember(d.cart); }); },
+    setQty: function (line, n) { return n > 0 ? change('cartLinesUpdate(cartId: $id, lines: $l)', '$id: ID!, $l: [CartLineUpdateInput!]!', { id: cartId(), l: [{ id: line, quantity: n }] }) : cart.remove(line); },
+    remove: function (line) { return change('cartLinesRemove(cartId: $id, lineIds: $l)', '$id: ID!, $l: [ID!]!', { id: cartId(), l: [line] }); },
+    note: function (text) { return change('cartNoteUpdate(cartId: $id, note: $n)', '$id: ID!, $n: String!', { id: cartId(), n: text }); }
+  };
+
+  // ---------- Pre-order: into the cart, then the cart page (the store does the same) ----------
+  var busy = false;
+  function preorder(e) {
+    var form = document.querySelector('form.product-form[action*="/cart/add"]'); if (!form) return;
+    if (e.type === 'submit' ? e.target !== form : !(e.target.closest && e.target.closest('button[name="add"]') && form.contains(e.target))) return;
+    var sel = form.querySelector('select.dv-mount');
+    if (sel && !sel.value) return;   // no mount yet: the page's own script points at the dropdown
+    e.preventDefault(); e.stopImmediatePropagation();
+    if (busy) return;
+    var btn = form.querySelector('button[name="add"]'), err = form.querySelector('.dv-cap__err'), cap = form.querySelector('.dv-cap__in');
+    var n = Math.max(1, parseInt((form.querySelector('[name="quantity"]') || {}).value, 10) || 1);
+    var gid = function (id) { return 'gid://shopify/ProductVariant/' + id; };
+    var lines = [{ merchandiseId: gid(form.querySelector('[name="id"]').value), quantity: n }];
+    var fail = function () { busy = false; if (btn) btn.classList.remove('is-loading'); if (err) err.hidden = false; };
+    if (cap && cap.checked) {
+      var dot = form.querySelector('.dv-capc__dot[aria-pressed="true"]'), caps = JSON.parse(cap.getAttribute('data-caps') || '{}');
+      var capId = caps[sel.value + ' / ' + (dot ? dot.getAttribute('data-c') : '')] || caps[sel.value];
+      if (!capId) return fail();
+      lines.unshift({ merchandiseId: gid(capId), quantity: n });
+    }
+    busy = true; if (err) err.hidden = true; if (btn) btn.classList.add('is-loading');
+    add(lines).then(function () { location.href = '/cart/'; }).catch(fail);
+  }
+  document.addEventListener('click', preorder, true);
+  document.addEventListener('submit', preorder, true);
+  window.addEventListener('pageshow', function () { busy = false; var b = document.querySelector('button[name="add"].is-loading'); if (b) b.classList.remove('is-loading'); });
+
+  // ---------- "/lens/?variant=…" (a card, the camera viewer, a cart row): open on that lens color ----------
+  // The store prints the page for that variant itself. This copy is printed for the first one, so the page's own color button is pressed.
+  var want = new URLSearchParams(location.search).get('variant');
+  if (want) document.addEventListener('DOMContentLoaded', function () {
+    try {
+      var p = JSON.parse(document.querySelector('script[id^="ProductJson-"]').textContent), v = p.variants.filter(function (x) { return String(x.id) === want; })[0];
+      var r = v && Array.prototype.filter.call(document.querySelectorAll('.product-button-variant input[type=radio][name="color"]'), function (x) { return x.value === v.option1; })[0];
+      if (!r || r.checked) return;
+      var img = document.querySelector('[class*="product__photo-container-"] img'), was = img && img.currentSrc;
+      root.classList.add('dv-pick');   // the first color's photo stays out of sight until the right one is in
+      var done = function () { root.classList.remove('dv-pick'); };
+      if (img) { var t = setInterval(function () { if (img.currentSrc !== was && img.complete) { clearInterval(t); done(); } }, 50); setTimeout(function () { clearInterval(t); done(); }, 2500); } else done();
+      r.checked = true;
+      setTimeout(function () { r.checked = true; r.dispatchEvent(new Event('change', { bubbles: true })); }, 0);   // after the theme's own start-up
+    } catch (e) { root.classList.remove('dv-pick'); }
+  });
+
+  // ---------- links ----------
+  // The theme makes every link that leaves the page's own address open a new tab. On the store, links to the store's pages
+  // open in the same tab, so they do here too: each link keeps the "target" it was written with.
+  var ours = function (a) { return a.hostname === location.hostname || /(^|\.)colorprecision\.com$/.test(a.hostname) || /(^|\.)dispovision\.com$/.test(a.hostname); };
+  var kept = [];
+  function before() { kept = Array.prototype.map.call(document.links, function (a) { return [a, a.getAttribute('target')]; }); }
+  function after() { kept.forEach(function (k) { if (!ours(k[0])) return; if (k[1] === null) k[0].removeAttribute('target'); else k[0].setAttribute('target', k[1]); }); }
+  document.addEventListener('DOMContentLoaded', after); window.addEventListener('load', after);   // the theme script may run late
+
+  return { fmt: fmt, cart: cart, where: where, before: before, after: after };
 })();

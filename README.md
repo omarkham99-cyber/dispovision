@@ -1,9 +1,10 @@
 # dispovision.com
 
-The DispoVision website. It sells the DispoVision Lens through the Color Precision store: the pictures, colors, mounts, and prices come from the store, and Pre-order opens the store's checkout.
+The DispoVision website. It is a copy of the DispoVision pages of the Color Precision store, on DispoVision's own address, and it sells through that store.
 
-- `src/` the two pages (home and lens)
-- `assets/` styles and scripts
-- `build.mjs` copies what the pages need from the live store and writes the finished pages. Run `node build.mjs`.
+- `/` is the store's DispoVision page, `/lens/` is the store's DispoVision Lens page, `/cart/` is the store's cart page.
+- `build.mjs` copies those pages from the live store (run `node build.mjs`), leaves out Shopify's tracking and wallet scripts, and points every other link at the store.
+- `assets/site.js` shows prices in the visitor's currency and makes Pre-order put the lens (and caps) in a cart, then open `/cart/`.
+- `assets/cart.js` and `src/cart.html` are the cart page. Check Out opens the store's checkout.
 
-The site is rebuilt and put online on every change here and once a day.
+The site is rebuilt and put online on every change here and once a day, so a change to the store's pages shows up here.

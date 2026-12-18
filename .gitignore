@@ -1,6 +1,8 @@
 # made by build.mjs
 /index.html
 /lens/
+/cart/
+/cart.js
 /assets/data.js
 /_site/
 .DS_Store

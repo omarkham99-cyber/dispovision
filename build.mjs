@@ -1,53 +1,102 @@
-// dispovision.com: a static site that sells the DispoVision Lens through the Color Precision Shopify store (Owen 12-18:
-// "Can I just do a buy button from color precision on a new website?" "Yes build the site").
-// This script copies what the site needs from the LIVE store, so the two stay the same:
-//   assets/data.js   lens and cap set variants (ids, pictures), the caps photo layout (LAY), the nearest cap color (NEAR), the info boxes
-//   index.html       src/index.html + the store's "Can't decide?" camera viewer section, as rendered
-//   lens/index.html  src/lens.html
-// Run: node build.mjs     (no keys: the store's public storefront interface answers without one)
+// dispovision.com: the DispoVision pages of the Color Precision Shopify store, shown on DispoVision's own address.
+// Owen 12-18: "Can I just do a buy button from color precision on a new website?" "Yes build the site", then 12-19:
+// "it should look just like how it looked like on color precision" and "when you click pre order, it needs to add to cart,
+// then you can click checkout".
+//
+// So this script COPIES the store's own rendered pages (header, styles, layout, theme scripts), and changes only what has to change
+// on another address:
+//   /        the store's /pages/dispovision
+//   /lens/   the store's /products/dispovision-lens
+//   /cart/   the store's cart page, filled in by assets/cart.js from a cart kept through the store's public Storefront API
+// Shopify's own tracking, wallet, and app scripts are left out (they only work on the store's address). Prices are shown in the
+// visitor's currency by assets/site.js. Checkout is the store's checkout.
+// Run: node build.mjs     (no keys needed)
 import fs from 'fs'; import { fileURLToPath } from 'url';
 const STORE = 'https://www.colorprecision.com', API = STORE + '/api/2026-10/graphql.json', HERE = fileURLToPath(new URL('.', import.meta.url));
+const LENS = '/products/dispovision-lens', HOME = '/pages/dispovision';
+
 const gql = async q => { const r = await fetch(API, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({query: q})}); const j = await r.json(); if (j.errors) throw new Error(JSON.stringify(j.errors)); return j.data; };
-const V = 'variants(first:250){nodes{id availableForSale price{amount currencyCode} selectedOptions{name value} image{url width height}}}';
-const d = await gql(`{ lens: product(handle:"dispovision-lens"){ title ${V} } caps: product(handle:"dispovision-cap-set"){ title ${V} } }`);
-const num = id => id.split('/').pop(), opt = (v, n) => v.selectedOptions.find(o => o.name === n).value;
-const lens = d.lens.variants.nodes.map(v => ({id: num(v.id), c: opt(v, 'Color'), m: opt(v, 'Mount'), img: v.image.url}));
-const caps = d.caps.variants.nodes.map(v => ({id: num(v.id), c: opt(v, 'Color'), m: opt(v, 'Mount'), img: v.image.url}));
-const uniq = a => [...new Set(a)];
-if (lens.length !== 119 || caps.length !== 63) console.warn('variant counts changed:', lens.length, caps.length);
-if (!lens.length || !caps.length) throw new Error('the store returned no lens or cap versions');
+// every page is fetched as a US visitor, so the copy does not depend on where this script runs; site.js then shows local prices
+const page = async (path, country = 'US') => { const r = await fetch(STORE + path + (path.includes('?') ? '&' : '?') + 'country=' + country); if (!r.ok) throw new Error(path + ' answered ' + r.status); return r.text(); };
 
-const prod = await (await fetch(STORE + '/products/dispovision-lens')).text();
-const grab = (re, what) => { const m = prod.match(re); if (!m) throw new Error('not found on the lens page: ' + what); return m[1]; };
-const LAY = JSON.parse(grab(/var LAY = (\{.*?\});/, 'LAY').replace(/'/g, '"'));
-const NEAR = JSON.parse(grab(/var NEAR = (\{.*?\})/, 'NEAR').replace(/'/g, '"'));
-const boxes = [...prod.matchAll(/product-block__bannerbanner_dv_\w+"\s*>.*?(<svg.*?<\/svg>).*?<h5[^>]*>(.*?)<\/h5>\s*<div>(.*?)<\/div>/gs)].map(m => ({icon: m[1].replace(/\s+/g, ' '), title: m[2].trim(), body: m[3].trim().replace(/\s+/g, ' ')}));
-if (boxes.length !== 4) console.warn('info boxes found:', boxes.length);
-if (!boxes.length) throw new Error('the info boxes were not found on the lens page');
-const ships = (prod.match(/<p class="product-block product__text"\s*>(.*?)<\/p>/s) || [, 'Ships in January'])[1].trim();
+// ---- what site.js needs: the US prices as the pages print them, and how the store writes money in each currency ----
+const d = await gql(`{ lens: product(handle:"dispovision-lens"){ variants(first:1){nodes{price{amount currencyCode}}} } caps: product(handle:"dispovision-cap-set"){ variants(first:1){nodes{price{amount currencyCode}}} }
+  localization { availableCountries { isoCode currency { isoCode } } } }`);
+const first = {}; for (const c of d.localization.availableCountries) if (!first[c.currency.isoCode] || c.isoCode === 'US') first[c.currency.isoCode] = c.isoCode;
+const formats = {};
+const todo = Object.entries(first);
+for (let i = 0; i < todo.length; i += 6) await Promise.all(todo.slice(i, i + 6).map(async ([cur, country]) => {
+  const m = (await page('/pages/contact', country)).match(/theme\.moneyFormat = "((?:[^"\\]|\\.)*)"/);
+  if (!m) throw new Error('no money format found for ' + cur);
+  formats[cur] = JSON.parse('"' + m[1] + '"');
+}));
+if (!formats.USD) throw new Error('no US dollar format');
+const price = p => p.variants.nodes[0].price;
+if (price(d.lens).currencyCode !== 'USD') throw new Error('the store did not answer in US dollars');
 
-// lens colors in the store's order, with the circle colors the store's viewer uses; cap colors in the lens colors' order
-const HEX = {Black: '#070707', Pink: '#fec4dd', Blue: '#0f5ea0', Teal: '#5fccb7', Green: '#04af47', 'Army Green': '#6a7241', Yellow: '#f0c940', 'Burnt Orange': '#b7561f', Red: '#ac0300', Brown: '#5a3322', White: '#f3f3f1', 'The Dark Lord': '#b7561f'};
-const colors = uniq(lens.map(v => v.c)).map(c => { const kind = c.startsWith('Classic ') ? 'classic' : 'eyeball', name = c.replace(/^(Classic|Eyeball) /, ''); if (!HEX[name]) throw new Error('no circle color for ' + c); return {name: c, short: name, kind, hex: HEX[name], slit: c === 'The Dark Lord'}; });
-const CAPHEX = {Black: '#020303', 'Muted Lavender': '#E0D4E1', Blue: '#4477C5', Green: '#00A960', 'Matcha Green': '#9DC16E', 'Savannah Yellow': '#FFE073', Red: '#DB0001', Brown: '#9C6A51', White: '#FCFCFC'};
-const have = uniq(caps.map(v => v.c)), capColors = [...Object.keys(CAPHEX).filter(c => have.includes(c)), ...have.filter(c => !CAPHEX[c])].map(c => ({name: c, hex: CAPHEX[c] || '#cccccc'}));
-const price = v => ({amount: v.price.amount, currency: v.price.currencyCode});
-const DV = {store: STORE, api: API, lens, caps, colors, mounts: uniq(lens.map(v => v.m)), capColors, LAY, NEAR, boxes, ships, lensPrice: price(d.lens.variants.nodes[0]), capsPrice: price(d.caps.variants.nodes[0])};
+// ---- the copy ----
+const STAMP = String(Date.now()).slice(0, -3);
+const cut = (s, a, b, what) => { const i = s.indexOf(a), j = i < 0 ? -1 : s.indexOf(b, i); if (i < 0 || j < 0) throw new Error('not found: ' + what); return [s.slice(0, i), s.slice(i, j + b.length), s.slice(j + b.length)]; };
+function mirror(html, {title, canonical}) {
+  // 1. Shopify's own header block (tracking, wallets, apps): keep only the small "var Shopify" setup the theme reads, and its styles
+  let [before, block, after] = cut(html, "<script>window.performance && window.performance.mark && window.performance.mark('shopify.content_for_header.start');</script>", '</script>', 'the start of Shopify\'s header block');
+  { const end = after.indexOf('<script id="shopify-cfh-end">'); if (end < 0) throw new Error('the end of Shopify\'s header block was not found'); const close = after.indexOf('</script>', end) + 9; block = after.slice(0, end); after = after.slice(close); }
+  const setup = block.match(/<script>var Shopify = Shopify \|\| \{\};[\s\S]*?<\/script>/);
+  if (!setup) throw new Error('the Shopify setup script was not found');
+  const keep = [setup[0], ...(block.match(/<style[\s\S]*?<\/style>/g) || []), ...(block.match(/<link[^>]+rel="stylesheet"[^>]*>/g) || [])];
+  html = before + keep.join('\n') + after;
+  // 2. tracking and app scripts outside that block
+  const badSrc = /affliate-by-secomapp|perf-kit|sprout-affiliate|standard-actions|shopifycloud\/shop-js|load_feature|origin_trials|product_model_events|shopify_pay|preloads\.js|trekkie|web-pixels|shop\.app\//;
+  const badText = /__TREKKIE_SHIM_QUEUE|wpmLoader|window\.ShopifyAnalytics|sprout_ref|SproutSignedIn|sf_private_access_tokens|webmcp|UpPromoteCoreSettings/;
+  html = html.replace(/<script\b([^>]*)>([\s\S]*?)<\/script>/g, (all, attrs, body) => {
+    const src = (attrs.match(/\bsrc="([^"]*)"/) || [])[1];
+    if (src) return badSrc.test(src) ? '' : all;
+    if (/id="core-uppromote|class="analytics"/.test(attrs) || badText.test(body)) return '';
+    return all;
+  });
+  // 3. this site's own pages keep their short addresses; every other link, picture, form, and style goes to the store
+  const mark = '\u0000DV';
+  html = html.split('"' + LENS).join('"' + mark + '/lens/').split("'" + LENS).join("'" + mark + '/lens/')
+             .replace(/href="\/pages\/dispovision"/g, 'href="' + mark + '/"').replace(/href="https:\/\/dispovision\.com\/?"/g, 'href="' + mark + '/"')
+             .replace(/href="\/cart"/g, 'href="' + mark + '/cart/"').replace(/href="\/checkout"/g, 'href="' + mark + '/cart/"').replace(/cart_url: '\/cart'/, "cart_url: '" + mark + "/cart/'");
+  html = html.replace(/(?<![:\w])\/\/(www\.colorprecision\.com|cdn\.shopify\.com)/g, 'https://$1')
+             .replace(/\b(href|src|action|poster|data-src|data-href|data-url)=(["'])\/(?!\/)/g, '$1=$2' + STORE + '/')
+             .replace(/url\((["']?)\/(?!\/)/g, 'url($1' + STORE + '/');
+  html = html.split(mark).join('');
+  // 4. this page's own name and address
+  html = html.replace(/<title>[\s\S]*?<\/title>/, '<title>' + title + '</title>')
+             .replace(/<link rel="canonical"[^>]*>/, '<link rel="canonical" href="' + canonical + '">')
+             .replace(/<meta property="og:url"[^>]*>/, '<meta property="og:url" content="' + canonical + '">');
+  // 5. this site's script, first in the page; and the theme's "outside links open a new tab" rule must not catch the store's own links
+  const head = html.match(/<head[^>]*>/); if (!head) throw new Error('no <head>');
+  html = html.replace(head[0], head[0] + '\n<script src="/assets/data.js?v=' + STAMP + '"></script><script src="/assets/site.js?v=' + STAMP + '"></script>\n<style>html.dv-wait .product-single__price, html.dv-wait .dv-cap__price { visibility: hidden; } html.dv-pick [class*="product__photo-container-"] img { visibility: hidden; }</style>');
+  const theme = html.match(/<script[^>]+src="[^"]*\/assets\/theme\.js[^"]*"[^>]*><\/script>/); if (!theme) throw new Error('the theme script was not found');
+  html = html.replace(theme[0], '<script>DVsite.before()</script>' + theme[0] + '<script>DVsite.after()</script>');
+  return html;
+}
+
+const lensPage = mirror(await page(LENS), {title: 'DispoVision Lens', canonical: 'https://dispovision.com/lens/'});
+const homePage = mirror(await page(HOME), {title: 'DispoVision', canonical: 'https://dispovision.com/'});
+let cartPage = mirror(await page('/cart'), {title: 'Your Cart', canonical: 'https://dispovision.com/cart/'});
+for (const [what, t, need] of [['home', homePage, 'id="dvv"'], ['lens', lensPage, 'class="dv-cap__in"'], ['lens', lensPage, 'data-caps='], ['cart', cartPage, 'class="page-empty'], ['home', homePage, '/lens/?variant=']])
+  if (!t.includes(need)) throw new Error('the ' + what + ' page is missing ' + need);
+
+// the cart page: the store's empty-cart page is the frame; assets/cart.js shows either its "No products" block or the filled cart
+{
+  const a = cartPage.indexOf('<div data-section-id="'), tag = cartPage.slice(a, cartPage.indexOf('>', a) + 1);
+  if (a < 0 || !tag.includes('data-section-type="cart"')) throw new Error('the cart section was not found');
+  const inner = cartPage.indexOf('<div class="container">', a), end = cartPage.indexOf('<script id="CartProductTemplate"', a);
+  if (inner < 0 || end < 0) throw new Error('the cart section changed shape');
+  const empty = cartPage.slice(inner, end).replace(/href="[^"]*"(\s+class="btn btn-theme button mt-4")/, 'href="/"$1').replace(/<p class="cart--cookie-message">[\s\S]*?<\/p>/, '');
+  cartPage = cartPage.slice(0, a) + '<div data-section-id="dv-cart">\n<div id="dv-cart-empty" hidden>' + empty + '</div>\n' + fs.readFileSync(HERE + 'src/cart.html', 'utf8') + '\n<script src="/assets/cart.js?v=' + STAMP + '"></script>\n' + cartPage.slice(end);
+}
+
+const DV = {store: STORE, api: API, formats, usd: {lens: price(d.lens).amount, caps: price(d.caps).amount}};
 fs.writeFileSync(HERE + 'assets/data.js', '/* made by build.mjs from the live Color Precision store: do not edit */\nwindow.DV = ' + JSON.stringify(DV) + ';\n');
-
-// the camera viewer, exactly as the store renders it
-const page = await (await fetch(STORE + '/pages/dispovision')).text();
-const a = page.indexOf('<div class="dvv" id="dvv"'), b = page.indexOf('</script>', a);
-if (a < 0 || b < 0) throw new Error('the camera viewer was not found on the store page');
-let viewer = page.slice(a, b + 9);
-const link = "info.href = '/products/dispovision-lens' + (VARIANTS[l.key] ? '?variant=' + VARIANTS[l.key] : '');";
-if (!viewer.includes(link)) throw new Error("the viewer's Info link changed: update build.mjs");
-viewer = viewer.replace(link, "info.href = 'lens/?color=' + encodeURIComponent(l.label) + '&mount=' + encodeURIComponent(c[2]);   // this site's lens page, on this color and this camera's mount")
-               .replace('href="/products/dispovision-lens"', 'href="lens/"');
-const stamp = String(Date.now()).slice(0, -3);
-const put = (src, out, map) => { let t = fs.readFileSync(HERE + src, 'utf8'); for (const [k, v] of Object.entries(map)) { if (!t.includes(k)) throw new Error(k + ' missing in ' + src); t = t.split(k).join(v); } fs.writeFileSync(HERE + out, t); };
-const icon = lens[0].img + (lens[0].img.includes('?') ? '&' : '?') + 'width=96';   // the tab picture: the first lens, from the store
-fs.mkdirSync(HERE + 'lens', {recursive: true});
-put('src/index.html', 'index.html', {'<!--VIEWER-->': viewer, '{{V}}': stamp, '{{ICON}}': icon});
-put('src/lens.html', 'lens/index.html', {'{{V}}': stamp, '{{ICON}}': icon});
-console.log('built:', lens.length, 'lens versions,', caps.length, 'cap sets,', colors.length, 'colors,', DV.mounts.length, 'mounts,', boxes.length, 'info boxes, viewer', viewer.length, 'chars | ships:', ships, '| price', DV.lensPrice.amount, DV.capsPrice.amount);
+for (const dir of ['lens', 'cart']) fs.mkdirSync(HERE + dir, {recursive: true});
+fs.writeFileSync(HERE + 'index.html', homePage);
+fs.writeFileSync(HERE + 'lens/index.html', lensPage);
+fs.writeFileSync(HERE + 'cart/index.html', cartPage);
+// the theme asks "/cart.js" for the store's cookie cart when a page opens; that cart does not exist on this address
+fs.writeFileSync(HERE + 'cart.js', JSON.stringify({token: '', note: null, attributes: {}, original_total_price: 0, total_price: 0, total_discount: 0, total_weight: 0, item_count: 0, items: [], requires_shipping: false, currency: 'USD', items_subtotal_price: 0, cart_level_discount_applications: []}));
+console.log('built: home', homePage.length, '| lens', lensPage.length, '| cart', cartPage.length, '| currencies', Object.keys(formats).length, '| US prices', DV.usd.lens, DV.usd.caps);
