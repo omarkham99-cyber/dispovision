@@ -112,7 +112,54 @@ function mirror(html, {title, canonical}) {
 }
 
 const lensPage = mirror(await page(LENS), {title: 'DispoVision Lens', canonical: 'https://dispovision.com/lens/'});
-const homePage = mirror(await page(HOME), {title: 'DispoVision', canonical: 'https://dispovision.com/'});
+let homePage = mirror(await page(HOME), {title: 'DispoVision', canonical: 'https://dispovision.com/'});
+// ---- the home page (Owen 12-19: "make the dispo home page look like this https://www.apple.com/ipad-pro/ ... make some animations then
+//      with the 3d renders"): src/home.html inside the store's frame (top bar, footer, theme), with the store's own camera viewer section
+//      kept in the middle. Every fact on it is read from the store's two pages here, so it follows the store: the looks and their
+//      pictures and links, the price, the shipping line, the mounts, the cap colors and pictures. The words that cannot be read
+//      (lens specs, film looks, editing programs) are checked against the lens page, and the build stops if the store changed them.
+{
+  const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'), un = s => s.replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&');
+  const need = (ok, what) => { if (!ok) throw new Error('home page: ' + what); };
+  // the looks: each card of the store's two rows
+  const SW = {'Classic Black': '#1f1f1f', 'Classic Pink': '#fec4dd', 'Classic Blue': '#0f5ea0', 'Classic Teal': '#5fccb7', 'Classic Green': '#04af47', 'Classic Army Green': '#6a7241', 'Classic Yellow': '#f0c940', 'Classic Burnt Orange': '#b7561f', 'Classic Red': '#ac0300', 'Classic Brown': '#5a3322', 'Classic White': '#f3f3f1',
+    'Eyeball Brown': '#5a3322', 'Eyeball Green': '#04af47', 'Eyeball Army Green': '#6a7241', 'Eyeball Blue': '#0f5ea0', 'Eyeball Teal': '#5fccb7'};   // the filament colors the pictures were rendered with
+  const looks = []; let priceText = '';
+  for (const row of homePage.split('<div class="em-row"').slice(1)) {
+    const kind = ((row.match(/<span class="em-row__text">\s*DispoVision ([^<]+?)\s*<\/span>/) || [])[1] || '').trim();
+    for (const m of row.matchAll(/<a href="(\/lens\/\?variant=\d+)"\s+class="em-card"[\s\S]*?<img src="([^"]+?)(?:&amp;|&)width=\d+" alt="([^"]*)"[\s\S]*?class="em-card__pre">[^<]*<\/span>\s*([^<]+?)\s*<\/p>/g)) {
+      const title = un(m[3]).trim(), name = /^The /.test(title) ? title : (kind + ' ' + title).trim();
+      const c = SW[name] || '#888', bg = name === 'The Dark Lord' ? 'radial-gradient(ellipse 20% 46% at 50% 50%, #141414 96%, transparent), #b7561f' : kind === 'Eyeball' ? 'radial-gradient(circle, #141414 0 16%, ' + c + ' 18% 44%, #f3f3f1 47%)' : c;
+      looks.push({name, href: m[1], img: un(m[2]), bg, kind, dim: name === 'Classic White' || (kind === 'Eyeball' && name !== 'The Dark Lord')}); priceText = m[4];   // dim: a white body glares on a black page at the store photos' exposure (Owen 12-19: "Looks too bright"), so home.css takes those pictures down a little
+    }
+  }
+  need(looks.length >= 10 && priceText === '$' + price(d.lens).amount, 'the lens rows changed shape (' + looks.length + ' looks, price "' + priceText + '")');
+  const sw = (list, pressed) => list.map((o, i) => (i && o.kind !== list[i - 1].kind ? '<span class="dvh-sw__gap" aria-hidden="true"></span>' : '') + '<button type="button" aria-label="' + esc(o.name) + '" aria-pressed="' + (o === pressed) + '" style="--c:' + esc(o.bg) + '" data-img="' + esc(o.img) + '"' + (o.href ? ' data-href="' + o.href + '"' : '') + ' data-alt="' + esc(o.alt) + '"' + (o.dim ? ' data-dim' : '') + '></button>').join('');
+  for (const o of looks) o.alt = 'DispoVision ' + o.name;
+  // the lens page: shipping line, mounts, caps, and the words this page repeats
+  const ships = ((lensPage.match(/<p\s+class="product-block product__text"\s*>\s*(Ships[^<]*?)\s*</) || [])[1] || '').trim();
+  const mounts = [...new Set([...lensPage.matchAll(/<option[^>]*>\s*[^<\/]+ \/ ([^<]+?) - \$[\d.]+ USD\s*<\/option>/g)].map(m => un(m[1]).trim()))];
+  need(mounts.length >= 5, 'the mounts were not found (' + mounts.length + ')');
+  const flat = lensPage.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
+  for (const words of ['28mm - f/10 - Fixed focus', 'Kodak disposable - Fujifilm disposable - Kodak Tri-X 400 (sent when ready)', 'Lightroom - Capture One - DxO PhotoLab'])
+    need(flat.includes(words), 'the lens page no longer says "' + words + '": update src/home.html to match it');
+  const capimg = lensPage.match(/data-capimg="([^"]*)"/); need(capimg, 'the cap pictures were not found');
+  const pics = JSON.parse(un(capimg[1]));
+  const caps = [...lensPage.matchAll(/class="dv-capc__dot" data-c="([^"]+)"[^>]*style="--c:(#[0-9A-Fa-f]{3,8})"/g)].map(m => ({name: un(m[1]), bg: m[2], kind: '', dim: un(m[1]) === 'White', alt: un(m[1]) + ' front and rear caps', img: ((pics[mounts[0] + ' / ' + un(m[1])] || '').replace(/^\/\//, 'https://'))})).filter(o => o.img);
+  need(caps.length >= 3, 'the cap colors were not found (' + caps.length + ')');
+  const cap0 = caps.find(o => o.name === 'Red') || caps[0];
+  const count = n => ['Zero', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten'][n] || String(n);
+  const capsPrice = '$' + price(d.caps).amount;
+  // the store's viewer section, as it is
+  const main = homePage.indexOf('<main'), top = homePage.indexOf('<section id="shopify-section-template--', main), vAt = homePage.indexOf('__dispovision_viewer" class="shopify-section"'), v0 = homePage.lastIndexOf('<div id="shopify-section-', vAt), fg = homePage.indexOf('<!-- BEGIN sections: footer-group -->');
+  need(main > 0 && top > main && v0 > top && fg > v0 && homePage.slice(v0, fg).trimEnd().endsWith('</div>\n</div>') , 'the store page changed shape');
+  const viewer = homePage.slice(v0, homePage.lastIndexOf('</div>', fg));
+  const fill = {price: priceText, shipsDot: ships ? '. ' + esc(ships) + '.' : '', nLooks: String(looks.length), nMounts: count(mounts.length), nCaps: count(caps.length).toLowerCase(), look0href: looks[0].href, look0img: esc(looks[0].img) + '&amp;width=1200', look0name: esc(looks[0].name),
+    looks: sw(looks, looks[0]), mounts: mounts.map(m => '<li>' + esc(m) + '</li>').join(''), capsPrice, capDots: sw(caps, cap0), cap0img: esc(cap0.img) + '&amp;width=1000', cap0name: esc(cap0.name), viewer};
+  const body = fs.readFileSync(HERE + 'src/home.html', 'utf8').replace(/<!--[\s\S]*?-->\s*/, '').replace(/\{\{(\w+)\}\}/g, (all, k) => { need(k in fill, 'src/home.html asks for {{' + k + '}}'); return fill[k]; });
+  homePage = homePage.slice(0, top) + body + '\n</div>' + homePage.slice(fg);
+  homePage = homePage.replace('</head>', '<link rel="stylesheet" href="/assets/home.css?v=' + STAMP + '"><script defer src="/assets/home.js?v=' + STAMP + '"></script>\n</head>');
+}
 // the contact page (Owen 12-19: "a contact page that's a bit different"): the store's page with DispoVision's own words and address
 let contactPage = mirror(await page('/pages/contact'), {title: 'Contact DispoVision', canonical: 'https://dispovision.com/contact/'});
 {
