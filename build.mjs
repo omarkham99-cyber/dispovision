@@ -58,7 +58,7 @@ function mirror(html, {title, canonical}) {
   const mark = '\u0000DV';
   html = html.split('"' + LENS).join('"' + mark + '/lens/').split("'" + LENS).join("'" + mark + '/lens/')
              .replace(/href="\/pages\/dispovision"/g, 'href="' + mark + '/"').replace(/href="https:\/\/dispovision\.com\/?"/g, 'href="' + mark + '/"')
-             .replace(/href="\/cart"/g, 'href="' + mark + '/cart/"').replace(/href="\/checkout"/g, 'href="' + mark + '/cart/"').replace(/cart_url: '\/cart'/, "cart_url: '" + mark + "/cart/'");
+             .replace(/href="\/pages\/contact"/g, 'href="' + mark + '/contact/"').replace(/href="\/cart"/g, 'href="' + mark + '/cart/"').replace(/href="\/checkout"/g, 'href="' + mark + '/cart/"').replace(/cart_url: '\/cart'/, "cart_url: '" + mark + "/cart/'");
   html = html.replace(/(?<![:\w])\/\/(www\.colorprecision\.com|cdn\.shopify\.com)/g, 'https://$1')
              .replace(/\b(href|src|action|poster|data-src|data-href|data-url)=(["'])\/(?!\/)/g, '$1=$2' + STORE + '/')
              .replace(/url\((["']?)\/(?!\/)/g, 'url($1' + STORE + '/');
@@ -71,6 +71,8 @@ function mirror(html, {title, canonical}) {
     html = html.replace(/<ul class="site-nav">[\s\S]*?<\/ul>(\s*<\/nav>)/g, (all, close) => '<ul class="site-nav">' + (bars++ ? cp : brand) + '</ul>' + close);
     html = html.replace(/(<ul class="drawer__nav menu-mobile-footer-content">)[\s\S]*?(<\/ul>\s*<ul class="menu-mobile-footer drawer__nav">)/, (all, open, close) => { drawer++; return open + '<li class="drawer__nav-item"><a href="' + STORE + '/" class="drawer__nav-link drawer__nav-link--top-level">Color Precision</a></li>' + close; });
     if (bars !== 2 || drawer !== 1) throw new Error('the menu changed shape: ' + bars + ' bars, ' + drawer + ' drawer'); }
+  // 3c. the address at the bottom of every page is DispoVision's own (Owen 12-19: dispo@colorprecision.com)
+  html = html.replace(/(<div class="footer-bottom-email"[^>]*>)<a href="mailto:[^"]*">[^<]*<\/a>/, '$1<a href="mailto:dispo@colorprecision.com">dispo@colorprecision.com</a>');
   // 4. this page's own name and address
   html = html.replace(/<title>[\s\S]*?<\/title>/, '<title>' + title + '</title>')
              .replace(/<link rel="canonical"[^>]*>/, '<link rel="canonical" href="' + canonical + '">')
@@ -85,6 +87,19 @@ function mirror(html, {title, canonical}) {
 
 const lensPage = mirror(await page(LENS), {title: 'DispoVision Lens', canonical: 'https://dispovision.com/lens/'});
 const homePage = mirror(await page(HOME), {title: 'DispoVision', canonical: 'https://dispovision.com/'});
+// the contact page (Owen 12-19: "a contact page that's a bit different"): the store's page with DispoVision's own words and address
+let contactPage = mirror(await page('/pages/contact'), {title: 'Contact DispoVision', canonical: 'https://dispovision.com/contact/'});
+{
+  const open = '<div class="m-0 parallax-banner__sub rte mb-3 txt-body">', a = contactPage.indexOf(open), b = contactPage.indexOf('</div>', a);
+  if (a < 0 || b < 0 || !contactPage.slice(a, b).includes('support@colorprecision.com')) throw new Error('the contact page changed shape');
+  contactPage = contactPage.slice(0, a + open.length) + `
+                  <p>For questions about your DispoVision Lens or your pre-order, please contact us via the email below.</p>
+<br><br>
+<a href="mailto:dispo@colorprecision.com" style="font-size:18px; font-weight:bold; color:inherit; text-decoration:none;">dispo@colorprecision.com</a>
+<br><br>
+<p>Also, if you take photos with your DispoVision Lens and would like to be featured, please reach out to us. We love seeing what the photography community makes with it.</p>
+                ` + contactPage.slice(b);
+}
 let cartPage = mirror(await page('/cart'), {title: 'Your Cart', canonical: 'https://dispovision.com/cart/'});
 for (const [what, t, need] of [['home', homePage, 'id="dvv"'], ['lens', lensPage, 'class="dv-cap__in"'], ['lens', lensPage, 'data-caps='], ['cart', cartPage, 'class="page-empty'], ['home', homePage, '/lens/?variant=']])
   if (!t.includes(need)) throw new Error('the ' + what + ' page is missing ' + need);
@@ -101,10 +116,11 @@ for (const [what, t, need] of [['home', homePage, 'id="dvv"'], ['lens', lensPage
 
 const DV = {store: STORE, api: API, formats, usd: {lens: price(d.lens).amount, caps: price(d.caps).amount}};
 fs.writeFileSync(HERE + 'assets/data.js', '/* made by build.mjs from the live Color Precision store: do not edit */\nwindow.DV = ' + JSON.stringify(DV) + ';\n');
-for (const dir of ['lens', 'cart']) fs.mkdirSync(HERE + dir, {recursive: true});
+for (const dir of ['lens', 'cart', 'contact']) fs.mkdirSync(HERE + dir, {recursive: true});
 fs.writeFileSync(HERE + 'index.html', homePage);
 fs.writeFileSync(HERE + 'lens/index.html', lensPage);
 fs.writeFileSync(HERE + 'cart/index.html', cartPage);
+fs.writeFileSync(HERE + 'contact/index.html', contactPage);
 // the theme asks "/cart.js" for the store's cookie cart when a page opens; that cart does not exist on this address
 fs.writeFileSync(HERE + 'cart.js', JSON.stringify({token: '', note: null, attributes: {}, original_total_price: 0, total_price: 0, total_discount: 0, total_weight: 0, item_count: 0, items: [], requires_shipping: false, currency: 'USD', items_subtotal_price: 0, cart_level_discount_applications: []}));
 console.log('built: home', homePage.length, '| lens', lensPage.length, '| cart', cartPage.length, '| currencies', Object.keys(formats).length, '| US prices', DV.usd.lens, DV.usd.caps);
