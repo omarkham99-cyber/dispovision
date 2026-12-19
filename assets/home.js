@@ -64,7 +64,7 @@
     if (still) hero.still('data-rest');
     else {
       var rest = load(heroCv.getAttribute('data-rest')), gaveUp = false;
-      var wait = setTimeout(function () { gaveUp = true; rest.then(hero.draw); }, 4000);   // a slow line: show the lens instead of nothing
+      var wait = setTimeout(function () { gaveUp = true; rest.then(hero.draw); }, 6500);   // a slow line: show the lens instead of nothing
       hero.fetch().then(function (ok) {
         clearTimeout(wait);
         if (!ok || gaveUp || heroCv.getBoundingClientRect().bottom < 0) return rest.then(hero.draw);
