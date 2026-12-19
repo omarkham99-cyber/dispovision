@@ -6,6 +6,19 @@
   var load = function (src) { return new Promise(function (ok) { var i = new Image(); i.onload = function () { (i.decode ? i.decode() : Promise.resolve()).then(function () { ok(i); }, function () { ok(i); }); }; i.onerror = function () { ok(null); }; i.src = src; }); };
   var pad = function (n) { return (n < 10 ? '0' : '') + n; };
 
+  // ---------- never an old copy ----------
+  // A tab left open, or a copy the browser kept, can show yesterday's page. This asks the server which version is live and loads it once if this one is older.
+  var ver = ($('meta[name="dv-home-ver"]') || {}).content, asked = 0;
+  var fresh = function () {
+    if (!ver || !window.fetch || Date.now() - asked < 60000) return; asked = Date.now();
+    fetch('/assets/home.ver?t=' + asked, { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (live) {
+      live = live.trim(); if (!/^[0-9a-f]{12}$/.test(live) || live === ver) return;
+      try { if (sessionStorage.getItem('dv-home-tried') === live) return; sessionStorage.setItem('dv-home-tried', live); } catch (e) { return; }
+      location.reload();
+    }).catch(function () {});
+  };
+  fresh(); window.addEventListener('pageshow', function (e) { if (e.persisted) { asked = 0; fresh(); } }); document.addEventListener('visibilitychange', function () { if (!document.hidden) fresh(); });
+
   // ---------- the bar's jump links ----------
   // The theme scrolls the body and has its own handler for "#" links, which lands in the wrong place on this page; these go straight to their section.
   document.addEventListener('click', function (e) {

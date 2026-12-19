@@ -11,7 +11,7 @@
 // Shopify's own tracking, wallet, and app scripts are left out (they only work on the store's address). Prices are shown in the
 // visitor's currency by assets/site.js. Checkout is the store's checkout.
 // Run: node build.mjs     (no keys needed)
-import fs from 'fs'; import { fileURLToPath } from 'url';
+import fs from 'fs'; import crypto from 'crypto'; import { fileURLToPath } from 'url';
 const STORE = 'https://www.colorprecision.com', API = STORE + '/api/2026-10/graphql.json', HERE = fileURLToPath(new URL('.', import.meta.url));
 const LENS = '/products/dispovision-lens', HOME = '/pages/dispovision';
 
@@ -158,7 +158,10 @@ let homePage = mirror(await page(HOME), {title: 'DispoVision', canonical: 'https
     looks: sw(looks, looks[0]), mounts: mounts.map(m => '<li>' + esc(m) + '</li>').join(''), capsPrice, capDots: sw(caps, cap0), cap0img: esc(cap0.img) + '&amp;width=1000', cap0name: esc(cap0.name), viewer};
   const body = fs.readFileSync(HERE + 'src/home.html', 'utf8').replace(/<!--[\s\S]*?-->\s*/, '').replace(/\{\{(\w+)\}\}/g, (all, k) => { need(k in fill, 'src/home.html asks for {{' + k + '}}'); return fill[k]; });
   homePage = homePage.slice(0, top) + body + '\n</div>' + homePage.slice(fg);
-  homePage = homePage.replace('</head>', '<link rel="stylesheet" href="/assets/home.css?v=' + STAMP + '"><script defer src="/assets/home.js?v=' + STAMP + '"></script>\n</head>');
+  // A short code for what the home page looks like now. home.js compares it with the copy on the server, so a tab left open (or a copy the browser kept) never goes on showing an older page.
+  const homeVer = crypto.createHash('sha1').update(body).update(fs.readFileSync(HERE + 'assets/home.css')).update(fs.readFileSync(HERE + 'assets/home.js')).digest('hex').slice(0, 12);
+  fs.writeFileSync(HERE + 'assets/home.ver', homeVer);
+  homePage = homePage.replace('</head>', '<meta name="dv-home-ver" content="' + homeVer + '"><link rel="stylesheet" href="/assets/home.css?v=' + STAMP + '"><script defer src="/assets/home.js?v=' + STAMP + '"></script>\n</head>');
 }
 // the contact page (Owen 12-19: "a contact page that's a bit different"): the store's page with DispoVision's own words and address
 let contactPage = mirror(await page('/pages/contact'), {title: 'Contact DispoVision', canonical: 'https://dispovision.com/contact/'});
