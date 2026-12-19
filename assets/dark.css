@@ -104,3 +104,26 @@ html body #dv-cart-err:not(#_) { color: #ff6b62 !important; }
 /* plain text pages (terms, privacy): the store colors their text black inline of the theme */
 html body .content-block--page, html body .content-block--page :is(p, li, strong, em, span), html body .shopify-policy__container, html body .shopify-policy__container :is(p, li, strong, em, span, h1, h2, h3) { color: var(--dv-fg) !important; }
 html body .content-block--page a, html body .shopify-policy__container a { color: var(--dv-fg) !important; text-decoration: underline; }
+
+/* photo upload on the contact page, and the photos page (assets/upload.js) */
+.dv-up { margin: 28px auto 0; max-width: 360px; display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.dv-up [hidden] { display: none !important; }
+.dv-up__form { width: 100%; display: flex; flex-direction: column; align-items: stretch; gap: 10px; margin: 0; }
+.dv-up__count { margin: 4px 0 2px !important; }
+html body .dv-up__form input:not(#_) { width: 100%; box-sizing: border-box; height: 48px; padding: 0 20px; border: 0 !important; border-radius: 999px; font-size: 16px; outline: none; box-shadow: none; }
+html body .dv-up__form input:not(#_)::placeholder { color: var(--dv-dim); opacity: 1; }
+html body .dv-up__form input:not(#_):focus-visible { box-shadow: 0 0 0 2px #fac31e; }
+.dv-up__form button[type=submit] { margin-top: 6px; }
+.dv-up button:disabled { opacity: .55; cursor: default; }
+html body .dv-up__pick--quiet:not(#_) { background: none !important; background-image: none !important; color: var(--dv-fg) !important; text-decoration: underline; padding: 4px 8px; min-height: 0; border: 0 !important; box-shadow: none !important; }
+html body .dv-up__pick--quiet:not(#_) span { color: var(--dv-fg) !important; }
+html body .dv-up__fine:not(#_) { font-size: 13px; line-height: 1.5; color: var(--dv-dim) !important; margin: 4px 0 0 !important; }
+html body .dv-up__msg:not(#_) { margin: 4px 0 0 !important; }
+html body .dv-up__msg--bad:not(#_) { color: #ff6b62 !important; }
+html body .dv-ph__who:not(#_) { font-size: 18px; font-weight: 600; margin: 0 0 24px !important; }
+.dv-ph__grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 20px; text-align: left; }
+.dv-ph__item { margin: 0; }
+.dv-ph__item img { display: block; width: 100%; height: auto; border-radius: 6px; background: var(--dv-panel); }
+.dv-ph__nofile { display: block; padding: 40px 16px; border-radius: 6px; background: var(--dv-panel); text-align: center; word-break: break-all; }
+html body .dv-ph__item figcaption:not(#_) { font-size: 14px; color: var(--dv-dim) !important; margin-top: 8px; }
+html body .dv-ph__dl:not(#_) { color: var(--dv-fg) !important; text-decoration: underline; }

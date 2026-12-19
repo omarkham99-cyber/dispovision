@@ -107,7 +107,9 @@ function mirror(html, {title, canonical}) {
 const lensPage = mirror(await page(LENS), {title: 'DispoVision Lens', canonical: 'https://dispovision.com/lens/'});
 const homePage = mirror(await page(HOME), {title: 'DispoVision', canonical: 'https://dispovision.com/'});
 // the contact page (Owen 12-19: "a contact page that's a bit different"): the store's page with DispoVision's own words and address
-let contactPage = mirror(await page('/pages/contact'), {title: 'Contact DispoVision', canonical: 'https://dispovision.com/contact/'});
+const UPLOAD_JS = '<script src="/assets/upload.js?v=' + STAMP + '" defer></script>\n';
+const contactRaw = await page('/pages/contact');
+let contactPage = mirror(contactRaw, {title: 'Contact DispoVision', canonical: 'https://dispovision.com/contact/'});
 {
   const open = '<div class="m-0 parallax-banner__sub rte mb-3 txt-body">', a = contactPage.indexOf(open), b = contactPage.indexOf('</div>', a);
   if (a < 0 || b < 0 || !contactPage.slice(a, b).includes('support@colorprecision.com')) throw new Error('the contact page changed shape');
@@ -117,7 +119,29 @@ let contactPage = mirror(await page('/pages/contact'), {title: 'Contact DispoVis
 <a href="mailto:dispo@colorprecision.com" style="font-size:18px; font-weight:bold; color:inherit; text-decoration:none;">dispo@colorprecision.com</a>
 <br><br>
 <p>Also, if you take photos with your DispoVision Lens and would like to be featured, please reach out to us. We love seeing what the photography community makes with it.</p>
+<div class="dv-up" id="dv-up">
+  <input type="file" accept="image/*" multiple hidden aria-label="Photos">
+  <button type="button" class="btn btn-theme dv-up__pick">Upload Photos</button>
+  <form class="dv-up__form" novalidate hidden>
+    <p class="dv-up__count"></p>
+    <input type="text" name="name" placeholder="Name" aria-label="Name" autocomplete="name" maxlength="80">
+    <input type="email" name="email" placeholder="Email" aria-label="Email" autocomplete="email" maxlength="254">
+    <input type="text" name="instagram" placeholder="Instagram (optional)" aria-label="Instagram (optional)" autocapitalize="off" maxlength="40">
+    <button type="submit" class="btn btn-theme">Send Photos</button>
+    <p class="dv-up__fine">By sending, you agree that DispoVision may share your photos with credit.</p>
+  </form>
+  <p class="dv-up__msg" role="status" hidden></p>
+</div>
                 ` + contactPage.slice(b);
+  contactPage = contactPage.replace('</body>', UPLOAD_JS + '</body>');
+}
+// the photos page (the link in the email dispo@ gets for every upload): dispovision.com/photos/#<id> shows that set. Not for search engines.
+let photosPage = mirror(contactRaw, {title: 'DispoVision Photos', canonical: 'https://dispovision.com/photos/'});
+{
+  const open = '<div class="m-0 parallax-banner__sub rte mb-3 txt-body">', a = photosPage.indexOf(open), b = photosPage.indexOf('</div>', a), h = /(<h1 blocks-non-deletable="true"[^>]*>\s*)Contact Us(\s*<\/h1>)/;
+  if (a < 0 || b < 0 || !h.test(photosPage)) throw new Error('the contact page changed shape (photos page)');
+  photosPage = (photosPage.slice(0, a + open.length) + '<div id="dv-photos"></div>' + photosPage.slice(b)).replace(h, '$1Photos$2')
+    .replace('</head>', '<meta name="robots" content="noindex, nofollow">\n</head>').replace('</body>', UPLOAD_JS + '</body>');
 }
 // DispoVision's own return policy, terms, and privacy pages (Owen 12-19): the store's pages in shape, with words for a physical lens.
 // Return terms: 14 days unused (the EU's legal minimum for things bought online), faulty or damaged within 30 days, pre-orders canceled any time before shipping.
@@ -162,11 +186,12 @@ for (const [what, t, need] of [['home', homePage, 'id="dvv"'], ['lens', lensPage
 
 const DV = {store: STORE, api: API, formats, usd: {lens: price(d.lens).amount, caps: price(d.caps).amount}};
 fs.writeFileSync(HERE + 'assets/data.js', '/* made by build.mjs from the live Color Precision store: do not edit */\nwindow.DV = ' + JSON.stringify(DV) + ';\n');
-for (const dir of ['lens', 'cart', 'contact', 'returns', 'terms', 'privacy']) fs.mkdirSync(HERE + dir, {recursive: true});
+for (const dir of ['lens', 'cart', 'contact', 'returns', 'terms', 'privacy', 'photos']) fs.mkdirSync(HERE + dir, {recursive: true});
 fs.writeFileSync(HERE + 'index.html', homePage);
 fs.writeFileSync(HERE + 'lens/index.html', lensPage);
 fs.writeFileSync(HERE + 'cart/index.html', cartPage);
 fs.writeFileSync(HERE + 'contact/index.html', contactPage);
+fs.writeFileSync(HERE + 'photos/index.html', photosPage);
 fs.writeFileSync(HERE + 'returns/index.html', returnsPage);
 fs.writeFileSync(HERE + 'terms/index.html', termsPage);
 fs.writeFileSync(HERE + 'privacy/index.html', privacyPage);
