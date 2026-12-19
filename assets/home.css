@@ -3,9 +3,9 @@
    with wide spacing for headings (the store's "Real Film. Profiled." and the lens page's "DispoVision Lens"), Avenir for sentences,
    the store's yellow button. Owen 12-19 on the two looks before this one: "inspired by not a carbon copy" (Apple's font, gradient,
    cards and pills), then "looks very AI now" (heavy capitals, big yellow numbers, rows of stats). No big-number rows here.
-   Everything is under .dvh; the store's camera viewer section sits in the middle, on a light band. */
+   Everything is under .dvh; the store's camera viewer section sits in the middle, untouched. */
 .dvh {
-  --k: #000; --fg: #f2f2f2; --dim: #a6a6a6; --y: #fec421; --paper: #f4f4f4; --ink: #111; --ln: 64px;
+  --k: #000; --fg: #f2f2f2; --dim: #a6a6a6; --y: #fec421; --ln: 64px;
   --head: Montserrat, "Avenir Next", Avenir, sans-serif; --text: Avenir, "Avenir Next", Montserrat, sans-serif;
   background: var(--k); color: var(--fg); overflow-x: clip; font-family: var(--text); font-size: 16px; line-height: 1.75;
   -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
@@ -109,23 +109,14 @@ html body .dvh .dvh-tag { position: absolute; transform: translate(-50%, 0); fon
 .dvh-spec { padding: clamp(8px, 2vw, 24px) 0 clamp(64px, 9vw, 130px); }
 html body .dvh .dvh-spec .dvh-say { max-width: none; text-align: center; color: var(--dim) !important; }
 
-/* ---- on your camera: one light band the color of the camera pictures' backdrop, so the camera stands on the page and not in a
-        box (Owen 12-19: "This should be on a white background"). The mounts are a line of plain names: they are not buttons, so
-        they do not look like buttons (Owen 12-19: "these look clickable"). Then the store's camera viewer, in its light colors. ---- */
-.dvh-mount { padding: clamp(64px, 9vw, 130px) 0 clamp(20px, 3vw, 40px); background: var(--paper); }
-html body .dvh .dvh-mount .dvh-h { color: var(--ink) !important; }
+/* ---- on your camera: black like the rest of the page (a light band here was wrong: Owen 12-19 "WHY IS IT ALL WHITE NOW??").
+        The mounts are a line of plain names: they are not buttons, so they do not look like buttons (Owen 12-19: "these look
+        clickable"). Then the store's camera viewer, untouched. ---- */
+.dvh-mount { padding: clamp(64px, 9vw, 130px) 0 clamp(20px, 3vw, 40px); }
 .dvh-mounts { margin-top: clamp(12px, 1.6vw, 20px) !important; max-width: 46em; }
-html body .dvh .dvh-mounts li { display: inline-block; white-space: nowrap; font-size: clamp(16px, 1.45vw, 18px); line-height: 1.75; font-weight: 400; color: var(--ink); }
-.dvh-mounts li:not(:last-child)::after { content: "/"; margin: 0 .55em; color: #8a8a8a; font-weight: 400; }
-html body .dvh [id*="dispovision_viewer"], html body .dvh .dvv { background: var(--paper) !important; color: var(--ink) !important; }
+html body .dvh .dvh-mounts li { display: inline-block; white-space: nowrap; font-size: clamp(16px, 1.45vw, 18px); line-height: 1.75; font-weight: 400; color: var(--fg); }
+.dvh-mounts li:not(:last-child)::after { content: "/"; margin: 0 .55em; color: var(--dim); font-weight: 400; }
 html body .dvh [id*="dispovision_viewer"] { padding-bottom: clamp(48px, 7vw, 100px); }
-html body .dvh .dvv :is(h2, h3, h4), html body .dvh .dvv__title, html body .dvh .dvv__label { color: var(--ink) !important; }
-html body .dvh .dvv__lens-name { color: #3c3c3c !important; }
-html body .dvh .dvv__note, html body .dvh .dvv__sub, html body .dvh .dvv__mount, html body .dvh .dvv__group-name { color: #6b6b6b !important; }
-html body .dvh .dvv__select { background-color: #fff !important; color: var(--ink) !important; }
-html body .dvh .dvv__select-wrap::after { border-color: var(--ink) !important; }
-html body .dvh .dvv__sw { box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .16) !important; }
-html body .dvh .dvv__sw[aria-pressed="true"] { box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .16), 0 0 0 2px var(--paper), 0 0 0 4px var(--ink) !important; }
 
 /* ---- caps ---- */
 .dvh-caps { padding: clamp(64px, 9vw, 130px) 0; }
