@@ -1,8 +1,7 @@
-<!-- dispovision.com home (Owen 12-19: "make the dispo home page look like this https://www.apple.com/ipad-pro/", then: "The dispovision
-     logo is kinda a retro feel. I want to combine the retro style with how the Apple page layout is shown"). Big centered sections like that
-     page; every headline is drawn in the logo's own bow tie lettering (tools/headlines.py), see assets/home.css. build.mjs fills the
-     {{...}} places from the live store pages, and puts the store's own camera viewer section at {{viewer}}. Every fact here (price, looks,
-     mounts, specs, caps, film looks) is the lens page's. -->
+<!-- dispovision.com home (Owen 12-19: "make the dispo home page look like this https://www.apple.com/ipad-pro/ ... make some
+     animations then with the 3d renders", then "inspired by not a carbon copy", then "looks very AI now": the page is set like the Color Precision
+     store and the lens page, see assets/home.css). build.mjs fills the {{...}} places from the live store pages, and puts the store's own
+     camera viewer section at {{viewer}}. Every fact here (price, looks, mounts, specs, caps, film looks) is the lens page's. -->
 <div class="dvh" id="top">
   <nav class="dvh-ln" aria-label="DispoVision">
     <div class="dvh-ln__in">
@@ -13,26 +12,27 @@
   </nav>
 
   <section class="dvh-hero">
-    <h1 class="dvh-lock dvh-lock--hero"><img src="/assets/home/h/hero.svg?v=1" alt="Disposable look. Your camera." width="668" height="125"></h1>
-    <p class="dvh-hero__price dvh-price">{{price}}{{shipsDot}}</p>
-    <a class="dvh-btn" href="/lens/">Pre-order</a>
+    <div class="dvh-hero__text">
+      <h1 class="dvh-hero__head">Disposable look. <span>Your camera.</span></h1>
+      <p class="dvh-hero__price dvh-price">{{price}}{{shipsDot}}</p>
+      <a class="dvh-btn" href="/lens/">Pre-order</a>
+    </div>
     <div class="dvh-hero__art">
-      <span class="dvh-stripes" aria-hidden="true"></span>
       <canvas class="dvh-seq" id="dvh-hero-seq" width="1200" height="1200" data-dir="/assets/home/hero" data-n="48" data-ext="webp" data-fps="30" data-rest="/assets/home/hero-rest.webp" role="img" aria-label="A yellow DispoVision lens turning to face the camera"></canvas>
     </div>
   </section>
 
   <section class="dvh-short" aria-labelledby="dvh-short-h">
-    <div class="dvh-wrap dvh-mid">
-      <h2 class="dvh-lock dvh-lock--short" id="dvh-short-h"><img src="/assets/home/h/short.svg?v=1" alt="The short version." width="668" height="214" loading="lazy"></h2>
-      <p class="dvh-big">A disposable film camera lens, rehoused in a high-quality 3D print, giving your photos the nostalgic, <span class="dvh-nb">lo-fi</span> look of a disposable film camera.</p>
+    <div class="dvh-wrap dvh-two">
+      <h2 class="dvh-h" id="dvh-short-h">The short version.</h2>
+      <p class="dvh-say">A disposable film camera lens, rehoused in a high-quality 3D print, giving your photos the nostalgic, lo-fi look of a disposable film camera.</p>
     </div>
     <img class="dvh-short__img" src="/assets/home/lineup.webp" width="1640" height="720" alt="Six DispoVision lenses side by side" loading="lazy">
   </section>
 
   <section class="dvh-look" id="looks">
     <div class="dvh-stage dvh-wrap" id="dvh-looks" data-w="1200">
-      <h2 class="dvh-lock dvh-lock--look dvh-stage__head"><img src="/assets/home/h/look.svg?v=1" alt="Pick your look." width="668" height="309" loading="lazy"></h2>
+      <h2 class="dvh-h dvh-stage__head">Pick your look.</h2>
       <a class="dvh-stage__art" href="{{look0href}}"><img class="dvh-stage__img" src="{{look0img}}" width="1200" height="1200" alt="DispoVision {{look0name}}"></a>
       <div class="dvh-stage__ui">
         <p class="dvh-stage__name">Color: <span class="dvh-stage__label">{{look0name}}</span></p>
@@ -44,7 +44,7 @@
 
   <section class="dvh-in" id="inside">
     <div class="dvh-in__pin">
-      <h2 class="dvh-lock dvh-lock--in dvh-in__head"><img src="/assets/home/h/in.svg?v=1" alt="The look comes from the lens." width="668" height="131" loading="lazy"></h2>
+      <h2 class="dvh-h dvh-in__head dvh-wrap">The look comes from the lens.</h2>
       <div class="dvh-in__art">
         <canvas class="dvh-seq" id="dvh-in-seq" width="1200" height="1200" data-dir="/assets/home/parts-l" data-n="96" data-dir-s="/assets/home/parts-s" data-n-s="48" data-ext="webp" data-first="/assets/home/whole.webp" data-rest="/assets/home/parts.webp" role="img" aria-label="The lens comes apart into its housing, its disposable camera lens, and its insert"></canvas>
         <span class="dvh-tag dvh-tag--a">Insert</span>
@@ -58,8 +58,8 @@
   </section>
 
   <section class="dvh-mount" id="camera">
-    <div class="dvh-wrap dvh-mid">
-      <h2 class="dvh-lock dvh-lock--mount"><img src="/assets/home/h/mount.svg?v=1" alt="Made for your mount." width="668" height="174" loading="lazy"></h2>
+    <div class="dvh-wrap">
+      <h2 class="dvh-h">Made for your mount.</h2>
       <ul class="dvh-mounts">{{mounts}}</ul>
     </div>
   </section>
@@ -67,8 +67,8 @@
 {{viewer}}
 
   <section class="dvh-caps">
-    <div class="dvh-stage dvh-wrap" id="dvh-caps" data-w="1000">
-      <h2 class="dvh-lock dvh-lock--caps dvh-stage__head"><img src="/assets/home/h/caps.svg?v=1" alt="Caps to match." width="668" height="275" loading="lazy"></h2>
+    <div class="dvh-stage dvh-stage--flip dvh-wrap" id="dvh-caps" data-w="1000">
+      <h2 class="dvh-h dvh-stage__head">Caps to match.</h2>
       <div class="dvh-stage__art"><img class="dvh-stage__img" src="{{cap0img}}" width="1000" height="1000" alt="Front and rear caps" loading="lazy"></div>
       <div class="dvh-stage__ui">
         <p class="dvh-say">Add front and rear caps in {{nCaps}} colors for <span class="dvh-price">{{capsPrice}}</span>.</p>
@@ -79,14 +79,14 @@
   </section>
 
   <section class="dvh-film">
-    <div class="dvh-wrap dvh-mid">
-      <h2 class="dvh-lock dvh-lock--film"><img src="/assets/home/h/film.svg?v=1" alt="Three film looks come with it." width="668" height="132" loading="lazy"></h2>
+    <div class="dvh-wrap dvh-two">
+      <h2 class="dvh-h">Three film looks come with it.</h2>
       <p class="dvh-say">Kodak disposable, Fujifilm disposable, and Kodak Tri-X 400 (sent when ready), for Lightroom, Capture One, and DxO PhotoLab.</p>
     </div>
   </section>
 
   <section class="dvh-end">
-    <div class="dvh-end__art"><span class="dvh-stripes" aria-hidden="true"></span><img class="dvh-end__img" src="/assets/home/hero-rest.webp" width="1200" height="1200" alt="" loading="lazy"></div>
+    <img class="dvh-end__img" src="/assets/home/hero-rest.webp" width="1200" height="1200" alt="" loading="lazy">
     <h2 class="dvh-end__logo"><img src="/assets/dv-logo.svg?v=1" alt="DispoVision Lens" width="161" height="120" loading="lazy"></h2>
     <p class="dvh-end__price dvh-price">{{price}}{{shipsDot}}</p>
     <a class="dvh-btn" href="/lens/">Pre-order</a>
