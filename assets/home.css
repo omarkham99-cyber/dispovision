@@ -29,14 +29,16 @@ html body .shopify-section-group-header-group:not(#_) { display: none !important
 html body .dvh .dvh-h { font-family: var(--head); font-size: clamp(22px, 2.9vw, 36px); line-height: 1.3; font-weight: 500; letter-spacing: .1em; text-transform: uppercase; color: var(--fg) !important; text-wrap: balance; }
 html body .dvh .dvh-say { font-size: clamp(16px, 1.45vw, 18px); line-height: 1.75; font-weight: 400; color: var(--fg) !important; max-width: 34em; text-wrap: pretty; }
 
-/* ---- the bar that stays at the top: the logo, three jump links, Pre-order ---- */
+/* ---- the bar that stays at the top: the logo, Color Precision, Pre-order (Owen 12-19, on the three jump links: "Delete these tabs,
+        just have color precision") ---- */
 .dvh-ln { position: sticky; top: 0; z-index: 950; height: var(--ln); background: #000; }
 .dvh-ln__in { display: flex; align-items: center; gap: clamp(18px, 2.6vw, 34px); height: 100%; width: min(1180px, 100% - 44px); margin-inline: auto; }
-.dvh-ln__logo { margin-right: auto; display: block; line-height: 0; }
+.dvh-ln__logo { flex: none; margin-right: auto; display: block; line-height: 0; }
 .dvh-ln__logo img { width: auto; height: 44px; }
-html body .dvh .dvh-ln__a { font-family: var(--head); font-size: 13px; font-weight: 500; letter-spacing: .1em; text-transform: uppercase; color: var(--fg) !important; opacity: .8; white-space: nowrap; transition: opacity .2s; }
-html body .dvh .dvh-ln__a:hover { opacity: 1; }
-@media (max-width: 699px) { .dvh-ln__a { display: none; } .dvh { --ln: 58px; } .dvh-ln__logo img { height: 40px; } }
+html body .dvh .dvh-ln__a { font-family: var(--head); font-size: 15px; font-weight: 500; letter-spacing: .1em; color: var(--fg) !important; white-space: nowrap; transition: opacity .2s; }   /* the lens page's own "Color Precision" link, smaller */
+html body .dvh .dvh-ln__a:hover { opacity: .75; }
+@media (max-width: 699px) { .dvh { --ln: 58px; } .dvh-ln__logo img { height: 40px; } .dvh-ln__in { gap: 14px; } html body .dvh .dvh-ln__a { font-size: 12px; letter-spacing: .08em; } }
+@media (max-width: 359px) { .dvh-ln__in { gap: 10px; } html body .dvh .dvh-ln__a { font-size: 10.5px; letter-spacing: .04em; } html body .dvh .dvh-btn--s { padding: 0 10px; font-size: 11px; } }
 
 /* ---- the button: the store's yellow one ---- */
 html body .dvh .dvh-btn { display: inline-flex; align-items: center; justify-content: center; gap: .6em; min-height: 50px; padding: 0 30px; border-radius: 4px; background: var(--y); color: #000 !important; font-family: var(--head); font-size: 14px; font-weight: 500; letter-spacing: .1em; text-transform: uppercase; white-space: nowrap; transition: background-color .2s, transform .15s; }
