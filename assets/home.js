@@ -18,6 +18,10 @@
   // ---------- a frame sequence on a canvas ----------
   function Seq(cv) {
     var x = cv.getContext('2d'), n = +cv.getAttribute('data-n'), dir = cv.getAttribute('data-dir'), ext = cv.getAttribute('data-ext') || 'webp', frames = [], self = this;
+    // Phones, and anyone who asked their browser to save data, get the lighter set: fewer and smaller pictures.
+    var net = navigator.connection, light = cv.getAttribute('data-dir-s') && (window.innerWidth < 700 || (window.matchMedia('(pointer: coarse)').matches && window.innerHeight < 500) || (net && net.saveData));
+    if (light) { dir = cv.getAttribute('data-dir-s'); n = +cv.getAttribute('data-n-s') || n; }
+    this.light = !!light;
     this.n = n; this.ready = false;
     this.draw = function (img) { if (!img) return; x.clearRect(0, 0, cv.width, cv.height); x.drawImage(img, 0, 0, cv.width, cv.height); cv.classList.add('is-on'); };
     this.frame = function (i) { var f = frames[Math.max(0, Math.min(n - 1, i))]; if (f) self.draw(f); return !!f; };
@@ -41,7 +45,7 @@
       hero.fetch().then(function (ok) {
         clearTimeout(wait);
         if (!ok || gaveUp || heroCv.getBoundingClientRect().bottom < 0) return rest.then(hero.draw);
-        var t0 = null, fps = +heroCv.getAttribute('data-fps') || 30;
+        var t0 = null, fps = +heroCv.getAttribute(hero.light ? 'data-fps-s' : 'data-fps') || 30;
         (function tick(now) {
           if (t0 === null) t0 = now;
           var i = Math.floor((now - t0) / 1000 * fps);
