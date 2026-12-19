@@ -70,7 +70,12 @@ function mirror(html, {title, canonical}) {
     const cp = '<li class="site-nav__item dv-brand"><a href="' + STORE + '/">Color Precision</a></li>'; // the same lettering as DispoVision (Owen 12-19: "Why are they different fonts and sizes")
     html = html.replace(/<ul class="site-nav">[\s\S]*?<\/ul>(\s*<\/nav>)/g, (all, close) => '<ul class="site-nav">' + (bars++ ? cp : brand) + '</ul>' + close);
     html = html.replace(/(<ul class="drawer__nav menu-mobile-footer-content">)[\s\S]*?(<\/ul>\s*<ul class="menu-mobile-footer drawer__nav">)/, (all, open, close) => { drawer++; return open + '<li class="drawer__nav-item"><a href="' + STORE + '/" class="drawer__nav-link drawer__nav-link--top-level">Color Precision</a></li>' + close; });
-    if (bars !== 2 || drawer !== 1) throw new Error('the menu changed shape: ' + bars + ' bars, ' + drawer + ' drawer'); }
+    if (bars !== 2 || drawer !== 1) throw new Error('the menu changed shape: ' + bars + ' bars, ' + drawer + ' drawer');
+    // phones: the bar's left corner says DispoVision too; the Color Precision C is not this site's logo (Owen 12-19: "Why is the color precision logo on the dispo vision page...").
+    // The first logo block is the phone bar's, the second the desktop bar's middle (Owen's own sketch keeps the C there).
+    let logos = 0;
+    html = html.replace(/<div class="site-header__logo h1"[^>]*>\s*<a [^>]*class="site-header__logo-link">[\s\S]*?<\/a>\s*<\/div>/g, all => logos++ ? all : '<div class="dv-brand"><a href="/">DispoVision</a></div>');
+    if (logos !== 2) throw new Error('the header logos changed shape: ' + logos); }
   // 3c. the address at the bottom of every page is DispoVision's own (Owen 12-19: dispo@colorprecision.com)
   html = html.replace(/(<div class="footer-bottom-email"[^>]*>)<a href="mailto:[^"]*">[^<]*<\/a>/, '$1<a href="mailto:dispo@colorprecision.com">dispo@colorprecision.com</a>');
   // 3c2. the footer is DispoVision's own (Owen 12-19: "why does dispo vision footer items link to the color precision website/? They have different contact and return policy"):
