@@ -1,0 +1,102 @@
+/* dispovision.com is black (Owen 12-19: "Make dispovision black theme"). Loaded last; the store's own pages are untouched. */
+:root, html body {
+  color-scheme: dark;
+  --dv-bg: #000; --dv-fg: #f2f2f2; --dv-dim: #9b9b9b; --dv-panel: #171717; --dv-panel-2: #222; --dv-line: rgba(255, 255, 255, .16);
+  --color-body-text: #f2f2f2 !important; --color-body-text-rgb: 242, 242, 242 !important; --color-foreground: 242, 242, 242 !important; --color-original-rgb: 242, 242, 242 !important;
+  --color-body: #000 !important; --color-background: 0, 0, 0 !important; --color-content: #000 !important; --color-border: 52, 52, 52 !important;
+  --color-accent: #fff !important; --g-color-heading: #f2f2f2 !important; --g-color-heading-rgb: 242, 242, 242 !important; --g-font-color-subtop: #f2f2f2 !important;
+  --header-background: #000 !important; --header-linkcolor: #f2f2f2 !important; --header-menucolor: #f2f2f2 !important; --header-menudropbg: #000 !important; --header-border-color: 52, 52, 52 !important; --header-color-indicator: #000 !important;
+  --color-drawer-text: #f2f2f2 !important; --footer-bg: #0c0c0c !important; --color-footer-text-rgb: 242, 242, 242 !important;
+  --color-form: #171717 !important; --color-form-text: #f2f2f2 !important; --g-btn-outline-color: #f2f2f2 !important; --g-color-carousel: #f2f2f2 !important;
+  --color-disabled: #333 !important; --color-disabled-border: #444 !important; --color-disabled-text: rgba(255, 255, 255, .4) !important;
+}
+html, html body, html body .page-container, html body .main-content { background: #000 !important; color: var(--dv-fg) !important; }
+html body h1, html body h2, html body h3, html body h4, html body h5 { color: var(--dv-fg) !important; }
+html body .js-loading .loading_site { background: #000 !important; }
+
+/* top bar, phone menu */
+html body .site-header, html body header[class*="logo-center"], html body .shopify-section-group-header-group { background: #000 !important; }
+html body .dv-brand a, html body .site-nav__link, html body .site-nav__title, html body .site-header__link, html body .site-header__link span { color: var(--dv-fg) !important; }
+html body .site-header svg, html body .site-header svg path { stroke: var(--dv-fg); }
+html body .drawer, html body #NavDrawer { background: #000 !important; color: var(--dv-fg) !important; }
+html body .drawer a, html body .drawer__nav-link { color: var(--dv-fg) !important; }
+html body .drawer svg path, html body .drawer svg { stroke: var(--dv-fg); }
+
+/* home: intro, lens rows */
+html body .em-intro, html body .em-tabbed, html body .em-tabbed__nav-wrap, html body [id*="emulations_tabbed"], html body [id*="dispovision_viewer"], html body .dvv { background: #000 !important; }
+html body .em-tabbed__nav-wrap { border-color: var(--dv-line) !important; }
+html body .em-intro__heading, html body .em-intro__heading span, html body .em-row__text, html body .em-card__title { color: var(--dv-fg) !important; }
+html body .em-intro__text { color: #cfcfcf !important; }
+html body .em-card__img-wrap { background: transparent !important; }
+html body .em-card__sub { color: var(--dv-dim) !important; }
+html body .em-card__pre { background: var(--dv-panel-2) !important; color: #e4e4e4 !important; }
+html body .em-row__arrow { background: var(--dv-panel-2) !important; color: var(--dv-fg) !important; }
+html body .em-row__arrow svg { fill: var(--dv-fg) !important; }
+
+/* the camera viewer */
+html body .dvv__title, html body .dvv__label { color: var(--dv-fg) !important; }
+html body .dvv__lens-name { color: #c4c4c4 !important; }
+html body .dvv__select { background-color: var(--dv-panel) !important; color: var(--dv-fg) !important; }
+
+/* footer */
+html body .site-footer, html body [id*="__footer"] { background: #0c0c0c !important; border-color: #0c0c0c !important; color: var(--dv-fg) !important; }
+html body .site-footer a, html body .site-footer h4, html body .site-footer div, html body .site-footer span { color: var(--dv-fg) !important; }
+html body .site-footer .btn-theme, html body .site-footer .btn-theme span { color: #000 !important; }
+html body .site-footer svg, html body .site-footer svg path { fill: var(--dv-fg); }
+html body .site-footer .line-divider { background: var(--dv-line) !important; border-color: var(--dv-line) !important; }
+
+/* pop-over panels the theme keeps in every page */
+html body .mini-cart-content, html body .modal-content, html body .search-modal { background: #111 !important; color: var(--dv-fg) !important; }
+html body input:not([type=checkbox]):not([type=radio]):not([type=submit]):not([type=button]), html body textarea, html body select { background-color: var(--dv-panel) !important; color: var(--dv-fg) !important; border-color: var(--dv-line) !important; }
+html body .btn-outline, html body .btn-underline { color: var(--dv-fg) !important; }
+
+/* section wrappers carry their own white (set by id): let the black page show through */
+/* (opaque black, never see-through: the footer sits behind the page and is uncovered at the end) */
+html body .shopify-section:not(#_), html body [id^="shopify-section-"]:not(#_) { background-color: #000 !important; }
+html body header:not(#_), html body .site-header:not(#_), html body .shopify-section-group-header-group:not(#_) { background-color: #000 !important; }
+html body [id*="__footer"]:not(#_), html body footer.site-footer:not(#_) { background-color: #0c0c0c !important; }
+html body .site-header__cart-indicator { background: var(--dv-fg) !important; color: #000 !important; }
+
+/* color circles: a light edge so the black one shows on black, and the picked one gets a white ring */
+html body .product-button-variant fieldset[name="color"] label, html body .dvv__sw, html body .dv-capc__dot { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .26) !important; }
+html body .product-button-variant fieldset[name="color"] input:checked + label, html body .dvv__sw[aria-pressed="true"], html body .dv-capc__dot[aria-pressed="true"] { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .26), 0 0 0 2px #000, 0 0 0 4px #fff !important; }
+
+/* lens page */
+html body .product-single__title, html body .product-single__price, html body .product-single__price span, html body .product-single__meta, html body .product-single__meta p { color: var(--dv-fg) !important; }
+html body .dv-pre { background: var(--dv-panel-2) !important; color: #e4e4e4 !important; }
+html body .product-button-variant .selector-wrapper > .d-flex > label, html body .product-button-variant [class*="js-swatch-display"], html body .dv-capc__lbl, html body .dv-capc__lbl span { color: var(--dv-fg) !important; }
+html body .product-button-variant select.dv-mount { background: var(--dv-panel) !important; color: var(--dv-fg) !important; }
+html body .dv-select::after, html body .dvv__select-wrap::after { border-color: var(--dv-fg) !important; }
+html body .product-form__quantity-submit .dv-cap { background: var(--dv-panel) !important; color: var(--dv-fg) !important; }
+html body .dv-cap span { color: var(--dv-fg); }
+html body .dv-cap__box { background: transparent !important; box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .55) !important; }
+html body .dv-cap__in:checked + .dv-cap__box { background: #fff !important; box-shadow: none !important; }
+html body .dv-cap__in:checked + .dv-cap__box::after { border-color: #000 !important; }
+html body .dv-cap__err { color: #ff6b62 !important; }
+html body .product-form__quantity-submit .dv-qty { background: var(--dv-panel) !important; }
+html body .dv-qty__btn, html body .dv-qty input:not(#_) { color: var(--dv-fg) !important; background: none !important; }
+html body .product-block-banner { background: var(--dv-panel) !important; color: var(--dv-fg) !important; border-color: transparent !important; }
+html body .product-block-banner div, html body .product-block-banner p, html body .product-block-banner span { color: var(--dv-fg) !important; }
+html body hr, html body .line-divider { border-color: var(--dv-line) !important; }
+html body .product-single__title::after, html body .product-single__meta .line-divider { background: var(--dv-line) !important; }
+
+/* the viewer's small gray lines */
+html body .dvv__note, html body .dvv__sub, html body .dvv__mount, html body .dvv__group-name { color: var(--dv-dim) !important; }
+
+/* blocks that set white on themselves */
+html body [style*="background: #ffffff"], html body [style*="background:#ffffff"], html body [style*="background: #fff;"], html body [class*="customstyle"] { background: #000 !important; }
+html body .rte, html body .rte p, html body .rte span, html body .rte li, html body .parallax-banner__sub, html body .parallax-banner__sub p, html body .txt-body { color: var(--dv-fg) !important; }
+html body .product-block { border-color: transparent !important; }
+
+/* cart page */
+html body .cart-table { background: transparent !important; }
+html body [data-section-id="dv-cart"] :is(p, th, td, label, span, div, h1, h2, h3, a):not(.btn):not(.btn *) { color: var(--dv-fg) !important; }
+html body [data-section-id="dv-cart"] :is(th, td, tr, table, hr, .line-divider) { border-color: var(--dv-line) !important; }
+html body [data-section-id="dv-cart"] .txt-body-70 { color: var(--dv-dim) !important; }
+html body #dv-cart-err { color: #ff6b62 !important; }
+
+/* yellow buttons keep black words */
+html body .btn-theme:not(#_), html body .btn-theme:not(#_) span, html body .gradient-theme:not(#_), html body .gradient-theme:not(#_) span { color: #000 !important; }
+html body .text-body:not(#_), html body .disabled-anchor:not(#_), html body .cart__subtotal:not(#_), html body .cart__item-total:not(#_), html body .cart--empty-message:not(#_) { color: var(--dv-fg) !important; }
+html body .txt-body-70:not(#_) { color: var(--dv-dim) !important; }
+html body #dv-cart-err:not(#_) { color: #ff6b62 !important; }
