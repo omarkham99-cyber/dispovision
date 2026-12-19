@@ -129,7 +129,7 @@ let homePage = mirror(await page(HOME), {title: 'DispoVision', canonical: 'https
     const kind = ((row.match(/<span class="em-row__text">\s*DispoVision ([^<]+?)\s*<\/span>/) || [])[1] || '').trim();
     for (const m of row.matchAll(/<a href="(\/lens\/\?variant=\d+)"\s+class="em-card"[\s\S]*?<img src="([^"]+?)(?:&amp;|&)width=\d+" alt="([^"]*)"[\s\S]*?class="em-card__pre">[^<]*<\/span>\s*([^<]+?)\s*<\/p>/g)) {
       const title = un(m[3]).trim(), name = /^The /.test(title) ? title : (kind + ' ' + title).trim();
-      const c = SW[name] || '#888', bg = name === 'The Dark Lord' ? 'radial-gradient(ellipse 20% 46% at 50% 50%, #141414 96%, transparent), #b7561f' : kind === 'Eyeball' ? 'radial-gradient(circle, #141414 0 16%, ' + c + ' 18% 44%, #f3f3f1 47%)' : c;
+      const c = SW[name] || '#888', bg = name === 'The Dark Lord' ? 'url("data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 100 100\'%3E%3Cpath d=\'M50 8Q76 50 50 92Q24 50 50 8Z\' fill=\'%23141414\'/%3E%3C/svg%3E") center / 100% 100% no-repeat, #b7561f' : kind === 'Eyeball' ? 'radial-gradient(circle, #141414 0 16%, ' + c + ' 18% 44%, #f3f3f1 47%)' : c;
       looks.push({name, href: m[1], img: un(m[2]), bg, kind, dim: name === 'Classic White' || (kind === 'Eyeball' && name !== 'The Dark Lord')}); priceText = m[4];   // dim: a white body glares on a black page at the store photos' exposure (Owen 12-19: "Looks too bright"), so home.css takes those pictures down a little
     }
   }
