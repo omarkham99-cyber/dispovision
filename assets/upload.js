@@ -109,7 +109,7 @@
           a.appendChild(im); fig.appendChild(a);
           var cap = document.createElement('figcaption');
           var d = document.createElement('a'); d.href = f.download; d.textContent = 'Download'; d.className = 'dv-ph__dl';
-          cap.appendChild(document.createTextNode((f.size < 1048576 ? Math.max(1, Math.round(f.size / 1024)) + ' KB' : (f.size / 1048576).toFixed(1) + ' MB') + ' · ')); cap.appendChild(d); fig.appendChild(cap);
+          cap.appendChild(document.createTextNode((f.size / 1048576).toFixed(1) + ' MB · ')); cap.appendChild(d); fig.appendChild(cap);
           grid.appendChild(fig);
         });
         wall.appendChild(grid);
