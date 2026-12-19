@@ -73,6 +73,15 @@ function mirror(html, {title, canonical}) {
     if (bars !== 2 || drawer !== 1) throw new Error('the menu changed shape: ' + bars + ' bars, ' + drawer + ' drawer'); }
   // 3c. the address at the bottom of every page is DispoVision's own (Owen 12-19: dispo@colorprecision.com)
   html = html.replace(/(<div class="footer-bottom-email"[^>]*>)<a href="mailto:[^"]*">[^<]*<\/a>/, '$1<a href="mailto:dispo@colorprecision.com">dispo@colorprecision.com</a>');
+  // 3c2. the footer is DispoVision's own (Owen 12-19: "why does dispo vision footer items link to the color precision website/? They have different contact and return policy"):
+  //      its lens, its contact page, its own return policy, terms, and privacy pages. The store's footer is written for digital downloads. Account stays the store's: orders live there.
+  { const sub = (re, to, what) => { if (html.search(re) < 0) throw new Error('the footer changed shape: ' + what); html = html.replace(re, to); };
+    sub(/(<ul class="site-footer__list site-footer-block">)<li class="site-footer__list-item"><a href="[^"]*\/pages\/emulations">Emulations<\/a><\/li>[\s\S]*?(<\/ul>)/, '$1<li class="site-footer__list-item"><a href="/lens/">DispoVision Lens</a></li>$2', 'the first list');
+    sub(/<li class="site-footer__list-item"><a href="[^"]*\/pages\/about">About<\/a><\/li>/, '', 'About');
+    sub(/<a href="[^"]*\/pages\/emulations" class="btn btn-theme">Shop Now<\/a>/, '<a href="/lens/" class="btn btn-theme">Shop Now</a>', 'Shop Now');
+    sub(/href="[^"]*\/pages\/return-policy"/g, 'href="/returns/"', 'Return Policy');
+    sub(/href="[^"]*\/pages\/terms"/g, 'href="/terms/"', 'Terms of Service');
+    sub(/href="[^"]*\/policies\/privacy-policy"/g, 'href="/privacy/"', 'Privacy Policy'); }
   // 3d. black theme (Owen 12-19: "Make dispovision black theme"): assets/dark.css, loaded last in the head, and a black version of the swatch banner
   //     (assets/hero-bg-black.jpg: Owen's own black banner from the Black Friday theme, same 1722 x 1152 grid as hero-bg-white.jpg; never make one). The store's own pages stay white.
   html = html.replace(/url\((['"]?)[^'")]*\/assets\/hero-bg-white\.jpg[^'")]*\1\)/g, "url('/assets/hero-bg-black.jpg?v=1')");
@@ -105,6 +114,33 @@ let contactPage = mirror(await page('/pages/contact'), {title: 'Contact DispoVis
 <p>Also, if you take photos with your DispoVision Lens and would like to be featured, please reach out to us. We love seeing what the photography community makes with it.</p>
                 ` + contactPage.slice(b);
 }
+// DispoVision's own return policy, terms, and privacy pages (Owen 12-19): the store's pages in shape, with words for a physical lens.
+// Return terms: 14 days unused (the EU's legal minimum for things bought online), faulty or damaged within 30 days, pre-orders canceled any time before shipping.
+const swap = (html, open, close, inner, what, must) => { const a = html.indexOf(open), b = html.indexOf(close, a + open.length); if (a < 0 || b < 0 || (must && !html.slice(a, b).includes(must))) throw new Error(what + ' changed shape'); return html.slice(0, a + open.length) + inner + html.slice(b); };
+const MAIL = '<a href="mailto:dispo@colorprecision.com">dispo@colorprecision.com</a>';
+let returnsPage = mirror(await page('/pages/return-policy'), {title: 'DispoVision Return Policy', canonical: 'https://dispovision.com/returns/'});
+returnsPage = swap(returnsPage, '<div class="rte text-center txt-body-70">', '</div>', `
+          <p>Changed your mind? Send your DispoVision Lens back within 14 days of delivery for a refund. It must be unused and in its original condition. The buyer pays for return shipping.<br/><br/>If your lens arrives damaged or faulty, email us within 30 days of delivery. We will replace it or refund you at no cost.<br/><br/>Pre-orders can be canceled for a full refund any time before they ship.<br/><br/>To start a return, email us with your order number.<br/><br/><a href="mailto:dispo@colorprecision.com" style="font-size:18px; font-weight:bold; color:inherit; text-decoration:none;">dispo@colorprecision.com</a></p>
+        `, 'the return policy page', 'support@colorprecision.com');
+{ const h = /(<h1 blocks-non-deletable="true"[^>]*>\s*)Color Precision(\s*<\/h1>)/; if (!h.test(returnsPage)) throw new Error('the return policy heading changed shape'); returnsPage = returnsPage.replace(h, '$1DispoVision$2'); }
+let termsPage = mirror((await page('/pages/terms')).replace(/\r\n/g, '\n'), {title: 'DispoVision Terms of Use', canonical: 'https://dispovision.com/terms/'});
+termsPage = swap(termsPage, '<div class="content-block--page  py-5 ">', '</div>\n</div>\n<style>', `
+    <p><strong>DispoVision is operated by O10 Media LLC. These Terms of Use are an agreement between you and O10 Media LLC, the company that operates DispoVision and Color Precision.</strong></p>
+<p><em>Last updated: December 19, 2026</em></p>
+<h2>Overview</h2>
+<p>These terms cover DispoVision lenses and lens caps sold on dispovision.com. Orders are placed through the Color Precision store checkout. By purchasing our products you agree to these terms.</p>
+<h2>Pre-orders</h2>
+<p>The expected shipping time is shown on the product page. You can cancel a pre-order for a full refund any time before it ships.</p>
+<h2>The Product</h2>
+<p>Each lens is 3D printed, so small variations in surface finish are normal. Please choose the mount that matches your camera.</p>
+<h2>Returns</h2>
+<p>Returns and refunds follow our <a href="/returns/">Return Policy</a>.</p>
+<h2>Disclaimer</h2>
+<p>Our products are provided "as is". To the maximum extent permitted by law, DispoVision is not liable for indirect or consequential damages arising from their use. Nothing in these terms limits rights you have under the consumer law of your place of residence.</p>
+<h2>Contact</h2>
+<p>${MAIL}</p>
+  `, 'the terms page', 'O10 Media LLC');
+const privacyPage = mirror(await page('/policies/privacy-policy'), {title: 'Privacy Policy', canonical: 'https://dispovision.com/privacy/'});
 let cartPage = mirror(await page('/cart'), {title: 'Your Cart', canonical: 'https://dispovision.com/cart/'});
 for (const [what, t, need] of [['home', homePage, 'id="dvv"'], ['lens', lensPage, 'class="dv-cap__in"'], ['lens', lensPage, 'data-caps='], ['cart', cartPage, 'class="page-empty'], ['home', homePage, '/lens/?variant=']])
   if (!t.includes(need)) throw new Error('the ' + what + ' page is missing ' + need);
@@ -121,11 +157,14 @@ for (const [what, t, need] of [['home', homePage, 'id="dvv"'], ['lens', lensPage
 
 const DV = {store: STORE, api: API, formats, usd: {lens: price(d.lens).amount, caps: price(d.caps).amount}};
 fs.writeFileSync(HERE + 'assets/data.js', '/* made by build.mjs from the live Color Precision store: do not edit */\nwindow.DV = ' + JSON.stringify(DV) + ';\n');
-for (const dir of ['lens', 'cart', 'contact']) fs.mkdirSync(HERE + dir, {recursive: true});
+for (const dir of ['lens', 'cart', 'contact', 'returns', 'terms', 'privacy']) fs.mkdirSync(HERE + dir, {recursive: true});
 fs.writeFileSync(HERE + 'index.html', homePage);
 fs.writeFileSync(HERE + 'lens/index.html', lensPage);
 fs.writeFileSync(HERE + 'cart/index.html', cartPage);
 fs.writeFileSync(HERE + 'contact/index.html', contactPage);
+fs.writeFileSync(HERE + 'returns/index.html', returnsPage);
+fs.writeFileSync(HERE + 'terms/index.html', termsPage);
+fs.writeFileSync(HERE + 'privacy/index.html', privacyPage);
 // the theme asks "/cart.js" for the store's cookie cart when a page opens; that cart does not exist on this address
 fs.writeFileSync(HERE + 'cart.js', JSON.stringify({token: '', note: null, attributes: {}, original_total_price: 0, total_price: 0, total_discount: 0, total_weight: 0, item_count: 0, items: [], requires_shipping: false, currency: 'USD', items_subtotal_price: 0, cart_level_discount_applications: []}));
 console.log('built: home', homePage.length, '| lens', lensPage.length, '| cart', cartPage.length, '| currencies', Object.keys(formats).length, '| US prices', DV.usd.lens, DV.usd.caps);

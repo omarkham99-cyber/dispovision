@@ -100,3 +100,7 @@ html body .btn-theme:not(#_), html body .btn-theme:not(#_) span, html body .grad
 html body .text-body:not(#_), html body .disabled-anchor:not(#_), html body .cart__subtotal:not(#_), html body .cart__item-total:not(#_), html body .cart--empty-message:not(#_) { color: var(--dv-fg) !important; }
 html body .txt-body-70:not(#_) { color: var(--dv-dim) !important; }
 html body #dv-cart-err:not(#_) { color: #ff6b62 !important; }
+
+/* plain text pages (terms, privacy): the store colors their text black inline of the theme */
+html body .content-block--page, html body .content-block--page :is(p, li, strong, em, span), html body .shopify-policy__container, html body .shopify-policy__container :is(p, li, strong, em, span, h1, h2, h3) { color: var(--dv-fg) !important; }
+html body .content-block--page a, html body .shopify-policy__container a { color: var(--dv-fg) !important; text-decoration: underline; }
