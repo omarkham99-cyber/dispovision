@@ -37,12 +37,22 @@
     this.light = !!light;
     this.n = n; this.ready = false;
     this.draw = function (img) { if (!img) return; x.clearRect(0, 0, cv.width, cv.height); x.drawImage(img, 0, 0, cv.width, cv.height); cv.classList.add('is-on'); };
-    this.frame = function (i) { var f = frames[Math.max(0, Math.min(n - 1, i))]; if (f) self.draw(f); return !!f; };
+    // While the pictures are still arriving, the nearest one that has arrived stands in.
+    this.frame = function (i) { i = Math.max(0, Math.min(n - 1, i)); for (var d = 0, f; d < n; d++) { f = frames[i - d] || frames[i + d]; if (f) { self.draw(f); return true; } } return false; };
     this.still = function (attr) { return load(cv.getAttribute(attr)).then(function (img) { self.draw(img); return img; }); };
     this.fetch = function () {
       if (self.loading) return self.loading;
-      var all = []; for (var i = 0; i < n; i++) all.push(load(dir + '/' + pad(i) + '.' + ext));
-      return (self.loading = Promise.all(all).then(function (list) { frames = list; self.ready = list.every(Boolean); return self.ready; }));
+      // Every 16th picture first, then the ones between, so the movement plays from the start and gets finer as more arrive. A few at a time, and a picture that fails is asked for once more.
+      var order = [], seen = {}, next = 0, done = 0, good = 0; frames = new Array(n);
+      for (var step = 16; step >= 1; step >>= 1) for (var i = 0; i < n; i += step) if (!seen[i]) { seen[i] = 1; order.push(i); }
+      var one = function (i, again) { return load(dir + '/' + pad(i) + '.' + ext).then(function (img) { if (!img && !again) return one(i, true); frames[i] = img; if (img) good++; }); };
+      return (self.loading = new Promise(function (ok) {
+        var run = function () {
+          if (next >= order.length) return;
+          one(order[next++]).then(function () { done++; if (self.onframe) self.onframe(); if (done === n) { self.ready = good === n; ok(self.ready); } else run(); });
+        };
+        for (var k = 0; k < 10; k++) run();
+      }));
     };
     this.drop = function () { frames = []; self.ready = false; };
   }
@@ -76,7 +86,7 @@
     if (still) { parts.still('data-rest'); inSec.classList.add('is-apart'); }
     else {
       load(inCv.getAttribute('data-first')).then(function (img) { first = img; if (shown <= 0) { shown = -1; show(Math.round(at < 0 ? 0 : at)); } });
-      load(inCv.getAttribute('data-rest')).then(function (img) { last = img; if (shown === parts.n - 1) { shown = -1; show(parts.n - 1); } });
+      load(inCv.getAttribute('data-rest')).then(function (img) { last = img; if (shown === parts.n - 1) { shown = -1; show(parts.n - 1); } paint(); });
       var pin = $('.dvh-in__pin', inSec);
       var where = function () { var r = inSec.getBoundingClientRect(), room = r.height - pin.offsetHeight, top = parseFloat(getComputedStyle(pin).top) || 0; return room > 0 ? Math.max(0, Math.min(1, (top - r.top) / room)) : 0; };
       // The picture glides to where the scroll is: a wheel that jumps a long way still plays every frame in between.
@@ -88,7 +98,7 @@
       };
       var paint = function () {
         var k = Math.min(1, where() / .86);   // the last stretch of the scroll holds the open view
-        inSec.classList.toggle('is-apart', k > .93);
+        inSec.classList.toggle('is-apart', k > .93 && !!last);   // the part names wait for the open view to be there
         goal = k * (parts.n - 1);
         if (at < 0) { at = goal; show(Math.round(at)); return; }
         if (running) return; running = true;
@@ -99,6 +109,7 @@
       };
       var tick = paint;
       document.addEventListener('scroll', tick, { passive: true, capture: true }); window.addEventListener('resize', tick);   // the theme scrolls the body, so the scroll is caught on its way down
+      parts.onframe = function () { if (!running) { shown = -1; show(Math.round(at < 0 ? 0 : at)); } };
       new IntersectionObserver(function (e, io) { if (e[0].isIntersecting) { io.disconnect(); parts.fetch().then(function () { shown = -1; show(Math.round(at < 0 ? 0 : at)); }); } }, { rootMargin: '150% 0px' }).observe(inSec);
       paint();
     }
