@@ -117,7 +117,15 @@ let contactPage = mirror(await page('/pages/contact'), {title: 'Contact DispoVis
 <a href="mailto:dispo@colorprecision.com" style="font-size:18px; font-weight:bold; color:inherit; text-decoration:none;">dispo@colorprecision.com</a>
 <br><br>
 <p>Also, if you take photos with your DispoVision Lens and would like to be featured, please reach out to us. We love seeing what the photography community makes with it.</p>
+<br>
+<p>You can upload your work below! Follow the instructions on the upload page and email us if you have any questions. Please note that by uploading you are also consenting to us using your images for social media use.</p>
                 ` + contactPage.slice(b);
+  // Owen's own Upload button (12-19: "I ALREADY HAVE AN UPLOAD BUTTON ON THE NORMAL STORE"): the store's About page button and its
+  // WeTransfer request link, with his words above. Never build another upload system; if the About page's link changes, this follows it.
+  const about = await page('/pages/about'), btn = about.match(/<a href="(https:\/\/we\.tl\/[^"]+)" class="btn btn-theme">\s*Upload\s*<\/a>/);
+  const slot = '<div class="d-flex justify-content-center align-items-center"></div>', at = contactPage.indexOf(slot, a);
+  if (!btn || at < 0) throw new Error('the Upload button was not found on the About page, or the contact page changed shape');
+  contactPage = contactPage.slice(0, at) + '<div class="d-flex justify-content-center align-items-center"><div class="mt-3 mb-1"><a href="' + btn[1] + '" class="btn btn-theme" target="_blank" rel="noopener">Upload</a></div></div>' + contactPage.slice(at + slot.length);
 }
 // DispoVision's own return policy, terms, and privacy pages (Owen 12-19): the store's pages in shape, with words for a physical lens.
 // Return terms: 14 days unused (the EU's legal minimum for things bought online), faulty or damaged within 30 days, pre-orders canceled any time before shipping.
