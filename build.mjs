@@ -92,7 +92,8 @@ function mirror(html, {title, canonical, at}) {
   { const sub = (re, to, what) => { if (html.search(re) < 0) throw new Error('the footer changed shape: ' + what); html = html.replace(re, to); };
     sub(/(<ul class="site-footer__list site-footer-block">)<li class="site-footer__list-item"><a href="[^"]*\/pages\/emulations">Emulations<\/a><\/li>[\s\S]*?(<\/ul>)/, '$1<li class="site-footer__list-item"><a href="/lens/">DispoVision Lens</a></li>$2', 'the first list');
     sub(/(<li class="site-footer__list-item"><a href=")[^"]*\/pages\/about(">About<\/a><\/li>)/, '$1/about/$2', 'About');   // this site's own About page
-    sub(/<a href="[^"]*\/pages\/emulations" class="btn btn-theme">Shop Now<\/a>/, '<a href="/lens/" class="btn btn-theme">Shop Now</a>', 'Shop Now');
+    sub(/<a href="[^"]*\/pages\/emulations" class="btn btn-theme">Shop Now<\/a>/, '<a href="/lens/" class="btn btn-theme"><span class="dvh-vh">Shop Now</span>' + pic('btn-shop-now') + '</a>', 'Shop Now');
+    sub(/(<h4 class="[^"]*site-footer__section-title[^"]*"[^>]*>)\s*Info\s*(<\/h4>)/g, '$1<span class="dvh-vh">Info</span>' + pic('ft-info') + '$2', 'the Info title');   // the footer's words in this site's lettering
     sub(/href="[^"]*\/pages\/return-policy"/g, 'href="/returns/"', 'Return Policy');
     sub(/href="[^"]*\/pages\/terms"/g, 'href="/terms/"', 'Terms of Service');
     sub(/href="[^"]*\/policies\/privacy-policy"/g, 'href="/privacy/"', 'Privacy Policy');
@@ -266,9 +267,9 @@ for (const [what, t, need] of [['home', homePage, 'id="dvv"'], ['lens', lensPage
   if (a < 0 || !tag.includes('data-section-type="cart"')) throw new Error('the cart section was not found');
   const inner = cartPage.indexOf('<div class="container">', a), end = cartPage.indexOf('<script id="CartProductTemplate"', a);
   if (inner < 0 || end < 0) throw new Error('the cart section changed shape');
-  const empty = cartPage.slice(inner, end).replace(/href="[^"]*"(\s+class="btn btn-theme button mt-4")/, 'href="/"$1').replace(/<p class="cart--cookie-message">[\s\S]*?<\/p>/, '')
+  const empty = cartPage.slice(inner, end).replace(/href="[^"]*"(\s+class="btn btn-theme button mt-4")>\s*Continue Shopping\s*</, 'href="/"$1><span class="dvh-vh">Continue Shopping</span>' + pic('btn-continue') + '<').replace(/<p class="cart--cookie-message">[\s\S]*?<\/p>/, '')
     .replace(/<h1 class="h3">\s*Your Cart\s*<\/h1>/, '<h1 class="dv-h1"><span class="dvh-vh">Your Cart</span>' + pic('pg-cart') + '</h1>');
-  if (!empty.includes('class="dv-h1"')) throw new Error('the empty cart changed shape: its title');
+  if (!empty.includes('class="dv-h1"') || !empty.includes('btn-continue.svg')) throw new Error('the empty cart changed shape: its title or its button');
   cartPage = cartPage.slice(0, a) + '<div data-section-id="dv-cart">\n<div id="dv-cart-empty" hidden>' + empty + '</div>\n' + pics(fs.readFileSync(HERE + 'src/cart.html', 'utf8')) + '\n<script src="/assets/cart.js?v=' + STAMP + '"></script>\n' + cartPage.slice(end);
 }
 cartPage = barred(cartPage, 'cart');

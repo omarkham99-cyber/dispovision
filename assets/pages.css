@@ -29,20 +29,7 @@ html body .dvh .dvh-prose li { list-style: disc; margin: 0 0 .4em; }
 html body .dvh .dvh-prose a { color: #fff !important; text-decoration: underline; text-underline-offset: .2em; overflow-wrap: anywhere; }
 html body .dvh .dvh-prose a:hover { color: var(--y) !important; }
 
-/* ---- the store's parts (lens page, cart page, footer): DispoVision's type and buttons ---- */
-html body .main-content :is(p, span, label, div, h1, h2, h3, h4, h5, h6, a, button, input, select, option, li, td, th, legend, small, strong) { font-family: "Avenir Next", Avenir, Montserrat, sans-serif !important; }
-/* a title: a picture of its letters */
-html body .dv-h1 { display: block; margin: 0; padding: 0; font-size: clamp(30px, 3.6vw, 46px); line-height: 1; letter-spacing: 0; }
-html body .dv-h1 img { display: block; height: .817em; width: auto; max-width: 100%; }
-/* every theme button: the white block, black capitals */
-html body .main-content .btn-theme:not(#_) { min-height: 52px; padding: 0 30px; border: 0 !important; border-radius: 3px !important; background: #fff !important; background-image: none !important; box-shadow: none !important; color: #000 !important;
-  font-size: 15px !important; font-weight: 700 !important; letter-spacing: .04em !important; text-transform: uppercase !important; line-height: 1.1 !important; display: inline-flex; align-items: center; justify-content: center; transition: background-color .2s, transform .15s; }
-html body .main-content .btn-theme:not(#_):hover { background: #fec421 !important; }
-html body .main-content .btn-theme:not(#_):active { transform: translateY(1px); }
-html body .main-content .btn-theme:not(#_) span { color: #000 !important; }
-html body .main-content .btn-theme img { display: block; height: 16.5px; width: auto; max-width: none; }
-html body .main-content .btn-theme[disabled]:not(#_), html body .main-content .btn-theme.disabled:not(#_) { background: #3a3a3a !important; color: rgba(255, 255, 255, .5) !important; }
-html body .main-content .btn-theme[disabled]:not(#_) span { color: rgba(255, 255, 255, .5) !important; }
+/* ---- the store's parts on these pages (lens, cart): their type and buttons are set for the whole site at the end of home.css ---- */
 /* the Pre-order button's word: the lettering picture while the button can be pressed (the theme's other words, "Sold Out" and "Unavailable", stay text) */
 html body .btn-theme:not([disabled]) .dv-word { display: block; width: 84.5px; height: 16.5px; overflow: hidden; color: transparent !important; font-size: 0 !important; background: url(/assets/home/h/btn-pre-order.svg) center / 100% 100% no-repeat; }
 /* The theme makes each of a page's blocks stick to the bottom of the window; a block taller than the window then slides up to the very top of the
