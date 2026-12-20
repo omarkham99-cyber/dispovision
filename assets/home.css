@@ -101,10 +101,11 @@ html body .dvh .dvh-sw button[aria-pressed="true"] { box-shadow: inset 0 0 0 1px
 @media (max-width: 799px) { .dvh-sw { --g: 6px; } }
 
 /* ---- inside: the lens comes apart as the page scrolls ---- */
-.dvh-in { height: 280vh; }
-.dvh-in__pin { position: sticky; top: var(--ln); height: calc(100vh - var(--ln)); height: calc(100svh - var(--ln)); display: flex; flex-direction: column; align-items: center; justify-content: center; padding: clamp(12px, 3vh, 40px) 0; overflow: hidden; }
+.dvh-in { height: 280vh; overflow: clip; }
+.dvh-in__pin { position: sticky; top: var(--ln); height: calc(100vh - var(--ln)); height: calc(100svh - var(--ln)); display: flex; flex-direction: column; align-items: center; justify-content: center; padding: clamp(12px, 3vh, 40px) 0; }   /* nothing is cut off here: the growing lens pushes the headline out at the top of the screen (home.js) */
 .dvh-in__art { position: relative; flex: none; width: min(94vw, 820px, 100vh - var(--ln) - 250px); width: min(94vw, 820px, 100svh - var(--ln) - 250px); aspect-ratio: 1; margin-top: clamp(0px, 1vh, 12px); }
 .dvh-in__art canvas { width: 100%; height: 100%; }
+.dvh-in__art, .dvh-in__head { will-change: transform; }
 html body .dvh .dvh-tag { position: absolute; transform: translate(-50%, 0); font-size: clamp(13px, 1.3vw, 16px); line-height: 1.25; font-weight: 500; color: var(--fg); white-space: nowrap; opacity: 0; transition: opacity .35s ease; pointer-events: none; }
 .dvh-in.is-apart .dvh-tag { opacity: 1; }
 .dvh-tag--a { left: 14.4%; top: 74%; }

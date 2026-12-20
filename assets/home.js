@@ -88,7 +88,18 @@
     else {
       load(inCv.getAttribute('data-first')).then(function (img) { first = img; if (shown <= 0) { shown = -1; show(Math.round(at < 0 ? 0 : at)); } });
       load(inCv.getAttribute('data-rest')).then(function (img) { last = img; if (shown === parts.n - 1) { shown = -1; show(parts.n - 1); } paint(); });
-      var pin = $('.dvh-in__pin', inSec);
+      var pin = $('.dvh-in__pin', inSec), art = $('.dvh-in__art', inSec), head = $('.dvh-in__head', inSec), geo = null;
+      // As the lens comes together it grows to fill the screen and pushes the headline out at the top ("As this grows, the text should be pushed out").
+      var grow = function (e) {
+        if (!geo) {
+          art.style.transform = head.style.transform = '';
+          var H = pin.offsetHeight, ln = parseFloat(getComputedStyle(pin).top) || 0, A = art.offsetWidth, t0 = art.offsetTop;
+          geo = { s: Math.max(A, Math.min(pin.clientWidth * .96, H + ln - 16, 900)) / A, dy: (H - ln) / 2 - (t0 + A / 2), up: t0 + ln + 12 };
+        }
+        e = e * e * (3 - 2 * e);
+        art.style.transform = 'translateY(' + (geo.dy * e).toFixed(1) + 'px) scale(' + (1 + (geo.s - 1) * e).toFixed(4) + ')';
+        head.style.transform = 'translateY(' + (-geo.up * e).toFixed(1) + 'px)';
+      };
       var where = function () { var r = inSec.getBoundingClientRect(), room = r.height - pin.offsetHeight, top = parseFloat(getComputedStyle(pin).top) || 0; return room > 0 ? Math.max(0, Math.min(1, (top - r.top) / room)) : 0; };
       // The picture glides to where the scroll is: a wheel that jumps a long way still plays every frame in between.
       var at = -1, goal = 0, running = false;
@@ -102,15 +113,15 @@
         var k = Math.max(0, Math.min(1, (where() - .12) / .8));   // the first stretch of the scroll holds the open view, the last the whole lens
         inSec.classList.toggle('is-apart', k < .05 && !!last);   // the part names show with the open view, once its picture is there
         goal = k * (parts.n - 1);
-        if (at < 0) { at = goal; show(Math.round(at)); return; }
+        if (at < 0) { at = goal; show(Math.round(at)); grow(at / (parts.n - 1)); return; }
         if (running) return; running = true;
         requestAnimationFrame(function step() {
-          var d = goal - at; at = Math.abs(d) < .4 ? goal : at + d * .22; show(Math.round(at));
+          var d = goal - at; at = Math.abs(d) < .4 ? goal : at + d * .22; show(Math.round(at)); grow(at / (parts.n - 1));
           if (at !== goal) requestAnimationFrame(step); else running = false;
         });
       };
       var tick = paint;
-      document.addEventListener('scroll', tick, { passive: true, capture: true }); window.addEventListener('resize', tick);   // the theme scrolls the body, so the scroll is caught on its way down
+      document.addEventListener('scroll', tick, { passive: true, capture: true }); window.addEventListener('resize', function () { geo = null; tick(); if (at >= 0) grow(at / (parts.n - 1)); });   // the theme scrolls the body, so the scroll is caught on its way down
       parts.onframe = function () { if (!running) { shown = -1; show(Math.round(at < 0 ? 0 : at)); } };
       new IntersectionObserver(function (e, io) { if (e[0].isIntersecting) { io.disconnect(); parts.fetch().then(function () { shown = -1; show(Math.round(at < 0 ? 0 : at)); }); } }, { rootMargin: '150% 0px' }).observe(inSec);
       paint();
