@@ -3,8 +3,11 @@
 // "it should look just like how it looked like on color precision" and "when you click pre order, it needs to add to cart,
 // then you can click checkout".
 //
-// So this script COPIES the store's own rendered pages (header, styles, layout, theme scripts), and changes only what has to change
-// on another address:
+// So this script started as a COPY of the store's own rendered pages (styles, layout, theme scripts), changing only what has to change
+// on another address. Then, 12-20: "THESE ARE DIFFERENT WEBSITES. THEY SHOULD LOOK DIFFERENT". Now every page has DispoVision's own bar
+// (src/bar.html) in place of the store's, the About, Contact, and policy pages are written here in the home page's look, and the lens
+// and cart pages keep the store's working parts (options, cart) under DispoVision's lettering and buttons (assets/pages.css).
+// The addresses:
 //   /        the store's /pages/dispovision
 //   /lens/   the store's /products/dispovision-lens
 //   /cart/   the store's cart page, filled in by assets/cart.js from a cart kept through the store's public Storefront API
@@ -37,7 +40,24 @@ if (price(d.lens).currencyCode !== 'USD') throw new Error('the store did not ans
 // ---- the copy ----
 const STAMP = String(Date.now()).slice(0, -3);
 const cut = (s, a, b, what) => { const i = s.indexOf(a), j = i < 0 ? -1 : s.indexOf(b, i); if (i < 0 || j < 0) throw new Error('not found: ' + what); return [s.slice(0, i), s.slice(i, j + b.length), s.slice(j + b.length)]; };
-function mirror(html, {title, canonical}) {
+// Headline lettering: each title, link, and button word is a picture of its letters (tools/headlines.py; assets/home/h/sizes.json has each
+// picture's width at height 100 and a short code that changes with it).
+const PICS = JSON.parse(fs.readFileSync(HERE + 'assets/home/h/sizes.json', 'utf8'));
+const pic = (name, more = '') => { const p = PICS[name]; if (!p) throw new Error('no headline picture named ' + name + ': add it to tools/headlines.py'); return '<img src="/assets/home/h/' + name + '.svg?v=' + p[1] + '" width="' + p[0] + '" height="100" alt=""' + more + '>'; };
+const pics = s => s.replace(/\{\{pic:([\w-]+)\}\}/g, (all, n) => pic(n));
+// The bar at the top of every page (12-20: "WHY IS COLOR PRECISION TEXT STILL ON THE TOP RIGHT??" on the lens page). at: which page it is on.
+const BAR = fs.readFileSync(HERE + 'src/bar.html', 'utf8').replace(/<!--[\s\S]*?-->\s*/, '');
+const bar = at => pics(BAR.replace('{{top}}', at === 'home' ? '#top' : '/').replace('{{aboutNow}}', at === 'about' ? ' aria-current="page"' : '').replace('{{contactNow}}', at === 'contact' ? ' aria-current="page"' : '')
+  .replace('{{pre}}', at === 'lens' ? '' : '<a class="dvh-btn dvh-btn--s" href="/lens/"><span class="dvh-vh">Pre-order</span>' + pic('btn-pre-order') + '</a>'));
+// A mirrored page's own content: everything inside <main>'s first block, up to the footer. Returns [before, content, after].
+const frame = (html, what) => { const open = '<div class="z-index-2">', m = html.indexOf('<main'), z = html.indexOf(open, m), fg = html.indexOf('<!-- BEGIN sections: footer-group -->'), end = html.lastIndexOf('</div>', fg);
+  if (m < 0 || z < m || fg < z || end < z || html.slice(end, fg).trim() !== '</div>') throw new Error(what + ' changed shape'); return [html.slice(0, z + open.length), html.slice(z + open.length, end), html.slice(end)]; };
+// A page written here, in the home page's look: the bar, then its sections.
+const written = (html, at, body) => { const [a, , c] = frame(html, 'the ' + at + ' page'); return a + '\n<div class="dvh dvh-pg" id="top">\n' + bar(at) + body + '\n</div>\n' + c; };
+// A page that keeps the store's working parts: the bar goes in above them.
+const barred = (html, at) => { const [a, mid, c] = frame(html, 'the ' + at + ' page'); return a + '\n<div class="dvh dvh-bar">' + bar(at) + '</div>' + mid + c; };
+
+function mirror(html, {title, canonical, at}) {
   // 1. Shopify's own header block (tracking, wallets, apps): keep only the small "var Shopify" setup the theme reads, and its styles
   let [before, block, after] = cut(html, "<script>window.performance && window.performance.mark && window.performance.mark('shopify.content_for_header.start');</script>", '</script>', 'the start of Shopify\'s header block');
   { const end = after.indexOf('<script id="shopify-cfh-end">'); if (end < 0) throw new Error('the end of Shopify\'s header block was not found'); const close = after.indexOf('</script>', end) + 9; block = after.slice(0, end); after = after.slice(close); }
@@ -63,24 +83,8 @@ function mirror(html, {title, canonical}) {
              .replace(/\b(href|src|action|poster|data-src|data-href|data-url)=(["'])\/(?!\/)/g, '$1=$2' + STORE + '/')
              .replace(/url\((["']?)\/(?!\/)/g, 'url($1' + STORE + '/');
   html = html.split(mark).join('');
-  // 3b. the top bar (Owen 12-19, sketch): "DispoVision" at the far left, the C in the middle, and one menu option, Color Precision, at the far right,
-  //     which goes back to the store's main page. The phone's drawer menu has the same single option.
-  { let bars = 0, drawer = 0;
-    // the site's logo (Owen 12-19: "make that the new logo for the dispovision website"): the two-line DISPO / VISION mark he picked for the Instagram icon, white, no background
-    const LOGO = '<a href="/" aria-label="DispoVision"><img src="/assets/dv-logo.svg?v=1" alt="DispoVision" width="62" height="46"></a>';
-    const brand = '<li class="site-nav__item dv-brand dv-logo">' + LOGO + '</li>';
-    const cp = '<li class="site-nav__item dv-brand"><a href="' + STORE + '/">Color Precision</a></li>'; // the same lettering as DispoVision (Owen 12-19: "Why are they different fonts and sizes")
-    html = html.replace(/<ul class="site-nav">[\s\S]*?<\/ul>(\s*<\/nav>)/g, (all, close) => '<ul class="site-nav">' + (bars++ ? cp : brand) + '</ul>' + close);
-    html = html.replace(/(<ul class="drawer__nav menu-mobile-footer-content">)[\s\S]*?(<\/ul>\s*<ul class="menu-mobile-footer drawer__nav">)/, (all, open, close) => { drawer++; return open + '<li class="drawer__nav-item"><a href="' + STORE + '/" class="drawer__nav-link drawer__nav-link--top-level">Color Precision</a></li>' + close; });
-    if (bars !== 2 || drawer !== 1) throw new Error('the menu changed shape: ' + bars + ' bars, ' + drawer + ' drawer');
-    // The Color Precision C is not this site's logo, on any screen (12-19: "Why is the color precision logo on the dispo vision page...",
-    // 12-20: "the cp logo is still down there", then a screenshot of the lens page with the C in the bar). The first logo block is the phone
-    // bar's: it becomes the DV mark. The second is the desktop bar's middle: it is left empty, the DV mark is already at the bar's left end.
-    let logos = 0;
-    html = html.replace(/<div class="site-header__logo h1"[^>]*>\s*<a [^>]*class="site-header__logo-link">[\s\S]*?<\/a>\s*<\/div>/g, all => logos++ ? '<div class="site-header__logo dv-nologo"></div>' : '<div class="dv-brand dv-logo">' + LOGO + '</div>');
-    if (logos !== 2) throw new Error('the header logos changed shape: ' + logos);
-    // The store spreads its six menu words evenly inside .hd-split (Owen 12-19: "Spacing uneven"). This bar has one name at each end, so that layout is switched off here.
-    html = html.replace(/class="hd-split"/g, 'class="hd-split-off"'); }
+  // 3b. the store's top bar is not shown on any page (assets/home.css hides its whole block, which stays in the page for the theme's
+  //     scripts): each page gets DispoVision's own bar, src/bar.html, from bar() above.
   // 3c. the address at the bottom of every page is DispoVision's own (Owen 12-19: dispo@colorprecision.com)
   html = html.replace(/(<div class="footer-bottom-email"[^>]*>)<a href="mailto:[^"]*">[^<]*<\/a>/, '$1<a href="mailto:dispo@colorprecision.com">dispo@colorprecision.com</a>');
   // 3c2. the footer is DispoVision's own (Owen 12-19: "why does dispo vision footer items link to the color precision website/? They have different contact and return policy"):
@@ -117,7 +121,8 @@ function mirror(html, {title, canonical}) {
   //     (assets/hero-bg-black.jpg: Owen's own black banner from the Black Friday theme, same 1722 x 1152 grid as hero-bg-white.jpg; never make one). The store's own pages stay white.
   html = html.replace(/url\((['"]?)[^'")]*\/assets\/hero-bg-white\.jpg[^'")]*\1\)/g, "url('/assets/hero-bg-black.jpg?v=1')");
   if (!html.includes('</head>')) throw new Error('no </head>');
-  html = html.replace('</head>', '<meta name="color-scheme" content="dark"><meta name="theme-color" content="#161616"><link rel="stylesheet" href="/assets/dark.css?v=' + STAMP + '">\n</head>');
+  html = html.replace('</head>', '<meta name="color-scheme" content="dark"><meta name="theme-color" content="#161616"><link rel="stylesheet" href="/assets/dark.css?v=' + STAMP + '"><link rel="stylesheet" href="/assets/home.css?v=' + STAMP + '">'
+    + (at === 'home' ? '' : '<link rel="stylesheet" href="/assets/pages.css?v=' + STAMP + '">') + '<script defer src="/assets/bar.js?v=' + STAMP + '"></script>\n</head>');   // home.css: the bar, the lettering, the buttons (and the home page's sections); pages.css: the other pages
   // 3e. the browser tab icon is this site's own mark (white on black), in place of the store's C
   if (!/<link rel="shortcut icon"[^>]*>/.test(html)) throw new Error('no tab icon link');
   html = html.replace(/<link rel="shortcut icon"[^>]*>/, '<link rel="icon" type="image/png" sizes="32x32" href="/assets/dv-icon-32.png?v=2"><link rel="icon" type="image/png" sizes="192x192" href="/assets/dv-icon-192.png?v=2"><link rel="apple-touch-icon" href="/assets/dv-touch-icon.png?v=2">');
@@ -127,14 +132,14 @@ function mirror(html, {title, canonical}) {
              .replace(/<meta property="og:url"[^>]*>/, '<meta property="og:url" content="' + canonical + '">');
   // 5. this site's script, first in the page; and the theme's "outside links open a new tab" rule must not catch the store's own links
   const head = html.match(/<head[^>]*>/); if (!head) throw new Error('no <head>');
-  html = html.replace(head[0], head[0] + '\n<script src="/assets/data.js?v=' + STAMP + '"></script><script src="/assets/site.js?v=' + STAMP + '"></script>\n<style>html { background: #161616; } html.dv-wait .product-single__price, html.dv-wait .dv-cap__price { visibility: hidden; } html.dv-pick [class*="product__photo-container-"] img { visibility: hidden; } /* the top bar scrolls away with the page and never comes back over the content (Owen 12-19: "Why is there a white bar blocking things") */ .shopify-section-group-header-group { position: relative !important; top: auto !important; transform: none !important; } @media (min-width: 992px) { html body .logo-center-navigation-split .menudesk-left .nav-bar { justify-content: flex-start !important; } html body .logo-center-navigation-split .menudesk-right .nav-bar { justify-content: flex-end !important; } html body .logo-center-navigation-split .menudesk-left .site-nav { margin: 0 0 0 25px !important; } html body .logo-center-navigation-split .menudesk-right .site-nav { margin: 0 10px 0 0 !important; } html body .logo-center-navigation-split .menudesk-right .site-nav__link { padding-right: 0 !important; } /* the bar keeps the 73 px height of the store bar, so the names and the C sit at the same height as on the store (the names alone made it 29 px and the C stuck out above the page) */ html body .logo-center-navigation-split .nav-bar .dv-brand { display: block; } html body .logo-center-navigation-split .nav-bar .dv-brand a { display: block; line-height: 69px; } } .hd-split-off { display: contents; } .dv-logo img { display: inline-block; width: auto; height: 46px; vertical-align: middle; } .mobile-header-responsive .dv-logo img { height: 42px; } .mobile-header-responsive .dv-logo a { display: block; line-height: 0; } .dv-brand a { font: 500 22px/1 Montserrat, sans-serif; letter-spacing: .1em; color: #000; text-decoration: none; text-transform: none; white-space: nowrap; } @media (max-width: 479px) { .shopify-section-group-header-group .site-header { position: absolute !important; top: 0 !important; left: 0 !important; right: 0 !important; } }</style>');
+  html = html.replace(head[0], head[0] + '\n<script src="/assets/data.js?v=' + STAMP + '"></script><script src="/assets/site.js?v=' + STAMP + '"></script>\n<style>html { background: #161616; } html.dv-wait .product-single__price, html.dv-wait .dv-cap__price { visibility: hidden; } html.dv-pick [class*="product__photo-container-"] img { visibility: hidden; } /* the store top bar is never shown (home.css says so too; this holds before that file arrives) */ .shopify-section-group-header-group { display: none !important; }</style>');
   const theme = html.match(/<script[^>]+src="[^"]*\/assets\/theme\.js[^"]*"[^>]*><\/script>/); if (!theme) throw new Error('the theme script was not found');
   html = html.replace(theme[0], '<script>DVsite.before()</script>' + theme[0] + '<script>DVsite.after()</script>');
   return html;
 }
 
-const lensPage = mirror(await page(LENS), {title: 'DispoVision Lens', canonical: 'https://dispovision.com/lens/'});
-let homePage = mirror(await page(HOME), {title: 'DispoVision', canonical: 'https://dispovision.com/'});
+let lensPage = mirror(await page(LENS), {title: 'DispoVision Lens', canonical: 'https://dispovision.com/lens/', at: 'lens'});
+let homePage = mirror(await page(HOME), {title: 'DispoVision', canonical: 'https://dispovision.com/', at: 'home'});
 // ---- the home page (Owen 12-19: "make the dispo home page look like this https://www.apple.com/ipad-pro/ ... make some animations then
 //      with the 3d renders"): src/home.html inside the store's frame (top bar, footer, theme), with the store's own camera viewer section
 //      kept in the middle. Every fact on it is read from the store's two pages here, so it follows the store: the looks and their
@@ -180,72 +185,53 @@ let homePage = mirror(await page(HOME), {title: 'DispoVision', canonical: 'https
   // (the order of the swatches). Pictures: assets/home/row/<key>.webp, cut from the product photos. A new look on the store needs its picture added there.
   const ROW = looks.map(l => l.name.toLowerCase().replace(/[^a-z0-9]+/g, '-'));
   for (const k of ROW) if (!fs.existsSync('assets/home/row/' + k + '.webp')) throw new Error('the lens row has no picture for ' + k + ' (assets/home/row/' + k + '.webp)');
-  const fill = {numLooks: String(looks.length), numMounts: String(mounts.length), numCaps: String(caps.length), price: priceText, shipsDot: ships ? '. ' + esc(ships) + '.' : '', nLooks: String(looks.length), nMounts: count(mounts.length), nCaps: count(caps.length).toLowerCase(), look0href: looks[0].href, look0img: esc(looks[0].img) + '&amp;width=1200', look0name: esc(looks[0].name),
-    row: [0, 1].map(copy => ROW.map(k => '<img src="/assets/home/row/' + k + '.webp?v=1" width="582" height="600" alt="" loading="lazy" decoding="async">').join('')).join(''),
+  const rowHtml = [0, 1].map(copy => ROW.map(k => '<img src="/assets/home/row/' + k + '.webp?v=1" width="582" height="600" alt="" loading="lazy" decoding="async">').join('')).join('');
+  const fill = {bar: bar('home'), numLooks: String(looks.length), numMounts: String(mounts.length), numCaps: String(caps.length), price: priceText, shipsDot: ships ? '. ' + esc(ships) + '.' : '', nLooks: String(looks.length), nMounts: count(mounts.length), nCaps: count(caps.length).toLowerCase(), look0href: looks[0].href, look0img: esc(looks[0].img) + '&amp;width=1200', look0name: esc(looks[0].name),
+    row: rowHtml,
     looks: sw(looks, looks[0]), mounts: mounts.map(m => '<li>' + esc(m) + '</li>').join(''), capsPrice, capDots: sw(caps, cap0), cap0img: esc(cap0.img) + '&amp;width=1000', cap0name: esc(cap0.name), viewer};
   const body = fs.readFileSync(HERE + 'src/home.html', 'utf8').replace(/<!--[\s\S]*?-->\s*/, '').replace(/\{\{(\w+)\}\}/g, (all, k) => { need(k in fill, 'src/home.html asks for {{' + k + '}}'); return fill[k]; });
   homePage = homePage.slice(0, top) + body + '\n</div>' + homePage.slice(fg);
   // A short code for what the home page looks like now. home.js compares it with the copy on the server, so a tab left open (or a copy the browser kept) never goes on showing an older page.
-  const homeVer = crypto.createHash('sha1').update(body).update(fs.readFileSync(HERE + 'assets/home.css')).update(fs.readFileSync(HERE + 'assets/home.js')).digest('hex').slice(0, 12);
+  const homeVer = crypto.createHash('sha1').update(body).update(fs.readFileSync(HERE + 'assets/home.css')).update(fs.readFileSync(HERE + 'assets/home.js')).update(fs.readFileSync(HERE + 'assets/bar.js')).digest('hex').slice(0, 12);
   fs.writeFileSync(HERE + 'assets/home.ver', homeVer);
-  homePage = homePage.replace('</head>', '<meta name="dv-home-ver" content="' + homeVer + '"><link rel="stylesheet" href="/assets/home.css?v=' + STAMP + '"><script defer src="/assets/home.js?v=' + STAMP + '"></script>\n</head>');
+  homePage = homePage.replace('</head>', '<meta name="dv-home-ver" content="' + homeVer + '"><script defer src="/assets/home.js?v=' + STAMP + '"></script>\n</head>');
 }
-// the contact page (Owen 12-19: "a contact page that's a bit different"): the store's page with DispoVision's own words and address
-let contactPage = mirror(await page('/pages/contact'), {title: 'Contact DispoVision', canonical: 'https://dispovision.com/contact/'});
-{
-  const open = '<div class="m-0 parallax-banner__sub rte mb-3 txt-body">', a = contactPage.indexOf(open), b = contactPage.indexOf('</div>', a);
-  if (a < 0 || b < 0 || !contactPage.slice(a, b).includes('support@colorprecision.com')) throw new Error('the contact page changed shape');
-  contactPage = contactPage.slice(0, a + open.length) + `
-                  <p>For questions about your DispoVision Lens or your pre-order, please contact us via the email below.</p>
-<br><br>
-<a href="mailto:dispo@colorprecision.com" style="font-size:18px; font-weight:bold; color:inherit; text-decoration:none;">dispo@colorprecision.com</a>
-<br><br>
-<p>Also, if you take photos with your DispoVision Lens and would like to be featured, please reach out to us. We love seeing what the photography community makes with it.</p>
-<br>
-<p>You can upload your work below! Follow the instructions on the upload page and email us if you have any questions. Please note that by uploading you are also consenting to us using your images for social media use.</p>
-                ` + contactPage.slice(b);
-  // Owen's own Upload button (12-19: "I ALREADY HAVE AN UPLOAD BUTTON ON THE NORMAL STORE"): the store's About page button and its
-  // WeTransfer request link, with his words above. Never build another upload system; if the About page's link changes, this follows it.
-  const about = await page('/pages/about'), btn = about.match(/<a href="(https:\/\/we\.tl\/[^"]+)" class="btn btn-theme">\s*Upload\s*<\/a>/);
-  const slot = '<div class="d-flex justify-content-center align-items-center"></div>', at = contactPage.indexOf(slot, a);
-  if (!btn || at < 0) throw new Error('the Upload button was not found on the About page, or the contact page changed shape');
-  contactPage = contactPage.slice(0, at) + '<div class="d-flex justify-content-center align-items-center"><div class="mt-3 mb-1"><a href="' + btn[1] + '" class="btn btn-theme" target="_blank" rel="noopener">Upload</a></div></div>' + contactPage.slice(at + slot.length);
-}
-// the About page (12-20: "Need about and contact here", on the home page's bar): the store's About page in shape, with DispoVision's words,
-// most of them the store's own. The store's "share your work" block and Upload button are on this site's contact page already, and its
-// photography credits are for the store's sample photos, so neither is repeated here.
-let aboutPage = mirror(await page('/pages/about'), {title: 'About DispoVision', canonical: 'https://dispovision.com/about/'});
-{
-  const open = '<div class="m-0 parallax-banner__sub rte mb-3 txt-body">', a = aboutPage.indexOf(open);
-  const up = /<div class="d-flex justify-content-center align-items-center"><div class="mt-3 mb-1">\s*<a href="https:\/\/we\.tl\/[^"]+" class="btn btn-theme">\s*Upload\s*<\/a>\s*<\/div><\/div>/.exec(aboutPage);
-  if (a < 0 || !up || up.index < a || !aboutPage.slice(a, up.index).includes('support@colorprecision.com')) throw new Error('the About page changed shape');
-  aboutPage = aboutPage.slice(0, a) + open + `
-                  <h3 style="font-weight:bold; font-size:28px;">DispoVision</h3>
-  <p>DispoVision is a disposable film camera lens, rehoused in a high-quality 3D print for your mirrorless camera, giving your photos the nostalgic, lo-fi look of a disposable film camera.</p>
-<br>
-  <p>It is made by <a href="${STORE}/" style="color:inherit; text-decoration:underline;">Color Precision</a>, a small company based in Los Angeles dedicated to providing accessible filmic solutions for all kinds of photographers.</p>
-<br>
-  <p>Community feedback and support is very important to us, so please reach out to us with any inquiry you might have.</p>
-<br>
-  <a href="mailto:dispo@colorprecision.com" style="font-size:18px; font-weight:bold; color:inherit; text-decoration:none;">dispo@colorprecision.com</a>
-<br><br>
-                </div>` + aboutPage.slice(up.index + up[0].length);
-  const c = aboutPage.search(/<div id="shopify-section-template--\d+__photography_credits_\w+" class="shopify-section">/), f = aboutPage.indexOf('<!-- BEGIN sections: footer-group -->');
-  if (c < 0 || f < c || !aboutPage.slice(c, f).endsWith('</div>\n</div>')) throw new Error('the About page changed shape: photography credits');
-  aboutPage = aboutPage.slice(0, c) + '\n</div>' + aboutPage.slice(f);
-}
-// DispoVision's own return policy, terms, and privacy pages (Owen 12-19): the store's pages in shape, with words for a physical lens.
+// ---- the pages written here (12-20, on the About and Contact pages: "This looks like the color precision about page...", "THESE ARE
+//      DIFFERENT WEBSITES. THEY SHOULD LOOK DIFFERENT"): the store's page supplies only the frame (head, theme, footer); the content is
+//      DispoVision's, in the home page's look: a headline in the logo's lettering, plain sentences, the white button. ----
+const MAILTO = '<a class="dvh-mail" href="mailto:dispo@colorprecision.com">dispo@colorprecision.com</a>';
+const head1 = (words, name) => '<h1 class="dvh-h"><span class="dvh-vh">' + words + '</span>' + pic(name) + '</h1>';
+const section = inner => '\n  <section class="dvh-pg__sec">\n    <div class="dvh-wrap dvh-mid">\n' + inner + '\n    </div>\n  </section>';
+// Contact (Owen 12-19: "a contact page that's a bit different"): DispoVision's own words and address, and Owen's own Upload button
+// ("I ALREADY HAVE AN UPLOAD BUTTON ON THE NORMAL STORE"): the store's About page button and its WeTransfer request link. Never build
+// another upload system; if the About page's link changes, this follows it.
+const storeAbout = await page('/pages/about'), upload = storeAbout.match(/<a href="(https:\/\/we\.tl\/[^"]+)" class="btn btn-theme">\s*Upload\s*<\/a>/);
+if (!upload) throw new Error('the Upload button was not found on the store\'s About page');
+const contactPage = written(mirror(await page('/pages/contact'), {title: 'Contact DispoVision', canonical: 'https://dispovision.com/contact/', at: 'contact'}), 'contact', section(`      ${head1('Contact us.', 'pg-contact')}
+      <p class="dvh-big">For questions about your DispoVision Lens or your pre-order, please contact us via the email below.</p>
+      ${MAILTO}
+      <p class="dvh-say">Also, if you take photos with your DispoVision Lens and would like to be featured, please reach out to us. We love seeing what the photography community makes with it.</p>
+      <p class="dvh-say">You can upload your work below! Follow the instructions on the upload page and email us if you have any questions. Please note that by uploading you are also consenting to us using your images for social media use.</p>
+      <a class="dvh-btn" href="${upload[1]}" target="_blank" rel="noopener"><span class="dvh-vh">Upload</span>${pic('btn-upload')}</a>`));
+// About (12-20: "Need about and contact here", on the bar): the home page's own sentence and who makes it, in the store's own words
+// about itself. No row of lenses here (Owen crossed it out: "Not this").
+const aboutPage = written(mirror(storeAbout, {title: 'About DispoVision', canonical: 'https://dispovision.com/about/', at: 'about'}), 'about', section(`      ${head1('About DispoVision.', 'pg-about')}
+      <p class="dvh-big">DispoVision is a disposable film camera lens, rehoused in a high-quality 3D print, giving your photos the nostalgic, <span class="dvh-nb">lo-fi</span> look of a disposable film camera.</p>
+      <p class="dvh-say">It is made by <a href="${STORE}/">Color Precision</a>, a small company based in Los Angeles dedicated to providing accessible filmic solutions for all kinds of photographers.</p>
+      <p class="dvh-say">Community feedback and support is very important to us, so please reach out to us with any inquiry you might have.</p>
+      ${MAILTO}`));
+// DispoVision's own return policy, terms, and privacy pages (Owen 12-19): words for a physical lens.
 // Return terms: 14 days unused (the EU's legal minimum for things bought online), faulty or damaged within 30 days, pre-orders canceled any time before shipping.
-const swap = (html, open, close, inner, what, must) => { const a = html.indexOf(open), b = html.indexOf(close, a + open.length); if (a < 0 || b < 0 || (must && !html.slice(a, b).includes(must))) throw new Error(what + ' changed shape'); return html.slice(0, a + open.length) + inner + html.slice(b); };
-const MAIL = '<a href="mailto:dispo@colorprecision.com">dispo@colorprecision.com</a>';
-let returnsPage = mirror(await page('/pages/return-policy'), {title: 'DispoVision Return Policy', canonical: 'https://dispovision.com/returns/'});
-returnsPage = swap(returnsPage, '<div class="rte text-center txt-body-70">', '</div>', `
-          <p>Changed your mind? Send your DispoVision Lens back within 14 days of delivery for a refund. It must be unused and in its original condition. The buyer pays for return shipping.<br/><br/>If your lens arrives damaged or faulty, email us within 30 days of delivery. We will replace it or refund you at no cost.<br/><br/>Pre-orders can be canceled for a full refund any time before they ship.<br/><br/>To start a return, email us with your order number.<br/><br/><a href="mailto:dispo@colorprecision.com" style="font-size:18px; font-weight:bold; color:inherit; text-decoration:none;">dispo@colorprecision.com</a></p>
-        `, 'the return policy page', 'support@colorprecision.com');
-{ const h = /(<h1 blocks-non-deletable="true"[^>]*>\s*)Color Precision(\s*<\/h1>)/; if (!h.test(returnsPage)) throw new Error('the return policy heading changed shape'); returnsPage = returnsPage.replace(h, '$1DispoVision$2'); }
-let termsPage = mirror((await page('/pages/terms')).replace(/\r\n/g, '\n'), {title: 'DispoVision Terms of Use', canonical: 'https://dispovision.com/terms/'});
-termsPage = swap(termsPage, '<div class="content-block--page  py-5 ">', '</div>\n</div>\n<style>', `
-    <p><strong>DispoVision is operated by O10 Media LLC. These Terms of Use are an agreement between you and O10 Media LLC, the company that operates DispoVision and Color Precision.</strong></p>
+const returnsPage = written(mirror(await page('/pages/return-policy'), {title: 'DispoVision Return Policy', canonical: 'https://dispovision.com/returns/', at: 'returns'}), 'returns', section(`      ${head1('Return policy.', 'pg-returns')}
+      <p class="dvh-big">Changed your mind? Send your DispoVision Lens back within 14 days of delivery for a refund.</p>
+      <p class="dvh-say">It must be unused and in its original condition. The buyer pays for return shipping.</p>
+      <p class="dvh-say">If your lens arrives damaged or faulty, email us within 30 days of delivery. We will replace it or refund you at no cost.</p>
+      <p class="dvh-say">Pre-orders can be canceled for a full refund any time before they ship.</p>
+      <p class="dvh-say">To start a return, email us with your order number.</p>
+      ${MAILTO}`));
+const termsPage = written(mirror(await page('/pages/terms'), {title: 'DispoVision Terms of Use', canonical: 'https://dispovision.com/terms/', at: 'terms'}), 'terms', section(`      ${head1('Terms of use.', 'pg-terms')}
+      <div class="dvh-prose">
+<p><strong>DispoVision is operated by O10 Media LLC. These Terms of Use are an agreement between you and O10 Media LLC, the company that operates DispoVision and Color Precision.</strong></p>
 <p><em>Last updated: December 19, 2026</em></p>
 <h2>Overview</h2>
 <p>These terms cover DispoVision lenses and lens caps sold on dispovision.com. Orders are placed through the Color Precision store checkout. By purchasing our products you agree to these terms.</p>
@@ -258,10 +244,19 @@ termsPage = swap(termsPage, '<div class="content-block--page  py-5 ">', '</div>\
 <h2>Disclaimer</h2>
 <p>Our products are provided "as is". To the maximum extent permitted by law, DispoVision is not liable for indirect or consequential damages arising from their use. Nothing in these terms limits rights you have under the consumer law of your place of residence.</p>
 <h2>Contact</h2>
-<p>${MAIL}</p>
-  `, 'the terms page', 'O10 Media LLC');
-const privacyPage = mirror(await page('/policies/privacy-policy'), {title: 'Privacy Policy', canonical: 'https://dispovision.com/privacy/'});
-let cartPage = mirror(await page('/cart'), {title: 'Your Cart', canonical: 'https://dispovision.com/cart/'});
+<p><a href="mailto:dispo@colorprecision.com">dispo@colorprecision.com</a></p>
+      </div>`));
+// Privacy: the store's own policy text (orders and checkout are the store's), under this site's headline.
+let privacyPage = mirror(await page('/policies/privacy-policy'), {title: 'Privacy Policy', canonical: 'https://dispovision.com/privacy/', at: 'privacy'});
+{ const [, mid] = frame(privacyPage, 'the privacy page'), open = '<div class="shopify-policy__body">', a = mid.indexOf(open), b = mid.lastIndexOf('</div>', mid.lastIndexOf('</div>'));
+  if (a < 0 || b < a || mid.slice(a, b).length < 2000) throw new Error('the privacy page changed shape');
+  privacyPage = written(privacyPage, 'privacy', section('      ' + head1('Privacy policy.', 'pg-privacy') + '\n      <div class="dvh-prose">' + mid.slice(a + open.length, b) + '</div>')); }
+let cartPage = mirror(await page('/cart'), {title: 'Your Cart', canonical: 'https://dispovision.com/cart/', at: 'cart'});
+// The lens page (12-20, its whole right column circled: "ALL this text is not on theme"): the title is a picture in the logo's lettering, and so
+// is the Pre-order button's word (assets/pages.css shows it while the button can be pressed; the theme's "Sold Out" and "Unavailable" stay text).
+{ const h1 = /(<h1 itemprop="name" class="product-single__title)(">)\s*DispoVision Lens\s*(<\/h1>)/, word = /(<span id="AddToCartText-[^"]*")(>)\s*Pre-order\s*(<\/span>)/;
+  if (!h1.test(lensPage) || !word.test(lensPage)) throw new Error('the lens page changed shape: its title or its Pre-order button');
+  lensPage = barred(lensPage.replace(h1, '$1 dv-h1$2<span class="dvh-vh">DispoVision Lens</span>' + pic('pg-lens') + '$3').replace(word, '$1 class="dv-word" data-word="Pre-order"$2 Pre-order $3'), 'lens'); }
 for (const [what, t, need] of [['home', homePage, 'id="dvv"'], ['lens', lensPage, 'class="dv-cap__in"'], ['lens', lensPage, 'data-caps='], ['cart', cartPage, 'class="page-empty'], ['home', homePage, '/lens/?variant=']])
   if (!t.includes(need)) throw new Error('the ' + what + ' page is missing ' + need);
 
@@ -271,9 +266,12 @@ for (const [what, t, need] of [['home', homePage, 'id="dvv"'], ['lens', lensPage
   if (a < 0 || !tag.includes('data-section-type="cart"')) throw new Error('the cart section was not found');
   const inner = cartPage.indexOf('<div class="container">', a), end = cartPage.indexOf('<script id="CartProductTemplate"', a);
   if (inner < 0 || end < 0) throw new Error('the cart section changed shape');
-  const empty = cartPage.slice(inner, end).replace(/href="[^"]*"(\s+class="btn btn-theme button mt-4")/, 'href="/"$1').replace(/<p class="cart--cookie-message">[\s\S]*?<\/p>/, '');
-  cartPage = cartPage.slice(0, a) + '<div data-section-id="dv-cart">\n<div id="dv-cart-empty" hidden>' + empty + '</div>\n' + fs.readFileSync(HERE + 'src/cart.html', 'utf8') + '\n<script src="/assets/cart.js?v=' + STAMP + '"></script>\n' + cartPage.slice(end);
+  const empty = cartPage.slice(inner, end).replace(/href="[^"]*"(\s+class="btn btn-theme button mt-4")/, 'href="/"$1').replace(/<p class="cart--cookie-message">[\s\S]*?<\/p>/, '')
+    .replace(/<h1 class="h3">\s*Your Cart\s*<\/h1>/, '<h1 class="dv-h1"><span class="dvh-vh">Your Cart</span>' + pic('pg-cart') + '</h1>');
+  if (!empty.includes('class="dv-h1"')) throw new Error('the empty cart changed shape: its title');
+  cartPage = cartPage.slice(0, a) + '<div data-section-id="dv-cart">\n<div id="dv-cart-empty" hidden>' + empty + '</div>\n' + pics(fs.readFileSync(HERE + 'src/cart.html', 'utf8')) + '\n<script src="/assets/cart.js?v=' + STAMP + '"></script>\n' + cartPage.slice(end);
 }
+cartPage = barred(cartPage, 'cart');
 
 const DV = {store: STORE, api: API, formats, usd: {lens: price(d.lens).amount, caps: price(d.caps).amount}};
 fs.writeFileSync(HERE + 'assets/data.js', '/* made by build.mjs from the live Color Precision store: do not edit */\nwindow.DV = ' + JSON.stringify(DV) + ';\n');

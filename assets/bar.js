@@ -1,0 +1,30 @@
+/* dispovision.com: the bar at the top of every page (src/bar.html). */
+(function () {
+  var $ = function (s) { return document.querySelector(s); };
+
+  // ---------- the Color Precision logo under the DispoVision logo ----------
+  // It drops down on hover (home.css). A finger cannot hover: the first tap on the DispoVision logo drops it down, the next tap goes to the top
+  // of the home page, and a tap anywhere else puts it away. This file loads before home.js, so this listener is added before the home page's jump links' one, which stops the click.
+  var logos = $('.dvh-ln__logos'), touch = false;
+  if (logos) {
+    document.addEventListener('pointerdown', function (e) { touch = e.pointerType === 'touch' || e.pointerType === 'pen'; }, true);
+    document.addEventListener('click', function (e) {
+      var onDv = e.target.closest && e.target.closest('.dvh-ln__logo');
+      if (onDv && touch && !logos.classList.contains('is-open')) { e.preventDefault(); e.stopImmediatePropagation(); logos.classList.add('is-open'); }
+      else if (!(e.target.closest && e.target.closest('.dvh-ln__cp'))) logos.classList.remove('is-open');
+    }, true);
+  }
+
+  // ---------- the bar slides away on the way down the page and comes back on the way up ("Nav bar should hide on scroll down") ----------
+  var bar = $('.dvh-ln');
+  if (bar) {
+    var lastY = 0;
+    var onBar = function () {
+      var y = Math.max(document.body.scrollTop, window.scrollY || 0), d = y - lastY;
+      if (y < 80) bar.classList.remove('is-away'); else if (d > 6) bar.classList.add('is-away'); else if (d < -6) bar.classList.remove('is-away'); else return;
+      lastY = y;
+    };
+    document.addEventListener('scroll', onBar, { passive: true, capture: true });   // the theme scrolls the body
+    bar.addEventListener('focusin', function () { bar.classList.remove('is-away'); });
+  }
+})();

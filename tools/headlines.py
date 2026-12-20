@@ -7,7 +7,7 @@ stay in the page as text for screen readers and search (see src/home.html).
 Run with a Python that has fontTools:  python tools/headlines.py
 Each picture is as tall as the capitals (plus a hair for the round letters), so the page sizes it by cap height.
 """
-import os
+import os, json, hashlib
 from fontTools.ttLib import TTCollection
 from fontTools.pens.svgPathPen import SVGPathPen
 from fontTools.pens.transformPen import TransformPen
@@ -21,6 +21,10 @@ LINES = {
     "film-1": "THREE FILM LOOKS", "film-2": "COME WITH IT.",
     "btn-pre-order": "PRE-ORDER", "btn-info": "INFO",     # the buttons' words, in black
     "nav-about": "ABOUT", "nav-contact": "CONTACT",       # the bar's links, in white
+    # the other pages' titles, and their buttons' words (black)
+    "pg-lens": "DISPOVISION LENS", "pg-cart": "YOUR CART.", "pg-about": "ABOUT DISPOVISION.", "pg-contact": "CONTACT US.",
+    "pg-returns": "RETURN POLICY.", "pg-terms": "TERMS OF USE.", "pg-privacy": "PRIVACY POLICY.",
+    "btn-upload": "UPLOAD", "btn-check-out": "CHECK OUT",
 }
 XS = 0.6        # each letter's width, as in the logo
 TRACK = 0.036   # em, between letters
@@ -34,6 +38,7 @@ kern = font["kern"].kernTables[0].kernTable
 out = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "assets", "home", "h")
 os.makedirs(out, exist_ok=True)
 pad = round(cap * PAD)
+sizes = {}
 for name, text in LINES.items():
     x, d, prev = 0, [], None
     for ch in text:
@@ -48,5 +53,8 @@ for name, text in LINES.items():
     fill = "#000" if name.startswith("btn-") else "#fff"
     with open(os.path.join(out, name + ".svg"), "w") as f:
         f.write('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 %d %d" fill="%s"><path d="%s"/></svg>\n' % (w, h, fill, "".join(d)))
-    print(name, w, h, "width at height 100:", round(w / h * 100))
+    sizes[name] = [round(w / h * 100), hashlib.sha1(open(os.path.join(out, name + ".svg"), "rb").read()).hexdigest()[:6]]
+    print(name, w, h, "width at height 100:", sizes[name][0])
+# build.mjs reads this for the pages it writes itself: each picture's width at height 100, and a short code that changes with the picture
+json.dump(sizes, open(os.path.join(out, "sizes.json"), "w"), indent=0, sort_keys=True)
 print("cap height / em:", round(cap / upm, 4))

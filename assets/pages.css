@@ -1,0 +1,74 @@
+/* dispovision.com, every page but the home page. Owen 12-20: "THESE ARE DIFFERENT WEBSITES. THEY SHOULD LOOK DIFFERENT" (the About and Contact
+   pages looked like the Color Precision store's), and on the lens page, its whole right column circled: "ALL this text is not on theme".
+   The look is the home page's (assets/home.css, loaded before this file): titles in the logo's lettering (pictures, tools/headlines.py),
+   sentences in Avenir Next, a white button with black capitals that turns yellow under the pointer, square 3 px corners, no outlines. */
+
+/* ---- the bar on a page that keeps the store's parts: its wrapper is what stays at the top of the page; it is see-through and lets clicks
+        through, so when the bar slides away on the way down nothing is left over the page ---- */
+.dvh.dvh-bar { position: sticky; top: 0; z-index: 100001; height: var(--ln); background: none; pointer-events: none; }   /* above the store's product block (z-index 100000) */
+.dvh-bar .dvh-ln { pointer-events: auto; }
+html body .dvh .dvh-ln__a[aria-current="page"] { opacity: .6; }
+
+/* ---- pages written in build.mjs: About, Contact, Return policy, Terms, Privacy ---- */
+.dvh-pg { min-height: 72svh; }
+.dvh-pg__sec { padding: clamp(56px, 8vw, 116px) 0 clamp(64px, 9vw, 130px); }
+.dvh-pg .dvh-mid { row-gap: clamp(20px, 2.6vw, 30px); }
+html body .dvh.dvh-pg .dvh-h { font-size: clamp(32px, 5.6vw, 72px); margin-bottom: clamp(6px, 1.2vw, 16px); }
+html body .dvh .dvh-mail { font-size: clamp(19px, 2.5vw, 30px); line-height: 1.3; font-weight: 600; color: #fff !important; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .22em; overflow-wrap: anywhere; transition: color .2s; }
+html body .dvh .dvh-mail:hover { color: var(--y) !important; }
+html body .dvh .dvh-say a { color: #fff !important; text-decoration: underline; text-underline-offset: .2em; }
+html body .dvh .dvh-say a:hover { color: var(--y) !important; }
+.dvh-pg .dvh-btn { margin-top: clamp(4px, 1vw, 12px); }
+/* long pages (terms, privacy): a column of plain text, set left */
+.dvh-prose { width: min(42em, 100%); text-align: left; font-size: clamp(16px, 1.45vw, 18px); line-height: 1.75; color: var(--fg); }
+html body .dvh .dvh-prose :is(p, li, td, th, div, span) { font-size: inherit; line-height: inherit; color: var(--fg) !important; }
+html body .dvh .dvh-prose p { margin: 0 0 1.1em; }
+html body .dvh .dvh-prose :is(h2, h3) { margin: 2em 0 .5em; font-size: clamp(19px, 1.9vw, 23px); line-height: 1.3; font-weight: 600; color: #fff !important; }
+html body .dvh .dvh-prose ul { margin: 0 0 1.1em; padding-left: 1.2em; }
+html body .dvh .dvh-prose li { list-style: disc; margin: 0 0 .4em; }
+html body .dvh .dvh-prose a { color: #fff !important; text-decoration: underline; text-underline-offset: .2em; overflow-wrap: anywhere; }
+html body .dvh .dvh-prose a:hover { color: var(--y) !important; }
+
+/* ---- the store's parts (lens page, cart page, footer): DispoVision's type and buttons ---- */
+html body .main-content :is(p, span, label, div, h1, h2, h3, h4, h5, h6, a, button, input, select, option, li, td, th, legend, small, strong) { font-family: "Avenir Next", Avenir, Montserrat, sans-serif !important; }
+/* a title: a picture of its letters */
+html body .dv-h1 { display: block; margin: 0; padding: 0; font-size: clamp(30px, 3.6vw, 46px); line-height: 1; letter-spacing: 0; }
+html body .dv-h1 img { display: block; height: .817em; width: auto; max-width: 100%; }
+/* every theme button: the white block, black capitals */
+html body .main-content .btn-theme:not(#_) { min-height: 52px; padding: 0 30px; border: 0 !important; border-radius: 3px !important; background: #fff !important; background-image: none !important; box-shadow: none !important; color: #000 !important;
+  font-size: 15px !important; font-weight: 700 !important; letter-spacing: .04em !important; text-transform: uppercase !important; line-height: 1.1 !important; display: inline-flex; align-items: center; justify-content: center; transition: background-color .2s, transform .15s; }
+html body .main-content .btn-theme:not(#_):hover { background: #fec421 !important; }
+html body .main-content .btn-theme:not(#_):active { transform: translateY(1px); }
+html body .main-content .btn-theme:not(#_) span { color: #000 !important; }
+html body .main-content .btn-theme img { display: block; height: 16.5px; width: auto; max-width: none; }
+html body .main-content .btn-theme[disabled]:not(#_), html body .main-content .btn-theme.disabled:not(#_) { background: #3a3a3a !important; color: rgba(255, 255, 255, .5) !important; }
+html body .main-content .btn-theme[disabled]:not(#_) span { color: rgba(255, 255, 255, .5) !important; }
+/* the Pre-order button's word: the lettering picture while the button can be pressed (the theme's other words, "Sold Out" and "Unavailable", stay text) */
+html body .btn-theme:not([disabled]) .dv-word { display: block; width: 84.5px; height: 16.5px; overflow: hidden; color: transparent !important; font-size: 0 !important; background: url(/assets/home/h/btn-pre-order.svg) center / 100% 100% no-repeat; }
+/* The theme makes each of a page's blocks stick to the bottom of the window; a block taller than the window then slides up to the very top of the
+   page, over the bar's place. These pages have one block each, so it simply stays where it is. */
+html body .main-content > .z-index-2 > .shopify-section:not(#_) { position: relative !important; bottom: auto !important; top: auto !important; }
+
+/* ---- the lens page ---- */
+html body .product-single__meta > hr { display: none; }
+html body .product-single__meta .product-title { margin-bottom: clamp(18px, 2vw, 26px); }
+html body .product-single__meta-price { margin-bottom: 16px !important; }
+html body .product-single__price { font-size: 22px !important; font-weight: 500 !important; letter-spacing: 0 !important; }
+/* "Pre-order" beside the price, and the names over the options: plain words (they were small spaced capitals, and the first one a gray tag) */
+html body .dv-pre:not(#_) { margin-left: 6px; padding: 0; border-radius: 0; background: none !important; font-size: 15px; line-height: 1.2; font-weight: 500; letter-spacing: 0; text-transform: none; color: #a6a6a6 !important; }
+html body .product-button-variant .selector-wrapper > .d-flex > label:not(#_), html body .dv-capc__lbl:not(#_) { font-size: 15px; line-height: 1.2; font-weight: 500; letter-spacing: 0; text-transform: none; opacity: 1; color: #a6a6a6 !important; }
+html body .product-button-variant .selector-wrapper > .d-flex > label:not(#_) span, html body .dv-capc__lbl:not(#_) span { color: #f2f2f2 !important; }
+/* the mount list, the caps row, the count: square 3 px corners like the button */
+html body .product-button-variant select.dv-mount:not(#_), html body .product-form__quantity-submit .dv-cap:not(#_), html body .product-form__quantity-submit .dv-qty:not(#_) { border-radius: 3px !important; }
+html body .product-form__quantity-submit .dv-qty:not(#_) { height: 52px; }
+html body .dv-cap__box:not(#_) { border-radius: 2px; }
+/* the four blocks under the button keep their boxes and icons; only their words change */
+html body .product-block-banner h5 { font-size: 17px !important; font-weight: 600 !important; letter-spacing: 0 !important; text-transform: none !important; color: #fff !important; }
+html body .product-block-banner .media-body > div { font-size: 15px; line-height: 1.55; color: #a6a6a6 !important; }
+html body .product-single__meta .product__text { margin: 22px 0 14px; font-size: 15px; color: #f2f2f2 !important; }
+
+/* ---- the cart page ---- */
+html body .page-empty .dv-h1 img { margin-inline: auto; }
+html body .page-empty hr { display: none; }
+html body .page-empty .cart--empty-message { margin: 18px 0 0; font-size: clamp(16px, 1.45vw, 18px); color: #f2f2f2 !important; }
+html body .main-content .js-qty__input:not(#_), html body .main-content .cart textarea:not(#_) { border: 0 !important; border-radius: 3px !important; }

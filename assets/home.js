@@ -19,19 +19,6 @@
   };
   fresh(); window.addEventListener('pageshow', function (e) { if (e.persisted) { asked = 0; fresh(); } }); document.addEventListener('visibilitychange', function () { if (!document.hidden) fresh(); });
 
-  // ---------- the Color Precision logo under the DispoVision logo ----------
-  // It drops down on hover (home.css). A finger cannot hover: the first tap on the DispoVision logo drops it down, the next tap goes to the top
-  // of the page as before, and a tap anywhere else puts it away. This listener is added before the jump links' one, which stops the click.
-  var logos = $('.dvh-ln__logos'), touch = false;
-  if (logos) {
-    document.addEventListener('pointerdown', function (e) { touch = e.pointerType === 'touch' || e.pointerType === 'pen'; }, true);
-    document.addEventListener('click', function (e) {
-      var onDv = e.target.closest && e.target.closest('.dvh-ln__logo');
-      if (onDv && touch && !logos.classList.contains('is-open')) { e.preventDefault(); e.stopImmediatePropagation(); logos.classList.add('is-open'); }
-      else if (!(e.target.closest && e.target.closest('.dvh-ln__cp'))) logos.classList.remove('is-open');
-    }, true);
-  }
-
   // ---------- the bar's jump links ----------
   // The theme scrolls the body and has its own handler for "#" links, which lands in the wrong place on this page; these go straight to their section.
   document.addEventListener('click', function (e) {
@@ -144,19 +131,6 @@
       new IntersectionObserver(function (e, io) { if (e[0].isIntersecting) { io.disconnect(); parts.fetch().then(function () { shown = -1; show(Math.round(at < 0 ? 0 : at)); }); } }, { rootMargin: '150% 0px' }).observe(inSec);
       paint();
     }
-  }
-
-  // ---------- the bar slides away on the way down the page and comes back on the way up ("Nav bar should hide on scroll down") ----------
-  var bar = $('.dvh-ln');
-  if (bar) {
-    var lastY = 0;
-    var onBar = function () {
-      var y = Math.max(document.body.scrollTop, window.scrollY || 0), d = y - lastY;
-      if (y < 80) bar.classList.remove('is-away'); else if (d > 6) bar.classList.add('is-away'); else if (d < -6) bar.classList.remove('is-away'); else return;
-      lastY = y;
-    };
-    document.addEventListener('scroll', onBar, { passive: true, capture: true });   // the theme scrolls the body
-    bar.addEventListener('focusin', function () { bar.classList.remove('is-away'); });
   }
 
   // ---------- color pickers: the picture changes at once (every picture is fetched ahead, as the section comes near) ----------
