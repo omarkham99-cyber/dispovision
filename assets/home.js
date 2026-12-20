@@ -79,7 +79,8 @@
     }
   }
 
-  // ---------- inside: the lens comes apart as the page scrolls ----------
+  // ---------- inside: the lens starts in pieces and comes together as the page scrolls ("don't change the animation just extend and
+  //            reverse it"). The frames are numbered whole lens first, so the scroll runs through them from the last to the first. ----------
   var inCv = $('#dvh-in-seq'), inSec = $('.dvh-in');
   if (inCv && inSec) {
     var parts = new Seq(inCv), first = null, last = null, shown = -1;
@@ -93,12 +94,13 @@
       var at = -1, goal = 0, running = false;
       var show = function (i) {
         if (i === shown) return;
-        if (i === 0 && first) parts.draw(first); else if (i === parts.n - 1 && last) parts.draw(last); else if (!parts.frame(i)) { if (first && shown < 0) parts.draw(first); return; }
+        var j = parts.n - 1 - i;   // i counts along the scroll, j is the frame's number
+        if (j === 0 && first) parts.draw(first); else if (j === parts.n - 1 && last) parts.draw(last); else if (!parts.frame(j)) { if (last && shown < 0) parts.draw(last); return; }
         shown = i;
       };
       var paint = function () {
-        var k = Math.min(1, where() / .86);   // the last stretch of the scroll holds the open view
-        inSec.classList.toggle('is-apart', k > .93 && !!last);   // the part names wait for the open view to be there
+        var k = Math.max(0, Math.min(1, (where() - .12) / .8));   // the first stretch of the scroll holds the open view, the last the whole lens
+        inSec.classList.toggle('is-apart', k < .05 && !!last);   // the part names show with the open view, once its picture is there
         goal = k * (parts.n - 1);
         if (at < 0) { at = goal; show(Math.round(at)); return; }
         if (running) return; running = true;
