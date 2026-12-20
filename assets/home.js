@@ -117,6 +117,19 @@
     }
   }
 
+  // ---------- the bar slides away on the way down the page and comes back on the way up ("Nav bar should hide on scroll down") ----------
+  var bar = $('.dvh-ln');
+  if (bar) {
+    var lastY = 0;
+    var onBar = function () {
+      var y = Math.max(document.body.scrollTop, window.scrollY || 0), d = y - lastY;
+      if (y < 80) bar.classList.remove('is-away'); else if (d > 6) bar.classList.add('is-away'); else if (d < -6) bar.classList.remove('is-away'); else return;
+      lastY = y;
+    };
+    document.addEventListener('scroll', onBar, { passive: true, capture: true });   // the theme scrolls the body
+    bar.addEventListener('focusin', function () { bar.classList.remove('is-away'); });
+  }
+
   // ---------- color pickers: the picture changes at once (every picture is fetched ahead, as the section comes near) ----------
   $$('.dvh-stage').forEach(function (stage) {
     var img = $('.dvh-stage__img', stage), label = $('.dvh-stage__label', stage), links = $$('a', stage), buttons = $$('.dvh-sw button', stage), kept = {};

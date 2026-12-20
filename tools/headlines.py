@@ -15,7 +15,7 @@ from fontTools.pens.transformPen import TransformPen
 LINES = {
     "hero-1": "DISPOSABLE LOOK.", "hero-2": "YOUR CAMERA.",
     "look": "PICK YOUR LOOK.",
-    "in-1": "THE LOOK COMES", "in-2": "FROM THE LENS.",
+    "in-1": "REAL DISPOSABLE", "in-2": "LENS INSIDE.",
     "mount-1": "MADE FOR", "mount-2": "YOUR MOUNT.",
     "caps": "CAPS TO MATCH.",
     "film-1": "THREE FILM LOOKS", "film-2": "COME WITH IT.",

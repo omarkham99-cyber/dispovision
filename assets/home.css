@@ -41,7 +41,8 @@ html body .dvh .dvh-say { font-size: clamp(16px, 1.45vw, 18px); line-height: 1.7
 .dvh-nb { white-space: nowrap; }
 html body .dvh .dvh-big { font-size: clamp(19px, 2.5vw, 30px); line-height: 1.45; font-weight: 400; color: var(--fg) !important; max-width: 25em; text-wrap: balance; }
 /* ---- the bar that stays at the top: the DispoVision logo, the Color Precision mark beside it (white, faded; it links to the store), and Pre-order ---- */
-.dvh-ln { position: sticky; top: 0; z-index: 950; height: var(--ln); background: var(--k); }
+.dvh-ln { position: sticky; top: 0; z-index: 950; height: var(--ln); background: var(--k); transition: transform .28s ease; }
+.dvh-ln.is-away { transform: translateY(-101%); }   /* scrolling down (home.js); it comes back on the way up */
 .dvh-ln__in { display: flex; align-items: center; gap: clamp(18px, 2.6vw, 34px); height: 100%; width: min(1180px, 100% - 44px); margin-inline: auto; }
 .dvh-ln__logos { flex: none; margin-right: auto; display: flex; align-items: center; gap: clamp(14px, 1.6vw, 20px); }
 .dvh-ln__logo, .dvh-ln__cp { flex: none; display: block; line-height: 0; }
