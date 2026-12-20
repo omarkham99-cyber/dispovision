@@ -73,10 +73,11 @@ function mirror(html, {title, canonical}) {
     html = html.replace(/<ul class="site-nav">[\s\S]*?<\/ul>(\s*<\/nav>)/g, (all, close) => '<ul class="site-nav">' + (bars++ ? cp : brand) + '</ul>' + close);
     html = html.replace(/(<ul class="drawer__nav menu-mobile-footer-content">)[\s\S]*?(<\/ul>\s*<ul class="menu-mobile-footer drawer__nav">)/, (all, open, close) => { drawer++; return open + '<li class="drawer__nav-item"><a href="' + STORE + '/" class="drawer__nav-link drawer__nav-link--top-level">Color Precision</a></li>' + close; });
     if (bars !== 2 || drawer !== 1) throw new Error('the menu changed shape: ' + bars + ' bars, ' + drawer + ' drawer');
-    // phones: the bar's left corner says DispoVision too; the Color Precision C is not this site's logo (Owen 12-19: "Why is the color precision logo on the dispo vision page...").
-    // The first logo block is the phone bar's, the second the desktop bar's middle (Owen's own sketch keeps the C there).
+    // The Color Precision C is not this site's logo, on any screen (12-19: "Why is the color precision logo on the dispo vision page...",
+    // 12-20: "the cp logo is still down there", then a screenshot of the lens page with the C in the bar). The first logo block is the phone
+    // bar's: it becomes the DV mark. The second is the desktop bar's middle: it is left empty, the DV mark is already at the bar's left end.
     let logos = 0;
-    html = html.replace(/<div class="site-header__logo h1"[^>]*>\s*<a [^>]*class="site-header__logo-link">[\s\S]*?<\/a>\s*<\/div>/g, all => logos++ ? all : '<div class="dv-brand dv-logo">' + LOGO + '</div>');
+    html = html.replace(/<div class="site-header__logo h1"[^>]*>\s*<a [^>]*class="site-header__logo-link">[\s\S]*?<\/a>\s*<\/div>/g, all => logos++ ? '<div class="site-header__logo dv-nologo"></div>' : '<div class="dv-brand dv-logo">' + LOGO + '</div>');
     if (logos !== 2) throw new Error('the header logos changed shape: ' + logos);
     // The store spreads its six menu words evenly inside .hd-split (Owen 12-19: "Spacing uneven"). This bar has one name at each end, so that layout is switched off here.
     html = html.replace(/class="hd-split"/g, 'class="hd-split-off"'); }
@@ -90,7 +91,28 @@ function mirror(html, {title, canonical}) {
     sub(/<a href="[^"]*\/pages\/emulations" class="btn btn-theme">Shop Now<\/a>/, '<a href="/lens/" class="btn btn-theme">Shop Now</a>', 'Shop Now');
     sub(/href="[^"]*\/pages\/return-policy"/g, 'href="/returns/"', 'Return Policy');
     sub(/href="[^"]*\/pages\/terms"/g, 'href="/terms/"', 'Terms of Service');
-    sub(/href="[^"]*\/policies\/privacy-policy"/g, 'href="/privacy/"', 'Privacy Policy'); }
+    sub(/href="[^"]*\/policies\/privacy-policy"/g, 'href="/privacy/"', 'Privacy Policy');
+    // the footer's logo and its two social icons are DispoVision's own: the DV mark, its Facebook Page, its Instagram (they were the store's C,
+    // the store's Facebook group, which shows "not available" to anyone outside the group, and the store's Instagram)
+    sub(/<div class="image-content__image-container logofooter mb-4"[^>]*>\s*<a class="image-content__image-wrapper_logo"[\s\S]*?<\/a>\s*<\/div>/, '<div class="logofooter dv-foot-logo mb-4"><a href="/" aria-label="DispoVision"><img src="/assets/dv-logo.svg?v=1" alt="DispoVision" width="75" height="56" loading="lazy"></a></div>', 'the footer logo');
+    sub(/<a href="https:\/\/www\.facebook\.com\/[^"]*" title="Color Precision on Facebook"/, '<a href="https://www.facebook.com/profile.php?id=61597488853283" title="DispoVision on Facebook"', 'Facebook');
+    sub(/<a href="https:\/\/www\.instagram\.com\/[^"]*" title="Color Precision on Instagram"/, '<a href="https://www.instagram.com/dispovision/" title="DispoVision on Instagram"', 'Instagram'); }
+  // 3c3. the camera viewer shows each camera straight on the black page, with no backdrop box: the store's pictures have a light
+  //       backdrop baked in, so this site has its own copies of the same renders on black (assets/dvv, made by tools/viewer_black.sh,
+  //       in widths 480, 800, 1280). The viewer's script is pointed at them here; the store's own viewer is not touched.
+  if (html.includes('id="dvv-img"')) {
+    const DVV = '1';   // bump when the pictures in assets/dvv change
+    const swap = (from, to, what) => { if (!html.includes(from)) throw new Error('the camera viewer changed shape: ' + what); html = html.split(from).join(to); };
+    swap("var BASE = root.dataset.base, Q = '?v=' + root.dataset.v + '&width=';", "var BASE = '/assets/dvv/';", 'BASE');
+    swap("+ l.key + '.jpg'; }", "+ l.key; }", 'file()');
+    swap("function srcset(u) { return u + Q + '800 800w, ' + u + Q + '1200 1200w, ' + u + Q + '1600 1600w'; }", "function srcset(u) { return u + '-800.webp?v=" + DVV + " 800w, ' + u + '.webp?v=" + DVV + " 1280w'; }", 'srcset()');
+    swap("u + Q + '480 480w'", "u + '-480.webp?v=" + DVV + " 480w'", 'stand-in srcset');
+    swap("u + Q + '480'", "u + '-480.webp?v=" + DVV + "'", 'stand-in');
+    swap("u + Q + '1600'", "u + '.webp?v=" + DVV + "'", 'sharp');
+    if (/\bQ \+ '/.test(html.slice(html.indexOf("var BASE = '/assets/dvv/';")).split('</script>')[0])) throw new Error('the camera viewer changed shape: a picture address is left');
+    let imgs = 0;
+    html = html.replace(/(<img class="dvv__img" id="dvv-img"[^>]*?)\s+src="[^"]*\/(dvv-[a-z0-9-]+)\.jpg[^"]*"\s+srcset="[^"]*"/, (all, head, name) => { imgs++; return head + ' src="/assets/dvv/' + name + '.webp?v=' + DVV + '" srcset="/assets/dvv/' + name + '-800.webp?v=' + DVV + ' 800w, /assets/dvv/' + name + '.webp?v=' + DVV + ' 1280w"'; });
+    if (imgs !== 1) throw new Error('the camera viewer changed shape: its first picture'); }
   // 3d. black theme (Owen 12-19: "Make dispovision black theme"): assets/dark.css, loaded last in the head, and a black version of the swatch banner
   //     (assets/hero-bg-black.jpg: Owen's own black banner from the Black Friday theme, same 1722 x 1152 grid as hero-bg-white.jpg; never make one). The store's own pages stay white.
   html = html.replace(/url\((['"]?)[^'")]*\/assets\/hero-bg-white\.jpg[^'")]*\1\)/g, "url('/assets/hero-bg-black.jpg?v=1')");

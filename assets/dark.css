@@ -81,6 +81,8 @@ html body hr, html body .line-divider { border-color: var(--dv-line) !important;
 html body .product-single__title::after, html body .product-single__meta .line-divider { background: var(--dv-line) !important; }
 
 /* the viewer's small gray lines */
+/* the camera stands straight on the black page: no backdrop box (its pictures here are flattened on black, see build.mjs 3c3) */
+html body .dvv__frame { background: #000 !important; }
 html body .dvv__note, html body .dvv__sub, html body .dvv__mount, html body .dvv__group-name { color: var(--dv-dim) !important; }
 
 /* blocks that set white on themselves */
