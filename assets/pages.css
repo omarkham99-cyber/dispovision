@@ -14,7 +14,7 @@ html body .dvh .dvh-ln__a[aria-current="page"] { opacity: .6; }
 .dvh-pg__sec { padding: clamp(56px, 8vw, 116px) 0 clamp(64px, 9vw, 130px); }
 .dvh-pg .dvh-mid { row-gap: clamp(20px, 2.6vw, 30px); }
 html body .dvh.dvh-pg .dvh-h { font-size: clamp(32px, 5.6vw, 72px); margin-bottom: clamp(6px, 1.2vw, 16px); }
-html body .dvh .dvh-mail { font-size: clamp(21px, 2.7vw, 33px); line-height: 1.3; font-weight: 600; color: #fff !important; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .22em; overflow-wrap: anywhere; transition: color .2s; }
+html body .dvh .dvh-mail { font-size: clamp(21px, 2.7vw, 33px); line-height: 1.3; font-weight: 600; color: #fff !important; text-decoration: none !important; overflow-wrap: anywhere; transition: color .2s; }
 html body .dvh .dvh-mail:hover { color: var(--y) !important; }
 html body .dvh :is(.dvh-say, .dvh-big) a { color: #fff !important; text-decoration: underline; text-underline-offset: .2em; }
 html body .dvh :is(.dvh-say, .dvh-big) a:hover { color: var(--y) !important; }
