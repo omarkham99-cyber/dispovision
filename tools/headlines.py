@@ -20,6 +20,7 @@ LINES = {
     "caps": "CAPS TO MATCH.",
     "film-1": "THREE FILM LOOKS", "film-2": "COME WITH IT.",
     "btn-pre-order": "PRE-ORDER", "btn-info": "INFO",     # the buttons' words, in black
+    "nav-about": "ABOUT", "nav-contact": "CONTACT",       # the bar's links, in white
 }
 XS = 0.6        # each letter's width, as in the logo
 TRACK = 0.036   # em, between letters

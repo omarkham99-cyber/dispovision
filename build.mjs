@@ -87,7 +87,7 @@ function mirror(html, {title, canonical}) {
   //      its lens, its contact page, its own return policy, terms, and privacy pages. The store's footer is written for digital downloads. Account stays the store's: orders live there.
   { const sub = (re, to, what) => { if (html.search(re) < 0) throw new Error('the footer changed shape: ' + what); html = html.replace(re, to); };
     sub(/(<ul class="site-footer__list site-footer-block">)<li class="site-footer__list-item"><a href="[^"]*\/pages\/emulations">Emulations<\/a><\/li>[\s\S]*?(<\/ul>)/, '$1<li class="site-footer__list-item"><a href="/lens/">DispoVision Lens</a></li>$2', 'the first list');
-    sub(/<li class="site-footer__list-item"><a href="[^"]*\/pages\/about">About<\/a><\/li>/, '', 'About');
+    sub(/(<li class="site-footer__list-item"><a href=")[^"]*\/pages\/about(">About<\/a><\/li>)/, '$1/about/$2', 'About');   // this site's own About page
     sub(/<a href="[^"]*\/pages\/emulations" class="btn btn-theme">Shop Now<\/a>/, '<a href="/lens/" class="btn btn-theme">Shop Now</a>', 'Shop Now');
     sub(/href="[^"]*\/pages\/return-policy"/g, 'href="/returns/"', 'Return Policy');
     sub(/href="[^"]*\/pages\/terms"/g, 'href="/terms/"', 'Terms of Service');
@@ -211,6 +211,29 @@ let contactPage = mirror(await page('/pages/contact'), {title: 'Contact DispoVis
   if (!btn || at < 0) throw new Error('the Upload button was not found on the About page, or the contact page changed shape');
   contactPage = contactPage.slice(0, at) + '<div class="d-flex justify-content-center align-items-center"><div class="mt-3 mb-1"><a href="' + btn[1] + '" class="btn btn-theme" target="_blank" rel="noopener">Upload</a></div></div>' + contactPage.slice(at + slot.length);
 }
+// the About page (12-20: "Need about and contact here", on the home page's bar): the store's About page in shape, with DispoVision's words,
+// most of them the store's own. The store's "share your work" block and Upload button are on this site's contact page already, and its
+// photography credits are for the store's sample photos, so neither is repeated here.
+let aboutPage = mirror(await page('/pages/about'), {title: 'About DispoVision', canonical: 'https://dispovision.com/about/'});
+{
+  const open = '<div class="m-0 parallax-banner__sub rte mb-3 txt-body">', a = aboutPage.indexOf(open);
+  const up = /<div class="d-flex justify-content-center align-items-center"><div class="mt-3 mb-1">\s*<a href="https:\/\/we\.tl\/[^"]+" class="btn btn-theme">\s*Upload\s*<\/a>\s*<\/div><\/div>/.exec(aboutPage);
+  if (a < 0 || !up || up.index < a || !aboutPage.slice(a, up.index).includes('support@colorprecision.com')) throw new Error('the About page changed shape');
+  aboutPage = aboutPage.slice(0, a) + open + `
+                  <h3 style="font-weight:bold; font-size:28px;">DispoVision</h3>
+  <p>DispoVision is a disposable film camera lens, rehoused in a high-quality 3D print for your mirrorless camera, giving your photos the nostalgic, lo-fi look of a disposable film camera.</p>
+<br>
+  <p>It is made by <a href="${STORE}/" style="color:inherit; text-decoration:underline;">Color Precision</a>, a small company based in Los Angeles dedicated to providing accessible filmic solutions for all kinds of photographers.</p>
+<br>
+  <p>Community feedback and support is very important to us, so please reach out to us with any inquiry you might have.</p>
+<br>
+  <a href="mailto:dispo@colorprecision.com" style="font-size:18px; font-weight:bold; color:inherit; text-decoration:none;">dispo@colorprecision.com</a>
+<br><br>
+                </div>` + aboutPage.slice(up.index + up[0].length);
+  const c = aboutPage.search(/<div id="shopify-section-template--\d+__photography_credits_\w+" class="shopify-section">/), f = aboutPage.indexOf('<!-- BEGIN sections: footer-group -->');
+  if (c < 0 || f < c || !aboutPage.slice(c, f).endsWith('</div>\n</div>')) throw new Error('the About page changed shape: photography credits');
+  aboutPage = aboutPage.slice(0, c) + '\n</div>' + aboutPage.slice(f);
+}
 // DispoVision's own return policy, terms, and privacy pages (Owen 12-19): the store's pages in shape, with words for a physical lens.
 // Return terms: 14 days unused (the EU's legal minimum for things bought online), faulty or damaged within 30 days, pre-orders canceled any time before shipping.
 const swap = (html, open, close, inner, what, must) => { const a = html.indexOf(open), b = html.indexOf(close, a + open.length); if (a < 0 || b < 0 || (must && !html.slice(a, b).includes(must))) throw new Error(what + ' changed shape'); return html.slice(0, a + open.length) + inner + html.slice(b); };
@@ -254,11 +277,12 @@ for (const [what, t, need] of [['home', homePage, 'id="dvv"'], ['lens', lensPage
 
 const DV = {store: STORE, api: API, formats, usd: {lens: price(d.lens).amount, caps: price(d.caps).amount}};
 fs.writeFileSync(HERE + 'assets/data.js', '/* made by build.mjs from the live Color Precision store: do not edit */\nwindow.DV = ' + JSON.stringify(DV) + ';\n');
-for (const dir of ['lens', 'cart', 'contact', 'returns', 'terms', 'privacy']) fs.mkdirSync(HERE + dir, {recursive: true});
+for (const dir of ['lens', 'cart', 'contact', 'about', 'returns', 'terms', 'privacy']) fs.mkdirSync(HERE + dir, {recursive: true});
 fs.writeFileSync(HERE + 'index.html', homePage);
 fs.writeFileSync(HERE + 'lens/index.html', lensPage);
 fs.writeFileSync(HERE + 'cart/index.html', cartPage);
 fs.writeFileSync(HERE + 'contact/index.html', contactPage);
+fs.writeFileSync(HERE + 'about/index.html', aboutPage);
 fs.writeFileSync(HERE + 'returns/index.html', returnsPage);
 fs.writeFileSync(HERE + 'terms/index.html', termsPage);
 fs.writeFileSync(HERE + 'privacy/index.html', privacyPage);

@@ -19,6 +19,19 @@
   };
   fresh(); window.addEventListener('pageshow', function (e) { if (e.persisted) { asked = 0; fresh(); } }); document.addEventListener('visibilitychange', function () { if (!document.hidden) fresh(); });
 
+  // ---------- the Color Precision logo under the DispoVision logo ----------
+  // It drops down on hover (home.css). A finger cannot hover: the first tap on the DispoVision logo drops it down, the next tap goes to the top
+  // of the page as before, and a tap anywhere else puts it away. This listener is added before the jump links' one, which stops the click.
+  var logos = $('.dvh-ln__logos'), touch = false;
+  if (logos) {
+    document.addEventListener('pointerdown', function (e) { touch = e.pointerType === 'touch' || e.pointerType === 'pen'; }, true);
+    document.addEventListener('click', function (e) {
+      var onDv = e.target.closest && e.target.closest('.dvh-ln__logo');
+      if (onDv && touch && !logos.classList.contains('is-open')) { e.preventDefault(); e.stopImmediatePropagation(); logos.classList.add('is-open'); }
+      else if (!(e.target.closest && e.target.closest('.dvh-ln__cp'))) logos.classList.remove('is-open');
+    }, true);
+  }
+
   // ---------- the bar's jump links ----------
   // The theme scrolls the body and has its own handler for "#" links, which lands in the wrong place on this page; these go straight to their section.
   document.addEventListener('click', function (e) {
