@@ -155,7 +155,9 @@ html body .dvh .dvh-spec .dvh-say { max-width: none; text-align: center; color: 
 .dvh-mounts { margin-top: clamp(18px, 2.4vw, 30px) !important; max-width: 60em; text-wrap: balance; }
 html body .dvh .dvh-mounts li { display: inline-block; white-space: nowrap; font-size: clamp(18px, 1.6vw, 20px); line-height: 1.75; font-weight: 400; color: var(--fg); }
 .dvh-mounts li:not(:last-child)::after { content: "/"; margin: 0 .55em; color: var(--dim); font-weight: 400; }
-html body .dvh [id*="dispovision_viewer"] { padding-bottom: clamp(48px, 7vw, 100px); }
+/* no space of its own under the viewer: the next section's top padding is the gap (Owen 12-20: "Why is the gap so huge") */
+html body .dvh [id*="dispovision_viewer"] { padding-bottom: 0; }
+html body .dvh [id*="dispovision_viewer"] .dvv { padding-bottom: 0 !important; }
 
 /* ---- caps ---- */
 .dvh-caps { padding: clamp(64px, 9vw, 130px) 0; }
