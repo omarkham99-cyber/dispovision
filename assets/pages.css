@@ -10,7 +10,7 @@
 html body .dvh .dvh-ln__a[aria-current="page"] { opacity: .6; }
 
 /* ---- pages written in build.mjs: About, Contact, Return policy, Terms, Privacy ---- */
-.dvh-pg { min-height: 72svh; }
+.dvh-pg { min-height: 100vh; min-height: 100lvh; }   /* a short page still fills the window: the footer (fixed behind the page) shows only on scrolling down */
 .dvh-pg__sec { padding: clamp(56px, 8vw, 116px) 0 clamp(64px, 9vw, 130px); }
 .dvh-pg .dvh-mid { row-gap: clamp(20px, 2.6vw, 30px); }
 html body .dvh.dvh-pg .dvh-h { font-size: clamp(32px, 5.6vw, 72px); margin-bottom: clamp(6px, 1.2vw, 16px); }
