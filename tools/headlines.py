@@ -25,7 +25,7 @@ LINES = {
 XS = 0.6        # each letter's width, as in the logo
 TRACK = 0.036   # em, between letters
 SPACE = 0.2     # em, a word space (the font's own, narrowed, is too tight between heavy words)
-PAD = 0.02      # of the cap height, above and below, for the overshoot of round letters
+PAD = 0.037     # of the cap height, above and below: round letters (C, G, O, S) reach 20 units past the 708 unit capitals, and .02 cut their tops and bottoms off
 
 font = next(f for f in TTCollection("/System/Library/Fonts/Avenir Next.ttc").fonts if f["name"].getDebugName(6) == "AvenirNext-Heavy")
 upm, cap = font["head"].unitsPerEm, font["OS/2"].sCapHeight

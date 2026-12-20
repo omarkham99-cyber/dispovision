@@ -28,11 +28,11 @@ html.dv-wait .dvh-price { visibility: hidden; }
 html body .shopify-section-group-header-group:not(#_) { display: none !important; }
 
 /* ---- headlines: heavy condensed capitals (Futura Condensed ExtraBold), straight (never bent: only the logo is), white like the logo.
-        Each line is a picture of its letters (tools/headlines.py), .791 em tall, so font-size sets the size as it would for type;
+        Each line is a picture of its letters (tools/headlines.py), .817 em tall, so font-size sets the size as it would for type;
         the words are in the page too, for screen readers (.dvh-vh). A line never breaks inside; two-line headlines break between lines. ---- */
-html body .dvh .dvh-h { display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-start; gap: .13em .26em; font-size: clamp(40px, 6.6vw, 88px); line-height: 1; max-width: 13em; margin-inline: auto; position: relative; }
-html body .dvh .dvh-h img { flex: none; display: block; height: .791em; width: auto; max-width: none; }
-html body .dvh .dvh-h--hero { font-size: var(--hh); flex-direction: column; align-items: center; flex-wrap: nowrap; gap: .11em; max-width: none; }
+html body .dvh .dvh-h { display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-start; gap: .104em .26em; font-size: clamp(40px, 6.6vw, 88px); line-height: 1; max-width: 13em; margin-inline: auto; position: relative; }
+html body .dvh .dvh-h img { flex: none; display: block; height: .817em; width: auto; max-width: none; }
+html body .dvh .dvh-h--hero { font-size: var(--hh); flex-direction: column; align-items: center; flex-wrap: nowrap; gap: .084em; max-width: none; }
 html body .dvh .dvh-h--in { font-size: clamp(34px, min(6vw, 8.5vh), 76px); }
 html body .dvh .dvh-h--film { max-width: 10em; }
 .dvh-vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
@@ -56,20 +56,20 @@ html body .dvh .dvh-big { font-size: clamp(19px, 2.5vw, 30px); line-height: 1.45
 /* the bar's two links, in the headline lettering */
 html body .dvh .dvh-ln__a { flex: none; display: flex; align-items: center; min-height: 36px; line-height: 0; transition: opacity .2s; }
 html body .dvh .dvh-ln__a:hover { opacity: .6; }
-html body .dvh .dvh-ln__a img { display: block; width: auto; height: 12.5px; max-width: none; }
+html body .dvh .dvh-ln__a img { display: block; width: auto; height: 12.9px; max-width: none; }
 .dvh-ln__logo img { width: auto; height: 44px; }
 @media (max-width: 699px) { .dvh { --ln: 58px; } .dvh-ln__logo img { height: 40px; } .dvh-ln__cp img { height: 40px; } .dvh-ln__in { gap: 16px; } }
-@media (max-width: 359px) { .dvh-ln__in { gap: 11px; } html body .dvh .dvh-btn--s { padding: 0 11px; } html body .dvh .dvh-ln__a img, html body .dvh .dvh-btn--s img { height: 11.5px; } }
+@media (max-width: 359px) { .dvh-ln__in { gap: 11px; } html body .dvh .dvh-btn--s { padding: 0 11px; } html body .dvh .dvh-ln__a img, html body .dvh .dvh-btn--s img { height: 11.9px; } }
 
 /* ---- the button: a white block; its word is a picture in the logo's lettering (tools/headlines.py) ---- */
 html body .dvh .dvh-btn { display: inline-flex; align-items: center; justify-content: center; gap: .5em; position: relative; min-height: 52px; padding: 0 30px; border-radius: 3px; background: #fff; color: #000 !important; font-family: var(--text); font-size: 17px; font-weight: 600; letter-spacing: 0; white-space: nowrap; transition: background-color .2s, transform .15s; }
 html body .dvh .dvh-btn:hover { background: var(--y); }
 html body .dvh .dvh-btn:active { transform: translateY(1px); }
-html body .dvh .dvh-btn img { display: block; width: auto; height: 16px; max-width: none; }
+html body .dvh .dvh-btn img { display: block; width: auto; height: 16.5px; max-width: none; }
 html body .dvh .dvh-btn--s { min-height: 36px; padding: 0 16px; }
-html body .dvh .dvh-btn--s img { height: 12.5px; }
+html body .dvh .dvh-btn--s img { height: 12.9px; }
 /* the camera viewer's own Info button, in the same style */
-html body .dvh .dvv__info { display: inline-flex; min-width: 0; min-height: 52px; padding: 0 30px; border: 0; border-radius: 3px; background: #fff url(/assets/home/h/btn-info.svg?v=2) center / auto 16px no-repeat !important; color: transparent !important; font-size: 0; box-shadow: none; transition: background-color .2s; }
+html body .dvh .dvv__info { display: inline-flex; min-width: 0; min-height: 52px; padding: 0 30px; border: 0; border-radius: 3px; background: #fff url(/assets/home/h/btn-info.svg?v=3) center / auto 16.5px no-repeat !important; color: transparent !important; font-size: 0; box-shadow: none; transition: background-color .2s; }
 html body .dvh .dvv__info::after { content: ""; width: 36px; }
 html body .dvh .dvv__info:hover { background-color: var(--y) !important; }
 html body .dvh :is(a, button):focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
