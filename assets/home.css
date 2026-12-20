@@ -6,7 +6,7 @@
    bent bow tie headlines, stripe bands.
    Everything is under .dvh; the store's camera viewer section sits in the middle, untouched. */
 .dvh {
-  --hh: clamp(34px, min(10.4vw, 12vh), 132px); --k: var(--dv-bg, #202020); --fg: #f2f2f2; --dim: #a6a6a6; --y: #fec421; --ln: 64px;
+  --hh: clamp(34px, min(10.4vw, 12vh), 132px); --k: var(--dv-bg, #161616); --fg: #f2f2f2; --dim: #a6a6a6; --y: #fec421; --ln: 64px;
   --head: "Futura-CondensedExtraBold", "Futura", Impact, Haettenschweiler, sans-serif-condensed, "Arial Narrow", sans-serif; --text: "Avenir Next", Avenir, Montserrat, sans-serif;
   background: var(--k); color: var(--fg); overflow-x: clip; font-family: var(--text); font-size: 16px; line-height: 1.75;
   -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;

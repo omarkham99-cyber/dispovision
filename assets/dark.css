@@ -1,14 +1,14 @@
 /* dispovision.com is dark: first black (12-19: "Make dispovision black theme"), now dark gray (12-20: "Can you do a dark grey background instead of
-   black", for the whole site). The page color is --dv-bg; nothing else sets it. Loaded last; the store's own pages are untouched. */
+   black", for the whole site, then "Darker grey"). The page color is --dv-bg; nothing else sets it. Loaded last; the store's own pages are untouched. */
 :root, html body {
   color-scheme: dark;
-  --dv-bg: #202020; --dv-fg: #f2f2f2; --dv-dim: #9b9b9b; --dv-panel: #2b2b2b; --dv-panel-2: #363636; --dv-line: rgba(255, 255, 255, .16);
+  --dv-bg: #161616; --dv-fg: #f2f2f2; --dv-dim: #9b9b9b; --dv-panel: #232323; --dv-panel-2: #2e2e2e; --dv-line: rgba(255, 255, 255, .16);
   --color-body-text: #f2f2f2 !important; --color-body-text-rgb: 242, 242, 242 !important; --color-foreground: 242, 242, 242 !important; --color-original-rgb: 242, 242, 242 !important;
-  --color-body: #202020 !important; --color-background: 32, 32, 32 !important; --color-content: #202020 !important; --color-border: 64, 64, 64 !important;
+  --color-body: #161616 !important; --color-background: 22, 22, 22 !important; --color-content: #161616 !important; --color-border: 64, 64, 64 !important;
   --color-accent: #fff !important; --g-color-heading: #f2f2f2 !important; --g-color-heading-rgb: 242, 242, 242 !important; --g-font-color-subtop: #f2f2f2 !important;
-  --header-background: #202020 !important; --header-linkcolor: #f2f2f2 !important; --header-menucolor: #f2f2f2 !important; --header-menudropbg: #202020 !important; --header-border-color: 64, 64, 64 !important; --header-color-indicator: #000 !important;
-  --color-drawer-text: #f2f2f2 !important; --footer-bg: #171717 !important; --color-footer-text-rgb: 242, 242, 242 !important;
-  --color-form: #2b2b2b !important; --color-form-text: #f2f2f2 !important; --g-btn-outline-color: #f2f2f2 !important; --g-color-carousel: #f2f2f2 !important;
+  --header-background: #161616 !important; --header-linkcolor: #f2f2f2 !important; --header-menucolor: #f2f2f2 !important; --header-menudropbg: #161616 !important; --header-border-color: 64, 64, 64 !important; --header-color-indicator: #000 !important;
+  --color-drawer-text: #f2f2f2 !important; --footer-bg: #0e0e0e !important; --color-footer-text-rgb: 242, 242, 242 !important;
+  --color-form: #232323 !important; --color-form-text: #f2f2f2 !important; --g-btn-outline-color: #f2f2f2 !important; --g-color-carousel: #f2f2f2 !important;
   --color-disabled: #3a3a3a !important; --color-disabled-border: #4a4a4a !important; --color-disabled-text: rgba(255, 255, 255, .4) !important;
 }
 html, html body, html body .page-container, html body .main-content { background: var(--dv-bg) !important; color: var(--dv-fg) !important; }
@@ -40,14 +40,14 @@ html body .dvv__lens-name { color: #c4c4c4 !important; }
 html body .dvv__select { background-color: var(--dv-panel) !important; color: var(--dv-fg) !important; }
 
 /* footer */
-html body .site-footer, html body [id*="__footer"] { background: #171717 !important; border-color: #171717 !important; color: var(--dv-fg) !important; }
+html body .site-footer, html body [id*="__footer"] { background: #0e0e0e !important; border-color: #0e0e0e !important; color: var(--dv-fg) !important; }
 html body .site-footer a, html body .site-footer h4, html body .site-footer div, html body .site-footer span { color: var(--dv-fg) !important; }
 html body .site-footer .btn-theme, html body .site-footer .btn-theme span { color: #000 !important; }
 html body .site-footer svg, html body .site-footer svg path { fill: var(--dv-fg); }
 html body .site-footer .line-divider { background: var(--dv-line) !important; border-color: var(--dv-line) !important; }
 
 /* pop-over panels the theme keeps in every page */
-html body .mini-cart-content, html body .modal-content, html body .search-modal { background: #2b2b2b !important; color: var(--dv-fg) !important; }
+html body .mini-cart-content, html body .modal-content, html body .search-modal { background: #232323 !important; color: var(--dv-fg) !important; }
 html body input:not([type=checkbox]):not([type=radio]):not([type=submit]):not([type=button]), html body textarea, html body select { background-color: var(--dv-panel) !important; color: var(--dv-fg) !important; border-color: var(--dv-line) !important; }
 html body .btn-outline, html body .btn-underline { color: var(--dv-fg) !important; }
 
@@ -55,7 +55,7 @@ html body .btn-outline, html body .btn-underline { color: var(--dv-fg) !importan
 /* (opaque, never see-through: the footer sits behind the page and is uncovered at the end) */
 html body .shopify-section:not(#_), html body [id^="shopify-section-"]:not(#_) { background-color: var(--dv-bg) !important; }
 html body header:not(#_), html body .site-header:not(#_), html body .shopify-section-group-header-group:not(#_) { background-color: var(--dv-bg) !important; }
-html body [id*="__footer"]:not(#_), html body footer.site-footer:not(#_) { background-color: #171717 !important; }
+html body [id*="__footer"]:not(#_), html body footer.site-footer:not(#_) { background-color: #0e0e0e !important; }
 html body .site-header__cart-indicator { background: var(--dv-fg) !important; color: #000 !important; }
 
 /* color circles: a light edge so the black one shows on the dark page, and the picked one gets a white ring */
