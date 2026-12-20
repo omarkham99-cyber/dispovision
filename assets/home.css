@@ -15,7 +15,7 @@
 .dvh *, .dvh *::before, .dvh *::after { box-sizing: border-box; }
 html body .dvh :is(h1, h2, p, dl, dd, dt, ul, li) { padding: 0; font-family: inherit; text-transform: none; letter-spacing: normal; list-style: none; }
 /* the camera viewer keeps its own spacing (the gap under the camera picker, around the mount name, and so on) */
-html body .dvh :is(h1, h2, p, dl, dd, dt, ul, li):not([class*="dvv__"]) { margin: 0; }
+html body .dvh :is(h1, h2, p, dl, dd, dt, ul, li):where(:not([class*="dvv__"])) { margin: 0; }
 html body .dvh a { text-decoration: none; }
 .dvh img, .dvh canvas { display: block; max-width: 100%; height: auto; }
 html body .dvh .dvh-wrap { width: min(1180px, 100% - 44px); margin-inline: auto; }
