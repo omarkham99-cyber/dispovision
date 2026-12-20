@@ -1,8 +1,9 @@
-"""headlines.py : draws the home page's headline lines as SVG outlines (assets/home/h/<name>.svg).
+"""headlines.py : draws the home page's headline lines and button words as SVG outlines (assets/home/h/<name>.svg).
 
-The headlines are set in Futura Condensed ExtraBold capitals. That face ships with Apple devices only and cannot be put on
-the site as a web font, so each line is a picture of its letters: straight, white, kerned with the font's own pairs, and the
-same on every device. The words themselves stay in the page as text for screen readers and search (see src/home.html).
+The headlines use the DispoVision logo's own lettering: Avenir Next Heavy capitals, each letter narrowed to 60% of its width, as in the
+logo, but set straight (only the logo itself is ever bent). That face ships with Apple devices only and cannot be put on the site as a
+web font, so each line is a picture of its letters: kerned with the font's own pairs, and the same on every device. The words themselves
+stay in the page as text for screen readers and search (see src/home.html).
 Run with a Python that has fontTools:  python tools/headlines.py
 Each picture is as tall as the capitals (plus a hair for the round letters), so the page sizes it by cap height.
 """
@@ -18,11 +19,14 @@ LINES = {
     "mount-1": "MADE FOR", "mount-2": "YOUR MOUNT.",
     "caps": "CAPS TO MATCH.",
     "film-1": "THREE FILM LOOKS", "film-2": "COME WITH IT.",
+    "btn-pre-order": "PRE-ORDER", "btn-info": "INFO",     # the buttons' words, in black
 }
-TRACK = 0.012   # em, between letters
+XS = 0.6        # each letter's width, as in the logo
+TRACK = 0.036   # em, between letters
+SPACE = 0.2     # em, a word space (the font's own, narrowed, is too tight between heavy words)
 PAD = 0.02      # of the cap height, above and below, for the overshoot of round letters
 
-font = next(f for f in TTCollection("/System/Library/Fonts/Supplemental/Futura.ttc").fonts if f["name"].getDebugName(6) == "Futura-CondensedExtraBold")
+font = next(f for f in TTCollection("/System/Library/Fonts/Avenir Next.ttc").fonts if f["name"].getDebugName(6) == "AvenirNext-Heavy")
 upm, cap = font["head"].unitsPerEm, font["OS/2"].sCapHeight
 cmap, gs, hmtx = font.getBestCmap(), font.getGlyphSet(), font["hmtx"]
 kern = font["kern"].kernTables[0].kernTable
@@ -32,14 +36,16 @@ pad = round(cap * PAD)
 for name, text in LINES.items():
     x, d, prev = 0, [], None
     for ch in text:
+        if ch == " ": x += SPACE * upm; prev = None; continue
         g = cmap[ord(ch)]
-        if prev: x += kern.get((prev, g), 0)
+        if prev: x += kern.get((prev, g), 0) * XS
         pen = SVGPathPen(gs, lambda v: ("%.1f" % v).rstrip("0").rstrip("."))
-        gs[g].draw(TransformPen(pen, (1, 0, 0, -1, x, cap + pad)))
+        gs[g].draw(TransformPen(pen, (XS, 0, 0, -1, x, cap + pad)))
         if pen.getCommands(): d.append(pen.getCommands())
-        x += hmtx[g][0] + TRACK * upm; prev = g
+        x += hmtx[g][0] * XS + TRACK * upm; prev = g
     w = round(x - TRACK * upm); h = cap + 2 * pad
+    fill = "#000" if name.startswith("btn-") else "#fff"
     with open(os.path.join(out, name + ".svg"), "w") as f:
-        f.write('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 %d %d" fill="#fff"><path d="%s"/></svg>\n' % (w, h, "".join(d)))
-    print(name, w, h, round(w / h, 3))
-print("cap height / em:", round(cap / upm, 4), " picture height / em:", round((cap + 2 * pad) / upm, 4))
+        f.write('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 %d %d" fill="%s"><path d="%s"/></svg>\n' % (w, h, fill, "".join(d)))
+    print(name, w, h, "width at height 100:", round(w / h * 100))
+print("cap height / em:", round(cap / upm, 4))

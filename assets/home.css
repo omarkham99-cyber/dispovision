@@ -6,7 +6,7 @@
    bent bow tie headlines, stripe bands.
    Everything is under .dvh; the store's camera viewer section sits in the middle, untouched. */
 .dvh {
-  --hh: clamp(34px, min(10.4vw, 12vh), 132px); --k: var(--dv-bg, #161616); --fg: #f2f2f2; --dim: #a6a6a6; --y: #fec421; --ln: 64px;
+  --hh: clamp(34px, min(6.8vw, 8.5vh), 88px); --k: var(--dv-bg, #161616); --fg: #f2f2f2; --dim: #a6a6a6; --y: #fec421; --ln: 64px;
   --head: "Futura-CondensedExtraBold", "Futura", Impact, Haettenschweiler, sans-serif-condensed, "Arial Narrow", sans-serif; --text: "Avenir Next", Avenir, Montserrat, sans-serif;
   background: var(--k); color: var(--fg); overflow-x: clip; font-family: var(--text); font-size: 16px; line-height: 1.75;
   -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
@@ -40,29 +40,36 @@ html body .dvh .dvh-h--film { max-width: 10em; }
 html body .dvh .dvh-say { font-size: clamp(16px, 1.45vw, 18px); line-height: 1.75; font-weight: 400; color: var(--fg) !important; max-width: 34em; text-wrap: pretty; }
 .dvh-nb { white-space: nowrap; }
 html body .dvh .dvh-big { font-size: clamp(19px, 2.5vw, 30px); line-height: 1.45; font-weight: 400; color: var(--fg) !important; max-width: 25em; text-wrap: balance; }
-/* ---- the bar that stays at the top: the logo, Color Precision, Pre-order (Owen 12-19, on the three jump links: "Delete these tabs,
-        just have color precision") ---- */
+/* ---- the bar that stays at the top: the DispoVision logo, the Color Precision mark beside it (white, faded; it links to the store), and Pre-order ---- */
 .dvh-ln { position: sticky; top: 0; z-index: 950; height: var(--ln); background: var(--k); }
 .dvh-ln__in { display: flex; align-items: center; gap: clamp(18px, 2.6vw, 34px); height: 100%; width: min(1180px, 100% - 44px); margin-inline: auto; }
-.dvh-ln__logo { flex: none; margin-right: auto; display: block; line-height: 0; }
+.dvh-ln__logos { flex: none; margin-right: auto; display: flex; align-items: center; gap: clamp(14px, 1.6vw, 20px); }
+.dvh-ln__logo, .dvh-ln__cp { flex: none; display: block; line-height: 0; }
+.dvh-ln__cp { opacity: .5; transition: opacity .2s; }
+.dvh-ln__cp:hover { opacity: .85; }
+.dvh-ln__cp img { width: auto; height: 44px; }   /* as tall as the DispoVision logo */
 .dvh-ln__logo img { width: auto; height: 44px; }
-html body .dvh .dvh-ln__a { font-family: var(--text); font-size: 15px; font-weight: 500; letter-spacing: 0; color: var(--fg) !important; white-space: nowrap; transition: opacity .2s; }   /* the lens page's own "Color Precision" link, smaller */
-html body .dvh .dvh-ln__a:hover { opacity: .75; }
-@media (max-width: 699px) { .dvh { --ln: 58px; } .dvh-ln__logo img { height: 40px; } .dvh-ln__in { gap: 14px; } html body .dvh .dvh-ln__a { font-size: 13px; } }
-@media (max-width: 359px) { .dvh-ln__in { gap: 10px; } html body .dvh .dvh-ln__a { font-size: 12px; } html body .dvh .dvh-btn--s { padding: 0 10px; font-size: 15px; } }
+@media (max-width: 699px) { .dvh { --ln: 58px; } .dvh-ln__logo img { height: 40px; } .dvh-ln__cp img { height: 40px; } .dvh-ln__in { gap: 14px; } }
+@media (max-width: 359px) { .dvh-ln__in { gap: 10px; } html body .dvh .dvh-btn--s { padding: 0 12px; } }
 
-/* ---- the button: the store's yellow one ---- */
-html body .dvh .dvh-btn { display: inline-flex; align-items: center; justify-content: center; gap: .5em; min-height: 52px; padding: 2px 30px 0; border-radius: 3px; background: #fff; color: #000 !important; font-family: var(--head); font-size: 22px; font-weight: 800; font-stretch: condensed; letter-spacing: .04em; text-transform: uppercase; white-space: nowrap; transition: background-color .2s, transform .15s; }
+/* ---- the button: a white block; its word is a picture in the logo's lettering (tools/headlines.py) ---- */
+html body .dvh .dvh-btn { display: inline-flex; align-items: center; justify-content: center; gap: .5em; position: relative; min-height: 52px; padding: 0 30px; border-radius: 3px; background: #fff; color: #000 !important; font-family: var(--text); font-size: 17px; font-weight: 600; letter-spacing: 0; white-space: nowrap; transition: background-color .2s, transform .15s; }
 html body .dvh .dvh-btn:hover { background: var(--y); }
 html body .dvh .dvh-btn:active { transform: translateY(1px); }
-html body .dvh .dvh-btn--s { min-height: 36px; padding: 1px 16px 0; font-size: 17px; }
+html body .dvh .dvh-btn img { display: block; width: auto; height: 16px; max-width: none; }
+html body .dvh .dvh-btn--s { min-height: 36px; padding: 0 16px; }
+html body .dvh .dvh-btn--s img { height: 12.5px; }
+/* the camera viewer's own Info button, in the same style */
+html body .dvh .dvv__info { display: inline-flex; min-width: 0; min-height: 52px; padding: 0 30px; border: 0; border-radius: 3px; background: #fff url(/assets/home/h/btn-info.svg?v=2) center / auto 16px no-repeat !important; color: transparent !important; font-size: 0; box-shadow: none; transition: background-color .2s; }
+html body .dvh .dvv__info::after { content: ""; width: 36px; }
+html body .dvh .dvv__info:hover { background-color: var(--y) !important; }
 html body .dvh :is(a, button):focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
 
-/* ---- hero: the headline, the price and the button, then the lens, all on the middle line ---- */
+/* ---- hero: the headline, the lens, then the button under it, all on the middle line ---- */
 .dvh-hero { display: flex; flex-direction: column; align-items: center; text-align: center; min-height: calc(100vh - var(--ln)); min-height: calc(100svh - var(--ln)); padding: clamp(18px, 4vh, 40px) 22px 0; overflow: hidden; overflow: clip; }
-html body .dvh .dvh-hero__price { margin: clamp(14px, 2.4vh, 24px) 0 clamp(10px, 1.6vh, 16px); font-size: clamp(16px, 1.45vw, 18px); line-height: 1.5; color: var(--fg) !important; }
-.dvh-hero__art { position: relative; flex: 1 1 auto; width: 100%; display: grid; place-items: center; padding: clamp(6px, 1.5vh, 18px) 0 clamp(18px, 4vh, 44px); }
-.dvh-hero__art canvas { position: relative; width: min(92vw, 640px, 100vh - var(--ln) - 1.7 * var(--hh) - 190px); width: min(92vw, 640px, 100svh - var(--ln) - 1.7 * var(--hh) - 190px); min-width: 250px; height: auto; aspect-ratio: 1; }
+html body .dvh .dvh-hero__btn { flex: none; margin-bottom: clamp(22px, 4.5vh, 48px); }
+.dvh-hero__art { position: relative; flex: 1 1 auto; width: 100%; display: grid; place-items: center; padding: clamp(10px, 2vh, 22px) 0 clamp(12px, 2.4vh, 26px); }
+.dvh-hero__art canvas { position: relative; width: min(92vw, 640px, 100vh - var(--ln) - 1.7 * var(--hh) - 200px); width: min(92vw, 640px, 100svh - var(--ln) - 1.7 * var(--hh) - 200px); min-width: 250px; height: auto; aspect-ratio: 1; }
 .dvh-seq { opacity: 0; transition: opacity .5s ease; }
 .dvh-seq.is-on { opacity: 1; }
 
