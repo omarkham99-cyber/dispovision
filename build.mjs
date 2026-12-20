@@ -256,6 +256,10 @@ let cartPage = mirror(await page('/cart'), {title: 'Your Cart', canonical: 'http
 // is the Pre-order button's word (assets/pages.css shows it while the button can be pressed; the theme's "Sold Out" and "Unavailable" stay text).
 { const h1 = /(<h1 itemprop="name" class="product-single__title)(">)\s*DispoVision Lens\s*(<\/h1>)/, word = /(<span id="AddToCartText-[^"]*")(>)\s*Pre-order\s*(<\/span>)/;
   if (!h1.test(lensPage) || !word.test(lensPage)) throw new Error('the lens page changed shape: its title or its Pre-order button');
+  // Owen 12-20: 'Don't need "color:"': the swatch label shows only the chosen name; the word stays for screen readers
+  { const col = /(<label[^>]*for="SingleOptionSelector-[^"]*-0"[^>]*>)\s*Color\s*:\s*(<span class="js-swatch-display--1)/;
+    if (!col.test(lensPage)) throw new Error('the lens page changed shape: its Color label');
+    lensPage = lensPage.replace(col, '$1<span class="dvh-vh">Color: </span>$2'); }
   lensPage = barred(lensPage.replace(h1, '$1 dv-h1$2<span class="dvh-vh">DispoVision Lens</span>' + pic('pg-lens') + '$3').replace(word, '$1 class="dv-word" data-word="Pre-order"$2 Pre-order $3'), 'lens'); }
 for (const [what, t, need] of [['home', homePage, 'id="dvv"'], ['lens', lensPage, 'class="dv-cap__in"'], ['lens', lensPage, 'data-caps='], ['cart', cartPage, 'class="page-empty'], ['home', homePage, '/lens/?variant=']])
   if (!t.includes(need)) throw new Error('the ' + what + ' page is missing ' + need);
