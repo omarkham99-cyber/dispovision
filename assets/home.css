@@ -74,18 +74,22 @@ html body .dvh .dvv__info::after { content: ""; width: 36px; }
 html body .dvh .dvv__info:hover { background-color: var(--y) !important; }
 html body .dvh :is(a, button):focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
 
-/* ---- hero: the headline, the lens, then the button under it, all on the middle line ---- */
-.dvh-hero { display: flex; flex-direction: column; align-items: center; text-align: center; min-height: calc(100vh - var(--ln)); min-height: calc(100svh - var(--ln)); padding: clamp(18px, 4vh, 40px) 22px 0; overflow: hidden; overflow: clip; }
+/* ---- hero: the headline, the lens, then the button under it, all on the middle line; the sentence about the lens follows on the next screen ---- */
+.dvh-hero__top { display: flex; flex-direction: column; align-items: center; text-align: center; min-height: calc(100vh - var(--ln)); min-height: calc(100svh - var(--ln)); padding: clamp(18px, 4vh, 40px) 22px 0; overflow: hidden; overflow: clip; }
 html body .dvh .dvh-hero__btn { flex: none; margin-bottom: clamp(22px, 4.5vh, 48px); }
 .dvh-hero__art { position: relative; flex: 1 1 auto; width: 100%; display: grid; place-items: center; padding: clamp(10px, 2vh, 22px) 0 clamp(12px, 2.4vh, 26px); }
 .dvh-hero__art canvas { position: relative; width: min(92vw, 640px, 100vh - var(--ln) - 1.7 * var(--hh) - 200px); width: min(92vw, 640px, 100svh - var(--ln) - 1.7 * var(--hh) - 200px); min-width: 250px; height: auto; aspect-ratio: 1; }
-/* wide screens: the lens on the left, the headline and the button on the right */
+html body .dvh .dvh-hero__say { width: min(25em, 100% - 44px); margin: clamp(72px, 10vw, 150px) auto 0; text-align: center; }
+/* wide screens: the lens on the left; the headline, the sentence, and the button on the right, on one center line */
 @media (min-width: 700px) and (min-aspect-ratio: 1/1) {
   .dvh { --hh: clamp(34px, min(4.6vw, 9vh), 76px); }
-  .dvh-hero { --hg: clamp(24px, 4vw, 64px); display: grid; grid-template-columns: calc((100% - var(--hg)) / 2) max-content; grid-template-rows: 1fr auto auto 1fr; column-gap: var(--hg); align-items: center; text-align: left; width: min(1180px, 100% - 44px); margin-inline: auto; padding: 0; }
+  .dvh-hero { --hg: clamp(24px, 4vw, 64px); display: grid; grid-template-columns: calc((100% - var(--hg)) / 2) max-content; grid-template-rows: 1fr auto auto auto 1fr; column-gap: var(--hg); align-items: center; min-height: calc(100vh - var(--ln)); min-height: calc(100svh - var(--ln)); width: min(1180px, 100% - 44px); margin-inline: auto; overflow: hidden; overflow: clip; }
+  .dvh-hero__top { display: contents; }
   .dvh-hero__art { grid-column: 1; grid-row: 1 / -1; padding: 0; }
   html body .dvh .dvh-h--hero { grid-column: 2; grid-row: 2; align-items: center; margin: 0; }   /* the two lines and the button share one center line */
-  html body .dvh .dvh-hero__btn { grid-column: 2; grid-row: 3; justify-self: center; margin: clamp(22px, 3.6vh, 36px) 0 0; }
+  /* the sentence is as wide as the headline (it adds nothing to the column's own width) */
+  html body .dvh .dvh-hero__say { grid-column: 2; grid-row: 3; width: 0; min-width: 100%; max-width: none; margin: clamp(16px, 2.6vh, 26px) 0 0; font-size: clamp(15px, 1.45vw, 20px); line-height: 1.5; }
+  html body .dvh .dvh-hero__btn { grid-column: 2; grid-row: 4; justify-self: center; margin: clamp(22px, 3.6vh, 36px) 0 0; }
   .dvh-hero__art canvas { width: min(100%, 640px, 100vh - var(--ln) - 60px); width: min(100%, 640px, 100svh - var(--ln) - 60px); }
 }
 .dvh-seq { opacity: 0; transition: opacity .5s ease; }
@@ -94,7 +98,7 @@ html body .dvh .dvh-hero__btn { flex: none; margin-bottom: clamp(22px, 4.5vh, 48
 /* ---- what it is: the one-sentence description, big, then every lens drifting past in one row without end ("Can that lineup of
         lens be constant scrolling to reveal all of them?"). Each lens laps over the one before it. The track holds the row twice
         and slides left by exactly one row, so the loop has no seam. With reduced motion it stands still and can be swiped. ---- */
-.dvh-short { padding: clamp(72px, 10vw, 150px) 0 clamp(40px, 6vw, 90px); }
+.dvh-short { padding: 0 0 clamp(40px, 6vw, 90px); }
 .dvh-row { --w: clamp(150px, 21vw, 300px); margin-top: clamp(40px, 6vw, 84px); overflow: hidden; overflow: clip; }
 .dvh-row__track { display: flex; width: max-content; padding-left: calc(var(--w) * .3); animation: dvh-row 78s linear infinite; will-change: transform; }
 html body .dvh .dvh-row__track img { flex: none; width: var(--w); height: auto; max-width: none; margin-left: calc(var(--w) * -.3); }
@@ -149,12 +153,13 @@ html body .dvh [id*="dispovision_viewer"] { padding-bottom: clamp(48px, 7vw, 100
 /* ---- caps ---- */
 .dvh-caps { padding: clamp(64px, 9vw, 130px) 0; }
 .dvh-caps .dvh-stage__art { width: min(100%, 50vh, 520px); }
-/* wide screens: the caps on the left, the words and the color circles on the right, like the top of the page */
+/* wide screens: the words and the color circles on the left, the picture on the right ("Pick your look" and the caps; the top of the page
+   is the other way round, lens left) */
 @media (min-width: 700px) and (min-aspect-ratio: 1/1) {
-  .dvh-caps .dvh-stage { grid-template-columns: 1fr 1fr; grid-template-rows: 1fr auto auto 1fr; column-gap: clamp(24px, 4vw, 64px); align-items: center; }
-  .dvh-caps .dvh-stage__art { grid-column: 1; grid-row: 1 / -1; width: min(100%, 70vh, 560px); margin-top: 0; }
-  html body .dvh .dvh-caps .dvh-stage__head { grid-column: 2; grid-row: 2; font-size: var(--hh); margin: 0; }
-  .dvh-caps .dvh-stage__ui { grid-column: 2; grid-row: 3; margin-top: clamp(20px, 3vh, 34px); }
+  .dvh-stage { grid-template-columns: 1fr 1fr; grid-template-rows: 1fr auto auto 1fr; column-gap: clamp(24px, 4vw, 64px); align-items: center; }
+  .dvh-stage__art, .dvh-caps .dvh-stage__art { grid-column: 2; grid-row: 1 / -1; width: min(100%, 70vh, 560px); margin-top: 0; }
+  html body .dvh .dvh-stage__head { grid-column: 1; grid-row: 2; font-size: var(--hh); margin: 0; }
+  .dvh-stage__ui { grid-column: 1; grid-row: 3; margin-top: clamp(20px, 3vh, 34px); }
 }
 
 /* ---- film looks ---- */

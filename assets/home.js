@@ -111,7 +111,8 @@
         if (!geo) {
           art.style.transform = head.style.transform = '';
           var H = pin.offsetHeight, ln = parseFloat(getComputedStyle(pin).top) || 0, A = art.offsetWidth, t0 = art.offsetTop;
-          geo = { s: Math.max(A, Math.min(pin.clientWidth * .96, H + ln - 16, 900)) / A, dy: (H - ln) / 2 - (t0 + A / 2), up: t0 + ln + 12 };
+          // grown size: 900 px was "a little too big" (12-20)
+          geo = { s: Math.max(A, Math.min(pin.clientWidth * .96, (H + ln) * .85, 760)) / A, dy: (H - ln) / 2 - (t0 + A / 2), up: t0 + ln + 12 };
         }
         e = e * e * (3 - 2 * e);
         art.style.transform = 'translateY(' + (geo.dy * e).toFixed(1) + 'px) scale(' + (1 + (geo.s - 1) * e).toFixed(4) + ')';
