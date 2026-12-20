@@ -217,8 +217,7 @@ const contactPage = written(mirror(await page('/pages/contact'), {title: 'Contac
 // About (12-20: "Need about and contact here", on the bar): the home page's own sentence and who makes it, in the store's own words
 // about itself. No row of lenses here (Owen crossed it out: "Not this").
 const aboutPage = written(mirror(storeAbout, {title: 'About DispoVision', canonical: 'https://dispovision.com/about/', at: 'about'}), 'about', section(`      ${head1('About DispoVision.', 'pg-about')}
-      <p class="dvh-big">DispoVision is a disposable film camera lens, rehoused in a high-quality 3D print, giving your photos the nostalgic, <span class="dvh-nb">lo-fi</span> look of a disposable film camera.</p>
-      <p class="dvh-say">It is made by <a href="${STORE}/">Color Precision</a>, a small company based in Los Angeles dedicated to providing accessible filmic solutions for all kinds of photographers.</p>
+      <p class="dvh-big">DispoVision is made by <a href="${STORE}/">Color Precision</a>, a small company based in Los Angeles dedicated to providing accessible filmic solutions for all kinds of photographers.</p>
       <p class="dvh-say">Community feedback and support is very important to us, so please reach out to us with any inquiry you might have.</p>
       ${MAILTO}`));
 // DispoVision's own return policy, terms, and privacy pages (Owen 12-19): words for a physical lens.
