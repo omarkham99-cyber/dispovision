@@ -76,9 +76,6 @@ html body .dvh .dvh-btn img { display: block; width: auto; height: 16.5px; max-w
 html body .dvh .dvh-btn--s { min-height: 36px; padding: 0 16px; }
 html body .dvh .dvh-btn--s img { height: 12.9px; }
 /* the camera viewer's own Info button, in the same style */
-html body .dvh .dvv__info { display: inline-flex; min-width: 0; min-height: 52px; padding: 0 30px; border: 0; border-radius: 3px; background: #fff url(/assets/home/h/btn-info.svg?v=3) center / auto 16.5px no-repeat !important; color: transparent !important; font-size: 0; box-shadow: none; transition: background-color .2s; }
-html body .dvh .dvv__info::after { content: ""; width: 36px; }
-html body .dvh .dvv__info:hover { background-color: var(--y) !important; }
 html body .dvh :is(a, button):focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
 
 /* ---- hero: the headline, the lens, then the button under it, all on the middle line; the sentence about the lens follows on the next screen ---- */
@@ -201,3 +198,9 @@ html body .main-content .btn-theme[disabled]:not(#_) span { color: rgba(255, 255
 html body .site-footer__section-title img { display: block; width: auto; height: 12.9px; max-width: none; }
 html body .site-footer .btn-theme:not(#_) { min-height: 44px; padding: 0 22px; }
 html body .site-footer .btn-theme img { height: 14px; }
+
+/* The viewer's Info button: lettering picture, centered. It sits after the store-button rules above and outranks them;
+   under them it showed plain text with the spacer beside it, off center (Owen 12-20: "Why is this off center"). */
+html body .main-content .dvh .dvv__info:not(#_) { display: inline-flex; min-width: 0; min-height: 52px; padding: 0 30px; border: 0; border-radius: 3px; background: #fff url(/assets/home/h/btn-info.svg?v=3) center / auto 16.5px no-repeat !important; color: transparent !important; font-size: 0 !important; box-shadow: none; transition: background-color .2s; }
+html body .main-content .dvh .dvv__info:not(#_)::after { content: ""; width: 36px; }
+html body .main-content .dvh .dvv__info:not(#_):hover { background-color: var(--y) !important; }
