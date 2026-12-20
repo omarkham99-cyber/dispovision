@@ -48,6 +48,8 @@
     var net = navigator.connection, light = cv.getAttribute('data-dir-s') && (window.innerWidth < 700 || (window.matchMedia('(pointer: coarse)').matches && window.innerHeight < 500) || (net && net.saveData));
     if (light) { dir = cv.getAttribute('data-dir-s'); n = +cv.getAttribute('data-n-s') || n; }
     this.light = !!light;
+    // The canvas holds as many pixels as the picture is shown at on a sharp screen (data-px; the lighter set has its own, data-px-s).
+    var px = +cv.getAttribute(light ? 'data-px-s' : 'data-px'); if (px) cv.width = cv.height = px;
     this.n = n; this.ready = false;
     this.draw = function (img) { if (!img) return; x.clearRect(0, 0, cv.width, cv.height); x.drawImage(img, 0, 0, cv.width, cv.height); cv.classList.add('is-on'); };
     // While the pictures are still arriving, the nearest one that has arrived stands in.
