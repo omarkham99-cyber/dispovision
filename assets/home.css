@@ -5,7 +5,7 @@
    cards and pills), then "looks very AI now" (heavy capitals, big yellow numbers, rows of stats). No big-number rows here.
    Everything is under .dvh; the store's camera viewer section sits in the middle, untouched. */
 .dvh {
-  --k: #000; --fg: #f2f2f2; --dim: #a6a6a6; --y: #fec421; --ln: 64px;
+  --k: var(--dv-bg, #202020); --fg: #f2f2f2; --dim: #a6a6a6; --y: #fec421; --ln: 64px;
   --head: Montserrat, "Avenir Next", Avenir, sans-serif; --text: Avenir, "Avenir Next", Montserrat, sans-serif;
   background: var(--k); color: var(--fg); overflow-x: clip; font-family: var(--text); font-size: 16px; line-height: 1.75;
   -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
@@ -31,7 +31,7 @@ html body .dvh .dvh-say { font-size: clamp(16px, 1.45vw, 18px); line-height: 1.7
 
 /* ---- the bar that stays at the top: the logo, Color Precision, Pre-order (Owen 12-19, on the three jump links: "Delete these tabs,
         just have color precision") ---- */
-.dvh-ln { position: sticky; top: 0; z-index: 950; height: var(--ln); background: #000; }
+.dvh-ln { position: sticky; top: 0; z-index: 950; height: var(--ln); background: var(--k); }
 .dvh-ln__in { display: flex; align-items: center; gap: clamp(18px, 2.6vw, 34px); height: 100%; width: min(1180px, 100% - 44px); margin-inline: auto; }
 .dvh-ln__logo { flex: none; margin-right: auto; display: block; line-height: 0; }
 .dvh-ln__logo img { width: auto; height: 44px; }
@@ -81,7 +81,7 @@ html body .dvh .dvh-stage__name { font-family: var(--head); font-size: 11px; lin
 .dvh-sw { --g: 10px; display: flex; flex-wrap: wrap; gap: 12px var(--g); width: 100%; max-width: 474px; }
 html body .dvh .dvh-sw button { flex: none; width: min(34px, (100% - 10 * var(--g)) / 11); height: auto; aspect-ratio: 1; min-height: 0; padding: 0; border: 0; border-radius: 50%; background: var(--c, #888); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .22); cursor: pointer; position: relative; transition: transform .15s ease; }
 .dvh-sw button::after { content: ""; position: absolute; inset: -6px; border-radius: 50%; }
-html body .dvh .dvh-sw button[aria-pressed="true"] { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .22), 0 0 0 2px #000, 0 0 0 4px #fff; }
+html body .dvh .dvh-sw button[aria-pressed="true"] { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .22), 0 0 0 2px var(--k), 0 0 0 4px #fff; }
 @media (hover: hover) { .dvh-sw button:hover { transform: scale(1.1); } }
 .dvh-sw__gap { flex: 0 0 100%; height: 2px; }
 @media (max-width: 799px) {
