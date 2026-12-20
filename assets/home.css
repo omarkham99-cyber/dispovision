@@ -99,9 +99,9 @@ html body .dvh .dvh-sw button[aria-pressed="true"] { box-shadow: inset 0 0 0 1px
 .dvh-in__art canvas { width: 100%; height: 100%; }
 html body .dvh .dvh-tag { position: absolute; transform: translate(-50%, 0); font-size: clamp(13px, 1.3vw, 16px); line-height: 1.25; font-weight: 500; color: var(--fg); white-space: nowrap; opacity: 0; transition: opacity .35s ease; pointer-events: none; }
 .dvh-in.is-apart .dvh-tag { opacity: 1; }
-.dvh-tag--a { left: 13.6%; top: 73.5%; }
-.dvh-tag--b { left: 35.8%; top: 60.5%; text-align: center; }
-.dvh-tag--c { left: 75.9%; top: 76%; }
+.dvh-tag--a { left: 14.4%; top: 74%; }
+.dvh-tag--b { left: 38.3%; top: 60.5%; text-align: center; }
+.dvh-tag--c { left: 73.5%; top: 78%; }
 @media (prefers-reduced-motion: reduce) {
   .dvh-in { height: auto; } .dvh-in__pin { position: static; height: auto; } .dvh-in__art { width: min(94vw, 760px); }
   .dvh-seq, .dvh-tag { transition: none; }
