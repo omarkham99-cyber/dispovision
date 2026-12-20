@@ -186,7 +186,7 @@ let homePage = mirror(await page(HOME), {title: 'DispoVision', canonical: 'https
   // (the order of the swatches). Pictures: assets/home/row/<key>.webp, cut from the product photos. A new look on the store needs its picture added there.
   const ROW = looks.map(l => l.name.toLowerCase().replace(/[^a-z0-9]+/g, '-'));
   for (const k of ROW) if (!fs.existsSync('assets/home/row/' + k + '.webp')) throw new Error('the lens row has no picture for ' + k + ' (assets/home/row/' + k + '.webp)');
-  const rowHtml = [0, 1].map(copy => ROW.map(k => '<img src="/assets/home/row/' + k + '.webp?v=1" width="582" height="600" alt="" loading="lazy" decoding="async">').join('')).join('');
+  const rowHtml = [0, 1].map(copy => ROW.map(k => '<img src="/assets/home/row/' + k + '.webp?v=2" width="582" height="600" alt="" loading="lazy" decoding="async">').join('')).join('');
   const fill = {bar: bar('home'), numLooks: String(looks.length), numMounts: String(mounts.length), numCaps: String(caps.length), price: priceText, shipsDot: ships ? '. ' + esc(ships) + '.' : '', nLooks: String(looks.length), nMounts: count(mounts.length), nCaps: count(caps.length).toLowerCase(), look0href: looks[0].href, look0img: esc(looks[0].img) + '&amp;width=1200', look0name: esc(looks[0].name),
     row: rowHtml,
     looks: sw(looks, looks[0]), mounts: mounts.map(m => '<li>' + esc(m) + '</li>').join(''), capsPrice, capDots: sw(caps, cap0), cap0img: esc(cap0.img) + '&amp;width=1000', cap0name: esc(cap0.name), viewer};
