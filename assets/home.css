@@ -5,9 +5,16 @@
    pills), heavy plain capitals with big yellow numbers and rows of stats, the store's own headline type and yellow button,
    bent bow tie headlines, stripe bands.
    Everything is under .dvh; the store's camera viewer section sits in the middle, untouched. */
+/* The text font. Apple devices have Avenir Next Condensed (the narrow cut of the logo's font) built in. Everywhere else gets
+   "DV Text": the free Nunito Sans, narrowed to the same line widths (tools/textfont.py; license in assets/fonts/OFL.txt). */
+@font-face { font-family: "DV Text"; src: url(/assets/fonts/dv-text-400.woff?v=1) format("woff"); font-weight: 400; font-style: normal; font-display: swap; ascent-override: 100%; descent-override: 36.6%; line-gap-override: 0%; }
+@font-face { font-family: "DV Text"; src: url(/assets/fonts/dv-text-500.woff?v=1) format("woff"); font-weight: 500; font-style: normal; font-display: swap; ascent-override: 100%; descent-override: 36.6%; line-gap-override: 0%; }
+@font-face { font-family: "DV Text"; src: url(/assets/fonts/dv-text-600.woff?v=1) format("woff"); font-weight: 600; font-style: normal; font-display: swap; ascent-override: 100%; descent-override: 36.6%; line-gap-override: 0%; }
+@font-face { font-family: "DV Text"; src: url(/assets/fonts/dv-text-700.woff?v=1) format("woff"); font-weight: 700; font-style: normal; font-display: swap; ascent-override: 100%; descent-override: 36.6%; line-gap-override: 0%; }
+
 .dvh {
   --hh: clamp(34px, min(6.8vw, 8.5vh), 88px); --k: var(--dv-bg, #161616); --fg: #f2f2f2; --dim: #a6a6a6; --y: #fec421; --ln: 76px;   /* the bar: 16px above and below its 44px logo, the store header's own spacing */
-  --head: "Futura-CondensedExtraBold", "Futura", Impact, Haettenschweiler, sans-serif-condensed, "Arial Narrow", sans-serif; --text: "Avenir Next Condensed", "Roboto Condensed", sans-serif-condensed, "Arial Narrow", "Avenir Next", Avenir, sans-serif;
+  --head: "Futura-CondensedExtraBold", "Futura", Impact, Haettenschweiler, sans-serif-condensed, "Arial Narrow", sans-serif; --text: "Avenir Next Condensed", "DV Text", "Roboto Condensed", sans-serif-condensed, "Arial Narrow", sans-serif;
   background: var(--k); color: var(--fg); overflow-x: clip; font-family: var(--text); font-size: 16px; line-height: 1.75;
   -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
 }
@@ -175,7 +182,7 @@ html body .dvh .dvh-end__price { margin: 18px 0 22px; font-size: clamp(18px, 1.6
 
 /* ---- every page: the parts that come from the store (the footer everywhere; the options and cart on the lens and cart pages) in
         DispoVision's type and buttons (12-20: "THESE ARE DIFFERENT WEBSITES. THEY SHOULD LOOK DIFFERENT") ---- */
-html body .main-content :is(p, span, label, div, h1, h2, h3, h4, h5, h6, a, button, input, select, option, li, td, th, legend, small, strong) { font-family: "Avenir Next Condensed", "Roboto Condensed", sans-serif-condensed, "Arial Narrow", "Avenir Next", Avenir, sans-serif !important; }
+html body .main-content :is(p, span, label, div, h1, h2, h3, h4, h5, h6, a, button, input, select, option, li, td, th, legend, small, strong) { font-family: "Avenir Next Condensed", "DV Text", "Roboto Condensed", sans-serif-condensed, "Arial Narrow", sans-serif !important; }
 /* a title: a picture of its letters */
 html body .dv-h1 { display: block; margin: 0; padding: 0; font-size: clamp(30px, 3.6vw, 46px); line-height: 1; letter-spacing: 0; }
 html body .dv-h1 img { display: block; height: .817em; width: auto; max-width: 100%; }
