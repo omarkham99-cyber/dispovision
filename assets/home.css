@@ -37,19 +37,27 @@ html body .shopify-section-group-header-group:not(#_) { display: none !important
 /* ---- headlines: heavy condensed capitals (Futura Condensed ExtraBold), straight (never bent: only the logo is), white like the logo.
         Each line is a picture of its letters (tools/headlines.py), .817 em tall, so font-size sets the size as it would for type;
         the words are in the page too, for screen readers (.dvh-vh). A line never breaks inside; two-line headlines break between lines. ---- */
-html body .dvh .dvh-h { display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-start; gap: .104em .26em; font-size: clamp(40px, 6.6vw, 88px); line-height: 1; max-width: 13em; margin-inline: auto; position: relative; }
+html body .dvh .dvh-h { display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-start; gap: .104em .26em; font-size: clamp(40px, 6.6vw, 88px); line-height: 1; max-width: min(13em, 100% - 44px); margin-inline: auto; position: relative; }   /* never closer to the screen's edges than the rest of the page: a line that would get there wraps */
 html body .dvh .dvh-h img { flex: none; display: block; height: .817em; width: auto; max-width: none; }
 html body .dvh .dvh-h--hero { font-size: var(--hh); flex-direction: column; align-items: center; flex-wrap: nowrap; gap: .084em; max-width: none; }
 html body .dvh .dvh-h--in { font-size: clamp(34px, min(6vw, 8.5vh), 76px); }
-html body .dvh .dvh-h--film { max-width: 10em; }
+html body .dvh .dvh-h--film { max-width: min(10em, 100% - 44px); }
 .dvh-vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 /* ---- sentences: the store's Avenir. The one-sentence description is set big, the way that page sets its opening paragraph ---- */
 html body .dvh .dvh-say { font-size: clamp(18px, 1.6vw, 20px); line-height: 1.75; font-weight: 400; color: var(--fg) !important; max-width: 34em; text-wrap: pretty; }
 .dvh-nb { white-space: nowrap; }
 html body .dvh .dvh-big { font-size: clamp(21px, 2.7vw, 33px); line-height: 1.45; font-weight: 400; color: var(--fg) !important; max-width: 25em; text-wrap: balance; }
 /* ---- the bar that stays at the top: the DispoVision logo, the Color Precision mark beside it (white, faded; it links to the store), and Pre-order ---- */
-.dvh-ln { position: sticky; top: 0; z-index: 950; height: var(--ln); background: var(--k); transition: transform .28s ease; }
-.dvh-ln.is-away { transform: translateY(-101%); }   /* scrolling down (home.js); it comes back on the way up */
+.dvh-ln { position: sticky; top: 0; z-index: 950; height: var(--ln); transition: transform .28s ease; }
+/* iPhone Safari copies the color of anything pinned at the top edge into a solid strip behind the clock and keeps it for the rest of the page, so
+   the strip hid whatever scrolled under the clock. Safari skips a pinned box that is itself hidden while its contents show, so the bar is that:
+   hidden, with its contents and its color (::before) visible. The color reaches up behind the clock only while the bar is showing. */
+.dvh-ln { visibility: hidden; }
+.dvh-ln > *, .dvh-ln::before { visibility: visible; }
+.dvh-ln::before { content: ""; position: absolute; inset: -120px 0 0; background: var(--k); z-index: -1; }
+.dvh-ln.is-away { transform: translateY(calc(-101% - 120px)); }   /* scrolling down (bar.js); it comes back on the way up */
+/* The store's slide-out menu is not used here (this bar has no menu button), but it sat pinned just off the left edge of every page. */
+html body #NavDrawer { display: none !important; }
 .dvh-ln__in { display: flex; align-items: center; gap: clamp(18px, 2.6vw, 34px); height: 100%; width: min(1180px, 100% - 44px); margin-inline: auto; }
 .dvh-ln__logos { flex: none; margin-right: auto; position: relative; height: 100%; display: flex; align-items: center; }
 .dvh-ln__logo { flex: none; display: block; line-height: 0; }
@@ -131,6 +139,7 @@ html body .dvh .dvh-sw button[aria-pressed="true"] { box-shadow: inset 0 0 0 1px
 .dvh-in__art { position: relative; flex: none; width: min(94vw, 820px, 100vh - var(--ln) - 250px); width: min(94vw, 820px, 100svh - var(--ln) - 250px); aspect-ratio: 1; margin-top: clamp(0px, 1vh, 12px); }
 .dvh-in__art canvas { width: 100%; height: 100%; }
 .dvh-in__art, .dvh-in__head { will-change: transform; }
+.dvh-in__pin { visibility: hidden; } .dvh-in__pin > * { visibility: visible; }   /* pinned too: the same Safari strip (see the bar) */
 html body .dvh .dvh-tag { position: absolute; transform: translate(-50%, 0); font-size: clamp(15px, 1.45vw, 18px); line-height: 1.25; font-weight: 500; color: var(--fg); white-space: nowrap; opacity: 0; transition: opacity .35s ease; pointer-events: none; }
 .dvh-in.is-apart .dvh-tag { opacity: 1; }
 .dvh-tag--a { left: 14.4%; top: 74%; }
