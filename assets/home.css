@@ -48,14 +48,21 @@ html body .dvh .dvh-say { font-size: clamp(18px, 1.6vw, 20px); line-height: 1.75
 .dvh-nb { white-space: nowrap; }
 html body .dvh .dvh-big { font-size: clamp(21px, 2.7vw, 33px); line-height: 1.45; font-weight: 400; color: var(--fg) !important; max-width: 25em; text-wrap: balance; }
 /* ---- the bar that stays at the top: the DispoVision logo, the Color Precision mark beside it (white, faded; it links to the store), and Pre-order ---- */
-.dvh-ln { position: sticky; top: 0; z-index: 950; height: var(--ln); transition: transform .28s ease; }
+.dvh-ln { position: sticky; top: 0; z-index: 950; height: var(--ln); }
 /* iPhone Safari copies the color of anything pinned at the top edge into a solid strip behind the clock and keeps it for the rest of the page, so
    the strip hid whatever scrolled under the clock. Safari skips a pinned box that is itself hidden while its contents show, so the bar is that:
    hidden, with its contents and its color (::before) visible. The color reaches up behind the clock only while the bar is showing. */
 .dvh-ln { visibility: hidden; }
 .dvh-ln > *, .dvh-ln::before { visibility: visible; }
 .dvh-ln::before { content: ""; position: absolute; inset: -120px 0 0; background: var(--k); z-index: -1; }
-.dvh-ln.is-away { transform: translateY(calc(-101% - 120px)); }   /* scrolling down (bar.js); it comes back on the way up */
+/* Scrolling down (bar.js) slides the bar away; it comes back on the way up. The slide is on the contents and the color, never on the hidden
+   box: iPhone Safari does not animate a hidden box, so the bar popped away and back in one frame (Owen 12-21: "it is not smooth"). */
+.dvh-ln > *, .dvh-ln::before { transition: transform .28s ease; }
+.dvh-ln.is-away > *, .dvh-ln.is-away::before { transform: translateY(calc(-1 * var(--ln) - 2px)); }
+@supports (-webkit-touch-callout: none) {   /* iPhone and iPad: on past the clock too, where the page shows */
+  .dvh-ln > *, .dvh-ln::before { transition-duration: .34s; }
+  .dvh-ln.is-away > *, .dvh-ln.is-away::before { transform: translateY(calc(-1 * var(--ln) - 122px)); transition-duration: .45s; transition-timing-function: cubic-bezier(.2, 0, .8, .8); }   /* leaving: an even pace, so the part on screen does not snap away */
+}
 /* The store's slide-out menu is not used here (this bar has no menu button), but it sat pinned just off the left edge of every page. */
 html body #NavDrawer { display: none !important; }
 .dvh-ln__in { display: flex; align-items: center; gap: clamp(18px, 2.6vw, 34px); height: 100%; width: min(1180px, 100% - 44px); margin-inline: auto; }
@@ -132,6 +139,8 @@ html body .dvh .dvh-sw button[aria-pressed="true"] { box-shadow: inset 0 0 0 1px
 @media (hover: hover) { .dvh-sw button:hover { transform: scale(1.1); } }
 .dvh-sw__gap { flex: 0 0 100%; height: 2px; }
 @media (max-width: 799px) { .dvh-sw { --g: 6px; } }
+/* stacked (phone) layout: the button sits clear of the color circles (Owen 12-21: "Bad spacing") */
+@media not all and (min-width: 700px) and (min-aspect-ratio: 1/1) { html body .dvh .dvh-stage__ui > .dvh-btn { margin-top: 16px; } }
 
 /* ---- inside: the lens comes apart as the page scrolls ---- */
 .dvh-in { height: 280vh; overflow: clip; }
