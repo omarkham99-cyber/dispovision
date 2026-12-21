@@ -106,7 +106,7 @@ function mirror(html, {title, canonical, at}) {
   //       backdrop baked in, so this site has its own copies of the same renders with a see-through background (assets/dvv, made by tools/viewer_cutout.sh,
   //       in widths 480, 800, 1280). The viewer's script is pointed at them here; the store's own viewer is not touched.
   if (html.includes('id="dvv-img"')) {
-    const DVV = '4';   // bump when the pictures in assets/dvv change
+    const DVV = '5';   // bump when the pictures in assets/dvv change
     const swap = (from, to, what) => { if (!html.includes(from)) throw new Error('the camera viewer changed shape: ' + what); html = html.split(from).join(to); };
     swap("var BASE = root.dataset.base, Q = '?v=' + root.dataset.v + '&width=';", "var BASE = '/assets/dvv/';", 'BASE');
     swap("+ l.key + '.jpg'; }", "+ l.key; }", 'file()');
