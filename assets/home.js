@@ -97,7 +97,7 @@
       var grow = function (e) {
         if (!geo) {
           art.style.transform = head.style.transform = '';
-          var H = pin.offsetHeight, ln = parseFloat(getComputedStyle(pin).top) || 0, A = art.offsetWidth, t0 = art.offsetTop;
+          var H = pin.offsetHeight, ln = pinTop(), A = art.offsetWidth, t0 = art.offsetTop;
           // grown size: 900 px was "a little too big" (12-20)
           geo = { s: Math.max(A, Math.min(pin.clientWidth * .96, (H + ln) * .85, 760)) / A, dy: (H - ln) / 2 - (t0 + A / 2), up: t0 + ln + 12 };
         }
@@ -105,7 +105,9 @@
         art.style.transform = 'translateY(' + (geo.dy * e).toFixed(1) + 'px) scale(' + (1 + (geo.s - 1) * e).toFixed(4) + ')';
         head.style.transform = 'translateY(' + (-geo.up * e).toFixed(1) + 'px)';
       };
-      var where = function () { var r = inSec.getBoundingClientRect(), room = r.height - pin.offsetHeight, top = parseFloat(getComputedStyle(pin).top) || 0; return room > 0 ? Math.max(0, Math.min(1, (top - r.top) / room)) : 0; };
+      // where the section holds on screen: one bar's height below the top (--ln; the pin's own "top" is "auto" while it is taken off, below)
+      var pinTop = function () { var c = getComputedStyle(pin); return parseFloat(c.getPropertyValue('--ln')) || parseFloat(c.top) || 0; };
+      var where = function () { var r = inSec.getBoundingClientRect(), room = r.height - pin.offsetHeight, top = pinTop(); return room > 0 ? Math.max(0, Math.min(1, (top - r.top) / room)) : 0; };
       // The picture glides to where the scroll is: a wheel that jumps a long way still plays every frame in between.
       var at = -1, goal = 0, running = false;
       var show = function (i) {
@@ -125,11 +127,23 @@
           if (at !== goal) requestAnimationFrame(step); else running = false;
         });
       };
-      var tick = paint;
+      // iPhone and iPad Safari cut pinned content off at the clock line, also after the pin has let go at the end of the section. Past that point
+      // the pin is taken off (.is-off, home.css): same place on the page, but now ordinary content that passes under the clock whole. Both ways of
+      // placing it look the same from the moment it lets go until the lens reaches the clock, so the switch is made as early as possible in each
+      // direction: on the way down as soon as it lets go, on the way up as soon as the lens is clear of the clock.
+      var ios = window.CSS && CSS.supports && CSS.supports('-webkit-touch-callout', 'none'), lastTop = null;
+      var unpin = function () {
+        var r = inSec.getBoundingClientRect(), ln = pinTop(), past = (ln - r.top) - (r.height - pin.offsetHeight);   // how far the page has moved since the pin let go
+        var down = lastTop === null || r.top < lastTop; if (r.top === lastTop) return; lastTop = r.top;
+        if (!geo) grow(at < 0 ? 0 : at / (parts.n - 1));
+        var clear = ln + (pin.offsetHeight - ln) / 2 - art.offsetWidth * geo.s / 2 - 66;   // the grown lens's top, measured from the clock line
+        pin.classList.toggle('is-off', past > (down ? 1 : Math.max(4, clear - 12)));
+      };
+      var tick = ios ? function () { unpin(); paint(); } : paint;
       document.addEventListener('scroll', tick, { passive: true, capture: true }); window.addEventListener('resize', function () { geo = null; tick(); if (at >= 0) grow(at / (parts.n - 1)); });   // the theme scrolls the body, so the scroll is caught on its way down
       parts.onframe = function () { if (!running) { shown = -1; show(Math.round(at < 0 ? 0 : at)); } };
       new IntersectionObserver(function (e, io) { if (e[0].isIntersecting) { io.disconnect(); parts.fetch().then(function () { shown = -1; show(Math.round(at < 0 ? 0 : at)); }); } }, { rootMargin: '150% 0px' }).observe(inSec);
-      paint();
+      tick();
     }
   }
 

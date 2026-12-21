@@ -140,6 +140,11 @@ html body .dvh .dvh-sw button[aria-pressed="true"] { box-shadow: inset 0 0 0 1px
 .dvh-in__art canvas { width: 100%; height: 100%; }
 .dvh-in__art, .dvh-in__head { will-change: transform; }
 .dvh-in__pin { visibility: hidden; } .dvh-in__pin > * { visibility: visible; }   /* pinned too: the same Safari strip (see the bar) */
+/* iPhone and iPad Safari cut anything pinned off at the clock line, even after it has let go, so the lens was sliced flat as it left the screen.
+   Once the section has let go at its end, home.js takes the pin off (.is-off): it then sits at the bottom of the section, exactly where the pin had
+   left it, as ordinary page content, and passes under the clock whole. It is pinned again on the way back, before it reaches its holding place. */
+.dvh-in { position: relative; }
+.dvh-in__pin.is-off { position: absolute; top: auto; bottom: 0; left: 0; right: 0; }
 html body .dvh .dvh-tag { position: absolute; transform: translate(-50%, 0); font-size: clamp(15px, 1.45vw, 18px); line-height: 1.25; font-weight: 500; color: var(--fg); white-space: nowrap; opacity: 0; transition: opacity .35s ease; pointer-events: none; }
 .dvh-in.is-apart .dvh-tag { opacity: 1; }
 .dvh-tag--a { left: 14.4%; top: 74%; }
