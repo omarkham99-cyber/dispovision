@@ -21,6 +21,7 @@
     var lastY = 0;
     var onBar = function () {
       var y = Math.max(document.body.scrollTop, window.scrollY || 0), d = y - lastY;
+      if (document.documentElement.classList.contains('dvh-held')) { lastY = y; return; }   // the phone is playing: home.js holds the page
       if (y < 80) bar.classList.remove('is-away'); else if (d > 6) bar.classList.add('is-away'); else if (d < -6) bar.classList.remove('is-away'); else return;
       lastY = y;
     };

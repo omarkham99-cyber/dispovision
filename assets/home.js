@@ -96,15 +96,21 @@
     else {
       load(inCv.getAttribute('data-first')).then(function (img) { first = img; if (shown <= 0) { shown = -1; show(Math.round(at < 0 ? 0 : at)); } });
       load(inCv.getAttribute('data-rest')).then(function (img) { last = img; if (shown === parts.n - 1) { shown = -1; show(parts.n - 1); } paint(); });
-      var pin = $('.dvh-in__pin', inSec), art = $('.dvh-in__art', inSec), head = $('.dvh-in__head', inSec), geo = null;
+      var pin = $('.dvh-in__pin', inSec), art = $('.dvh-in__art', inSec), head = $('.dvh-in__head', inSec), spec = $('.dvh-in__spec', inSec), geo = null;
       // As the lens comes together it grows to fill the screen and pushes the headline out at the top ("As this grows, the text should be pushed out").
       var grow = function (e) {
         if (!geo) {
           art.style.transform = head.style.transform = '';
           var H = pin.offsetHeight, ln = pinTop(), A = art.offsetWidth, t0 = art.offsetTop;
           // grown size: 900 px was "a little too big" (12-20)
-          geo = { s: Math.max(A, Math.min(pin.clientWidth * .96, (H + ln) * .85, 760)) / A, dy: (H - ln) / 2 - (t0 + A / 2), up: t0 + ln + 12 };
+          // the spec line needs its own room under the grown lens: the lens stands a little higher for it, and on low screens it grows a little less.
+          // The lens reaches .451 of its picture's side below the middle, and .448 above it.
+          var s = Math.max(A, Math.min(pin.clientWidth * .96, (H + ln) * .85, 760)) / A, th = spec.offsetHeight, gap = Math.max(14, Math.min(40, H * .04)), foot = Math.max(16, H * .035), low, mid;
+          for (;; s *= .98) { low = A * s * .451; mid = Math.min((H - ln) / 2, H - foot - th - gap - low); if (s <= 1 || mid - A * s * .448 >= 14 - ln) break; }
+          geo = { s: s, mid: mid, dy: mid - (t0 + A / 2), up: t0 + ln + 12, spec: mid + low + gap };
         }
+        var f = Math.max(0, Math.min(1, (e - .62) / .24)); f = f * f * (3 - 2 * f);   // the line comes in while the insert slides into the housing
+        spec.style.opacity = f.toFixed(3); spec.style.transform = 'translateY(' + (geo.spec + 18 * (1 - f)).toFixed(1) + 'px)';
         e = e * e * (3 - 2 * e);
         art.style.transform = 'translateY(' + (geo.dy * e).toFixed(1) + 'px) scale(' + (1 + (geo.s - 1) * e).toFixed(4) + ')';
         head.style.transform = 'translateY(' + (-geo.up * e).toFixed(1) + 'px)';
@@ -140,7 +146,7 @@
         var r = inSec.getBoundingClientRect(), ln = pinTop(), past = (ln - r.top) - (r.height - pin.offsetHeight);   // how far the page has moved since the pin let go
         var down = lastTop === null || r.top < lastTop; if (r.top === lastTop) return; lastTop = r.top;
         if (!geo) grow(at < 0 ? 0 : at / (parts.n - 1));
-        var clear = ln + (pin.offsetHeight - ln) / 2 - art.offsetWidth * geo.s / 2 - 66;   // the grown lens's top, measured from the clock line
+        var clear = ln + geo.mid - art.offsetWidth * geo.s / 2 - 66;   // the grown lens's top, measured from the clock line
         pin.classList.toggle('is-off', past > (down ? 1 : Math.max(4, clear - 12)));
       };
       var tick = ios ? function () { unpin(); paint(); } : paint;
@@ -184,7 +190,7 @@
     var DUR = 1996.1, HOLD = 900, BACK = 2.4, SLOW = 1.3, fly = 0, want = false, asked = 0, loaded = false, last = 0, drew = -1, hold = 0, popped = false;   // SLOW: how much it slows down toward the end. hold: the phone may not leave before this time (the roll is sliding away, the flash is going down)
     // the phone's way in: it comes up from below lying nearly flat, then stands up while it moves to its place. LOW: how far below the middle of each picture
     // the phone reaches, so it can be kept whole on the screen all the way.
-    var SLIDE = [0, .44], COME = [.04, .48], STAND = [.34, 1], stand = $('.dvh-app__stand', app), seq = new Seq(stand), LOW = stand.getAttribute('data-low').split(',').map(Number);
+    var SLIDE = [0, .44], COME = [.04, .48], RISEUP = [.04, 1], STAND = [.34, 1], stand = $('.dvh-app__stand', app), seq = new Seq(stand), LOW = stand.getAttribute('data-low').split(',').map(Number);
     // One picture per refresh of the screen: DUR makes the standing up last exactly LOW.length - 1 refreshes at 60 a second. The pictures have the slowing down in them (tools/iphone.py: pose).
     var V0 = 1 - Math.pow(1 - STAND[0], 1 / SLOW), pose = function (u) { return soft(part(STAND, 1 - Math.pow(1 - V0 - u * (1 - V0), SLOW))); };
     // iPhone and iPad Safari cut pinned things off in a straight line above the address bar: the rising phone fades into the page there instead
@@ -216,6 +222,19 @@
         x.save(); tile(); x.clip(); x.fillStyle = g; x.fillRect(0, 0, 1024, 1024); x.restore();
       }
     };
+    // The phone rises in one movement that only ever slows down. It used to be held up by the bottom of the screen while it stood up, and dipped
+    // before it settled. ease: the gentlest curve that keeps the whole phone on the screen from the moment it starts to stand up.
+    var climb = function (g, wide) {
+      var F = g.phone, all = F.h / .8117, mid = F.t + F.h / 2, n = LOW.length - 1; F.big = wide ? 1.35 : Math.min(1.4, g.W * .92 / (all * .66)); F.from = g.H + all * F.big * .09;
+      for (F.ease = 2.3; F.ease < 5; F.ease += .1) {
+        for (var i = 1, ok = true; i < n && ok; i++) {
+          var u = i / n, s = pose(u); if (s < .12) continue;
+          var q = 1 - Math.pow(1 - V0 - u * (1 - V0), SLOW), k = 1 + (F.big - 1) * (1 - s);
+          ok = mid + (F.from - mid) * Math.pow(1 - part(RISEUP, q), F.ease) + LOW[i] * all * k <= g.H - 6;
+        }
+        if (ok) break;
+      }
+    };
     // Where everything stands, measured once per size: in the middle first, then beside the phone (wide screens) or in a row above it (upright ones).
     var measure = function () {
       [art, words, head, say].forEach(function (e) { e.style.transform = ''; });
@@ -241,7 +260,7 @@
       }
       does.style.left = g.does.l + 'px'; does.style.top = g.does.t + 'px'; does.style.width = g.does.w + 'px';
       phone.style.height = ph + 'px'; phone.style.left = g.phone.l + 'px'; phone.style.top = g.phone.t + 'px';
-      g.phone.w = pw; g.phone.h = ph; g.H = P.height; head.style.transformOrigin = (ink.l + ink.r) / 2 - h.l + 'px 0'; g.top = top; g.wide = wide; return g;
+      g.phone.w = pw; g.phone.h = ph; g.H = P.height; climb(g, wide); head.style.transformOrigin = (ink.l + ink.r) / 2 - h.l + 'px 0'; g.top = top; g.wide = wide; return g;
     };
     // The logo starts in the middle of the screen; as the words come in below it, the icon rises to make room for them. p: the scroll, q: the phone's entrance, both 0 to 1.
     var place = function (p, q) {
@@ -253,9 +272,9 @@
       head.style.transform = 'translate(' + v(geo.head[0] * m) + 'px,' + v(geo.head[1] * m) + 'px) scale(' + (1 + (geo.head[2] - 1) * m).toFixed(4) + ')';
       say.style.transform = 'translate(' + v(geo.say[0] * m) + 'px,' + v(geo.say[1] * m) + 'px)'; 
       var seen = 1 - part(up ? [0, .13] : [.02, .2], q); say.style.opacity = seen.toFixed(3); say.style.visibility = seen < .02 ? 'hidden' : '';   // switched off once faded: Chrome could leave a ghost of the letters behind
-      var r = part(COME, q), i = Math.round(part([V0, 1], fly / DUR) * (LOW.length - 1)), s = pose(i / (LOW.length - 1)), lie = 1 - s, F = geo.phone, all = F.h / .8117; r = 1 - (1 - r) * (1 - r);   // all: the side of the whole square picture
-      var big = geo.wide ? 1.35 : Math.min(1.4, geo.W * .92 / (all * .66)), k = 1 + (big - 1) * lie, low = LOW[i];
-      var mid = F.t + F.h / 2, y = Math.min(geo.H * .8 * lie + mid * s, geo.H - 12 - low * all * k) + geo.H * .55 * (1 - r);
+      var i = Math.round(part([V0, 1], fly / DUR) * (LOW.length - 1)), s = pose(i / (LOW.length - 1)), lie = 1 - s, F = geo.phone, all = F.h / .8117, r = 1 - Math.pow(1 - part(COME, q), 2);   // all: the side of the whole square picture
+      var big = F.big, k = 1 + (big - 1) * lie;
+      var mid = F.t + F.h / 2, y = mid + (F.from - mid) * Math.pow(1 - part(RISEUP, q), F.ease);
       var dx = (geo.W / 2 + all * k * .05 - F.l - F.w / 2) * (geo.wide ? .06 : 1) * lie;
       phone.style.transform = s === 1 || !q ? 'none' : 'translate(' + v(dx) + 'px,' + v(y - mid) + 'px) scale(' + k.toFixed(4) + ')';
       phone.classList.toggle('is-moving', s < 1); if (q && i !== drew) drew = seq.frame(i) && seq.ready ? i : -1;   // the last frame stays under the still picture: Safari showed the page through for a moment while it swapped them
@@ -269,13 +288,36 @@
     };
     var bar = function () { return parseFloat(getComputedStyle(pin).getPropertyValue('--ln')) || 0; };
     var where = function () { var r = app.getBoundingClientRect(), room = r.height - pin.offsetHeight; if (room <= 0) return 0; var tail = r.height * TAIL, y = bar() - r.top, p = y / (room - tail); return p <= 1 ? Math.max(0, p) : 1 + Math.min(1, (y - room + tail) / tail); };
+    // While the phone comes in or leaves, the page does not scroll. The section is pinned there, so moving the scroll back to one spot in it shows nothing.
+    // On a phone the window scrolls, and is simply switched off. On a computer <body> scrolls: Safari on a Mac went on pushing a switched-off page up
+    // and down by up to 70 px, so there the section is fixed on the screen, and what is left of the scroll runs out behind it.
+    var held = null, KEYS = { ' ': 1, PageDown: 1, PageUp: 1, ArrowDown: 1, ArrowUp: 1, Home: 1, End: 1 };
+    var quiet = function (e) { if (e.cancelable && (e.type !== 'keydown' || KEYS[e.key])) e.preventDefault(); };
+    var jump = function (far) { if (Math.abs(held.box.scrollTop - held.y) > far) held.box.scrollTo({ top: held.y, behavior: 'instant' }); };
+    var free = function () {
+      if (!held) return; jump(0); pin.classList.remove('is-held'); held.box.style.removeProperty('overflow-y'); document.documentElement.classList.remove('dvh-held'); held = null;
+      ['wheel', 'keydown'].forEach(function (t) { window.removeEventListener(t, quiet, { capture: true }); });
+    };
+    var freeze = function (p, out) {   // p: the place to hold, on the scale of `at`; out: the phone is leaving
+      var r = app.getBoundingClientRect(), room = r.height - pin.offsetHeight, tail = r.height * TAIL, y = bar() - r.top; if (held || y < 0 || y > room) return;   // only while the section is pinned
+      var b = document.body, box = b.scrollTop > 0 ? b : document.scrollingElement;
+      held = { box: box, y: Math.round(box.scrollTop + room - tail + (p - 1) * tail - y), p: p, at: performance.now(), out: out };
+      document.documentElement.classList.add('dvh-held');
+      if (box === b) pin.classList.add('is-held'); else box.style.setProperty('overflow-y', 'hidden', 'important');
+      ['wheel', 'keydown'].forEach(function (t) { window.addEventListener(t, quiet, { capture: true, passive: false }); });
+      jump(0);
+    };
     var show = function (now, first) {
       if (at >= ON && !lit) lit = first ? -FLARE : now; else if (at < ON) lit = 0;   // opened with the section already past this point: the dot is on, without the flare
       if (at < 1 || drawn !== 1 || now - lit < FLARE + 50) draw(drawn = Math.min(1, at), now);   // the icon is finished once the phone comes in
       place(Math.min(1, at), 1 - Math.pow(1 - Math.min(1, fly / DUR), SLOW));   // quick in, then it settles
     };
     var paint = function () {
-      if (!data) return; goal = where();
+      if (!data) return; if (held) { jump(held.box === document.body ? 240 : 1); goal = held.p; } else goal = where();
+      if (at >= 0 && !held) {
+        if (loaded && fly < DUR && goal >= 1 + IN) freeze(Math.min(goal, 1 + IN + .04)); else if (fly >= DUR && goal < 1 + IN - .08) freeze(Math.max(goal, 1 + IN - .1), true);
+        if (held) goal = held.p;
+      }
       if (at < 0) { at = goal; want = at >= 1 + IN; fly = want ? DUR + HOLD : 0; app.classList.add('is-live'); show(performance.now(), true); return; }   // opened below this point: the phone is already there
       if (running || (at === goal && !(lit && performance.now() - lit < FLARE))) return; running = true; last = performance.now();
       requestAnimationFrame(function step(now) {
@@ -284,8 +326,9 @@
         at = Math.abs(d) < .0008 ? to : at + d * .22;   // glides to where the scroll is, like the lens
         if (at >= 1 + IN) { if (!want) { want = true; asked = now; } } else if (at < 1 + IN - .08) want = false;
         if (!want) { if (now > hold) fly = Math.max(0, Math.min(fly, DUR) - gone * BACK); } else if (fly || loaded || now - asked > 2500) fly = Math.min(DUR + HOLD, fly + gone);   // starts once its pictures are here
+        if (held && (now - held.at > 4500 || (held.out ? !fly : fly >= DUR + 200))) { free(); goal = where(); }   // the flash has popped up, or the phone has gone
         show(now);
-        if (at !== goal || (lit && now - lit < FLARE) || fly !== (want ? DUR + HOLD : 0)) requestAnimationFrame(step); else running = false;
+        if (held || at !== goal || (lit && now - lit < FLARE) || fly !== (want ? DUR + HOLD : 0)) requestAnimationFrame(step); else running = false;
       });
     };
     // iPhone and iPad Safari: taken off its pin once it has let go, so the icon passes under the clock whole (see the lens above)

@@ -173,9 +173,9 @@ html body .dvh .dvh-tag { position: absolute; transform: translate(-50%, 0); fon
   .dvh-seq, .dvh-tag { transition: none; }
 }
 
-/* ---- the spec line, in the lens page's words ---- */
-.dvh-spec { padding: clamp(8px, 2vw, 24px) 0 clamp(64px, 9vw, 130px); }
-html body .dvh .dvh-spec .dvh-say { max-width: none; text-align: center; color: var(--dim) !important; }
+/* the spec line, in the lens page's words: it fades in under the lens while the parts come together (home.js places it) */
+html body .dvh .dvh-in__spec { flex: none; margin: 0 auto; width: calc(100% - 44px); max-width: none; text-align: center; text-wrap: balance; color: var(--dim) !important; }
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) { html body .dvh .dvh-in__spec { position: absolute; left: 22px; top: 0; opacity: 0; will-change: transform, opacity; } }
 
 /* ---- on your camera: black like the rest of the page (a light band here was wrong: Owen 12-19 "WHY IS IT ALL WHITE NOW??").
         The mounts are a line of plain names: they are not buttons, so they do not look like buttons (Owen 12-19: "these look
@@ -254,6 +254,8 @@ html body .dvh .dvh-app .dvh-say { margin: clamp(14px, 2.4vw, 30px) auto 0 !impo
 html body .dvh .dvh-app .dvh-btn.is-soon { background: #2b2b2b; cursor: default; transform: none; }   /* nothing to open yet, so it does not look like the white buttons */
 @media (scripting: enabled) and (prefers-reduced-motion: no-preference) { .dvh-app:not(.is-live):not(.is-plain) :is(.dvh-app__phone, .dvh-app__does) { position: absolute; opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .dvh-app { height: auto; margin-top: 0; padding: clamp(40px, 6vw, 90px) 0; } .dvh-app__pin { position: static; height: auto; } }
+.dvh-app__pin.is-held { position: fixed; left: 0; right: 0; }
+.dvh-held .dvh-app { touch-action: none; }   /* the page holds still while the phone plays (home.js): swipes are not even looked at */
 .dvh-app.is-plain { height: auto; } .dvh-app.is-plain .dvh-app__pin { position: static; height: auto; }
 
 /* ---- every page: the parts that come from the store (the footer everywhere; the options and cart on the lens and cart pages) in
