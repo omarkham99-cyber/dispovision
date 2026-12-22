@@ -173,8 +173,8 @@
   if (app && !still && window.fetch) (function () {
     var pin = $('.dvh-app__pin', app), art = $('.dvh-app__art', app), words = $('.dvh-app__words', app), cv = $('.dvh-app__cv', app), x = cv.getContext('2d');
     var head = $('.dvh-h', words), say = $('.dvh-say', words), does = $('.dvh-app__does', app), phone = $('.dvh-app__phone', app), lines = does.children, screens = $('.dvh-app__screen', app).children;
-    // `at` runs 0 to 1 while the logo becomes the icon, then on to 1 + MORE while the phone is there. TAIL: the second part's share of the section's height (home.css: 260 of 510vh).
-    var TAIL = 260 / 510, MORE = 1.7, SLIDE = [0, .15];
+    // `at` runs 0 to 1 while the logo becomes the icon, then on to 1 + MORE while the phone is there. TAIL: the second part's share of the section's height (home.css: 340 of 590vh).
+    var TAIL = 340 / 590, MORE = 2.2, SLIDE = [0, .15];
     var STEPS = [[0, -1, 0], [.14, 0, 0], [.23, 0, 1], [.4, 1, 2], [.49, 1, 3], [.57, 1, 4], [.67, 2, 5], [.83, 3, 6]], step = -1;   // from (of the second part), which line, which screen
     var data = null, pics = null, geo = null, at = -1, goal = 0, drawn = -1, running = false, lit = 0, FLARE = 620;   // lit: when the dot went on (0: it is off)
     // where along the scroll (0 to 1) each part starts and ends
