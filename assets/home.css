@@ -213,7 +213,7 @@ html body .dvh .dvh-end__price { margin: 18px 0 22px; font-size: clamp(18px, 1.6
 
 /* ---- the phone app: held on screen like the pull-apart lens while the scroll unfolds the logo into the app's icon, switches the red dot on, and
         brings in the words (home.js, tools/morph.py). Hidden box with visible contents, and .is-off: the same two Safari cures as the lens. ---- */
-.dvh-app { position: relative; height: 590vh; margin-top: calc(-1 * clamp(64px, 9vw, 130px) - 8vh); text-align: center; overflow: clip; }   /* takes back the film section's bottom space: the pinned screen has its own */
+.dvh-app { position: relative; height: 510vh; margin-top: calc(-1 * clamp(64px, 9vw, 130px) - 8vh); text-align: center; overflow: clip; }   /* takes back the film section's bottom space: the pinned screen has its own */
 .dvh-app__pin { position: sticky; top: var(--ln); height: calc(100vh - var(--ln)); height: calc(100svh - var(--ln)); display: flex; flex-direction: column; align-items: center; justify-content: center; visibility: hidden; }
 .dvh-app__pin > * { visibility: visible; will-change: transform; }
 .dvh-app__pin.is-off { position: absolute; top: auto; bottom: 0; left: 0; right: 0; }
@@ -232,12 +232,12 @@ html body .dvh .dvh-app .dvh-say { margin: clamp(14px, 2.4vw, 30px) auto 0 !impo
 .dvh-app__screen { position: relative; width: 95.3%; aspect-ratio: 1206 / 2622; border-radius: 13% / 6%; overflow: hidden; background: #000; }
 .dvh-app__screen img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; opacity: 0; transition: opacity .3s ease; }
 .dvh-app__screen img.is-on { opacity: 1; }
+.dvh-app__does { margin-top: clamp(20px, 3vh, 32px); }
 .dvh-app.is-live .dvh-app__phone, .dvh-app.is-live .dvh-app__does { position: absolute; margin: 0; }
-.dvh-app.is-live .dvh-app__does { display: grid; }
-html body .dvh .dvh-app.is-live .dvh-app__does .dvh-say { grid-area: 1 / 1; margin: 0 auto !important; width: 100%; max-width: 25em; opacity: 0; transition: opacity .25s ease; }
-html body .dvh .dvh-app.is-live .dvh-app__does .dvh-say.is-on { opacity: 1; transition-delay: .15s; }
+.dvh-app.is-live .dvh-app__does { opacity: 0; transition: opacity .25s ease; }
+.dvh-app.is-live .dvh-app__does.is-on { opacity: 1; }
+html body .dvh .dvh-app .dvh-btn.is-soon { background: #2b2b2b; cursor: default; transform: none; }   /* nothing to open yet, so it does not look like the white buttons */
 @media (scripting: enabled) and (prefers-reduced-motion: no-preference) { .dvh-app:not(.is-live):not(.is-plain) :is(.dvh-app__phone, .dvh-app__does) { position: absolute; opacity: 0; } }
-@media (max-width: 699px) { html body .dvh .dvh-app .dvh-app__does .dvh-say { line-height: 1.5; } }
 @media (prefers-reduced-motion: reduce) { .dvh-app { height: auto; margin-top: 0; padding: clamp(40px, 6vw, 90px) 0; } .dvh-app__pin { position: static; height: auto; } }
 .dvh-app.is-plain { height: auto; } .dvh-app.is-plain .dvh-app__pin { position: static; height: auto; }
 

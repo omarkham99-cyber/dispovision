@@ -167,15 +167,15 @@
   // ---------- the phone app: the DispoVision logo unfolds into the app's icon as the page scrolls ----------
   // The section holds on screen like the lens above. Each letter slides into its own stretch of the icon's outline (points from tools/morph.py),
   // the app's own icon takes over, the red dot switches on like a flash light (Owen 12-22: "turned on" once the shape is formed), and the words
-  // come in. Then the icon and the headline move left, a phone comes in from the right, and its screens step through what the app does.
+  // come in. Then the icon and the headline move left, a phone comes in from the right, and shows the app, screen by screen.
   // Scrolling back up runs it the other way. With scripts off, or reduced motion, the icon, the words, and the phone are simply there.
   var app = $('.dvh-app');
   if (app && !still && window.fetch) (function () {
     var pin = $('.dvh-app__pin', app), art = $('.dvh-app__art', app), words = $('.dvh-app__words', app), cv = $('.dvh-app__cv', app), x = cv.getContext('2d');
-    var head = $('.dvh-h', words), say = $('.dvh-say', words), does = $('.dvh-app__does', app), phone = $('.dvh-app__phone', app), lines = does.children, screens = $('.dvh-app__screen', app).children;
-    // `at` runs 0 to 1 while the logo becomes the icon, then on to 1 + MORE while the phone is there. TAIL: the second part's share of the section's height (home.css: 340 of 590vh).
-    var TAIL = 340 / 590, MORE = 2.2, SLIDE = [0, .15];
-    var STEPS = [[0, -1, 0], [.14, 0, 0], [.23, 0, 1], [.4, 1, 2], [.49, 1, 3], [.57, 1, 4], [.67, 2, 5], [.83, 3, 6]], step = -1;   // from (of the second part), which line, which screen
+    var head = $('.dvh-h', words), say = $('.dvh-say', words), does = $('.dvh-app__does', app), phone = $('.dvh-app__phone', app), screens = $('.dvh-app__screen', app).children;
+    // `at` runs 0 to 1 while the logo becomes the icon, then on to 1 + MORE while the phone is there. TAIL: the second part's share of the section's height (home.css: 260 of 510vh).
+    var TAIL = 260 / 510, MORE = 1.7, SLIDE = [0, .15];
+    var STEPS = [0, .23, .4, .49, .57, .67, .83], step = -1;   // where (in the second part) each of the app's screens comes up
     var data = null, pics = null, geo = null, at = -1, goal = 0, drawn = -1, running = false, lit = 0, FLARE = 620;   // lit: when the dot went on (0: it is off)
     // where along the scroll (0 to 1) each part starts and ends
     var MORPH = [.06, .56], TILE = [.3, .54], GRAIN = [.56, .62], ON = .68, RISE = [.7, .88], WORDS = [.76, .92];
@@ -240,8 +240,9 @@
       head.style.transform = 'translate(' + v(geo.head[0] * m) + 'px,' + v(geo.head[1] * m) + 'px) scale(' + (1 + (geo.head[2] - 1) * m).toFixed(4) + ')';
       say.style.transform = 'translate(' + v(geo.say[0] * m) + 'px,' + v(geo.say[1] * m) + 'px)'; say.style.opacity = (1 - part(up ? [0, .04] : [.08, .14], q)).toFixed(3);
       phone.style.transform = 'translateX(' + v((geo.W - geo.phone.l + 12) * (1 - f)) + 'px)'; phone.style.visibility = q > 0 ? 'visible' : 'hidden';
-      var n = 0; while (n + 1 < STEPS.length && q >= STEPS[n + 1][0]) n++;
-      if (n !== step) { step = n; [].forEach.call(lines, function (e, i) { e.classList.toggle('is-on', i === STEPS[n][1]); }); [].forEach.call(screens, function (e, i) { e.classList.toggle('is-on', i === STEPS[n][2]); }); }
+      var n = 0; while (n + 1 < STEPS.length && q >= STEPS[n + 1]) n++;
+      if (n !== step) { step = n; [].forEach.call(screens, function (e, i) { e.classList.toggle('is-on', i === n); }); }
+      does.classList.toggle('is-on', q >= .14);
     };
     var bar = function () { return parseFloat(getComputedStyle(pin).getPropertyValue('--ln')) || 0; };
     var where = function () { var r = app.getBoundingClientRect(), room = r.height - pin.offsetHeight; if (room <= 0) return 0; var tail = r.height * TAIL, y = bar() - r.top, p = y / (room - tail); return p <= 1 ? Math.max(0, p) : 1 + Math.min(1, (y - room + tail) / tail) * MORE; };
