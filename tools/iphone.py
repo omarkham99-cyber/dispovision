@@ -20,7 +20,7 @@ sc=o('Screen');me=sc.data;uv=me.uv_layers.new(name='app');me.uv_layers.active=uv
 x0,x1,z0,z1=-.03655,.03647,-.0789,.07949
 for l in me.loops:
     v=sc.matrix_world@me.vertices[l.vertex_index].co; uv.data[l.index].uv=((v.x-x0)/(x1-x0),(v.z-z0)/(z1-z0))
-m=D.materials.new('App');m.use_nodes=True;nt=m.node_tree;nt.nodes.clear();t=nt.nodes.new('ShaderNodeTexImage');t.image=D.images.load(os.path.abspath('shoot.png'));t.extension='EXTEND';u=nt.nodes.new('ShaderNodeUVMap');u.uv_map='app';e=nt.nodes.new('ShaderNodeEmission');q=nt.nodes.new('ShaderNodeOutputMaterial')
+m=D.materials.new('App');m.use_nodes=True;nt=m.node_tree;nt.nodes.clear();t=nt.nodes.new('ShaderNodeTexImage');t.image=D.images.load(os.path.abspath('shoot0.png'));t.extension='EXTEND';u=nt.nodes.new('ShaderNodeUVMap');u.uv_map='app';e=nt.nodes.new('ShaderNodeEmission');q=nt.nodes.new('ShaderNodeOutputMaterial')
 nt.links.new(u.outputs[0],t.inputs[0]);nt.links.new(t.outputs[0],e.inputs[0]);nt.links.new(e.outputs[0],q.inputs[0]);sc.data.materials[0]=m
 for s in sc.material_slots: s.material=m
 def glass(m,base):   # base None: clear over the display; black: the bezel
@@ -95,8 +95,10 @@ R.use_motion_blur=False
 for c in D.cameras: c.dof.use_dof=False
 M0=root.matrix_world.copy();T=Matrix.Translation(C)
 from bpy_extras.object_utils import world_to_camera_view as w2c
+# one picture for every refresh of the screen (60 a second): the pictures are spaced evenly in time, with the slowing down already in them
+def pose(u): v0=1-.66**(1/1.3); q=1-(1-v0-u*(1-v0))**1.3; k=min(1,max(0,(q-.34)/.66)); return k*k*(3-2*k)
 for i in L:
-    lie=1-i/(N-1); root.matrix_world=T@Matrix.Rotation(math.radians(-80*lie),4,'X')@Matrix.Rotation(math.radians(24*lie),4,'Y')@T.inverted()@M0
+    lie=1-pose(i/(N-1)); root.matrix_world=T@Matrix.Rotation(math.radians(-80*lie),4,'X')@Matrix.Rotation(math.radians(24*lie),4,'Y')@T.inverted()@M0
     bpy.context.view_layer.update()
     if i==N-1:
         p=lambda x,z,y=-.00589:(lambda v:(v.x,1-v.y))(w2c(S,cam,Vector((x,y,z))));json.dump({'disp':[p(x0,z1),p(x1,z0)],'body':[p(-.0391,.08177,-.003),p(.039,-.08157,-.003)],'island':[p(-.0113,.0766),p(.0113,.0699)]},open(out+'/rect.json','w'))

@@ -234,13 +234,19 @@ html body .dvh .dvh-app .dvh-say { margin: clamp(14px, 2.4vw, 30px) auto 0 !impo
 .dvh-app__stand, .dvh-app__body { position: absolute; left: -78.83%; top: -11.6%; width: 257.67% !important; height: 123.2% !important; max-width: none !important; }
 .dvh-app__stand { visibility: hidden; }
 .dvh-app.is-live .dvh-app__stand { visibility: inherit; }
-.dvh-app__phone.is-moving :is(.dvh-app__body, .dvh-app__screen) { visibility: hidden; }
+.dvh-app.is-live :is(.dvh-app__body, .dvh-app__screen) { will-change: opacity; }
+.dvh-app__phone.is-moving { pointer-events: none; }
+.dvh-app__phone.is-moving :is(.dvh-app__body, .dvh-app__screen) { opacity: .001; }   /* unseen, but kept unpacked: hidden pictures cost Safari a 60 ms stop right before the landing */
 .dvh-app__screen { position: absolute; left: 2.865%; top: .98%; width: 94.29%; height: 97.79%; border-radius: 15.4% / 7.1%; overflow: hidden; isolation: isolate; }
 .dvh-app__screen img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; }
 /* the roll comes in over the camera from the right and leaves the same way, on the app's own spring (App.swift: response 0.45, no overshoot) */
-.dvh-app__screen img + img { transform: translateX(101%); transition: transform .7s cubic-bezier(.2, .75, .25, 1); transition-timing-function: linear(0, 0.087, 0.256, 0.431, 0.582, 0.701, 0.791, 0.856, 0.902, 0.934, 0.956, 0.971, 0.981, 0.988, 0.992, 0.995, 0.997, 0.998, 0.999, 1, 1); will-change: transform; }
-.dvh-app__screen img + img.is-on { transform: none; }
+.dvh-app__screen > img:last-child { transform: translateX(101%); transition: transform .7s cubic-bezier(.2, .75, .25, 1); transition-timing-function: linear(0, 0.087, 0.256, 0.431, 0.582, 0.701, 0.791, 0.856, 0.902, 0.934, 0.956, 0.971, 0.981, 0.988, 0.992, 0.995, 0.997, 0.998, 0.999, 1, 1); will-change: transform; }
+.dvh-app__screen > img.is-on:last-child { transform: none; }
 .dvh-app__dusk { position: absolute; left: 0; right: 0; top: calc(100dvh - var(--ln) - 24vh); height: 24vh; opacity: 0; pointer-events: none; background: linear-gradient(rgba(22, 22, 22, 0), rgba(22, 22, 22, .75) 60%, #161616 96%); }   /* iPhone and iPad only (home.js) */
+/* the flash: the red tab slides up from behind the white line, as in the app (Dispo.swift: rise, 0.2 s, ease out) */
+.dvh-app__flash { position: absolute; left: 87.065%; top: 7.399%; width: 5.473%; height: 2.593%; overflow: hidden; }
+.dvh-app.is-live .dvh-app__flash img { transform: translateY(101%); transition: transform .2s ease-out; }
+.dvh-app.is-live .is-lit .dvh-app__flash img { transform: none; }
 .dvh-app__does { margin-top: clamp(20px, 3vh, 32px); }
 .dvh-app.is-live .dvh-app__phone, .dvh-app.is-live .dvh-app__does { position: absolute; margin: 0; }
 .dvh-app.is-live .dvh-app__does { opacity: 0; transition: opacity .25s ease; }

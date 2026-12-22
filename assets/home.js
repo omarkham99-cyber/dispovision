@@ -40,16 +40,20 @@
     // The canvas holds as many pixels as the picture is shown at on a sharp screen (data-px; the lighter set has its own, data-px-s).
     var px = +cv.getAttribute(light ? 'data-px-s' : 'data-px'); if (px) cv.width = cv.height = px;
     this.n = n; this.ready = false;
-    this.draw = function (img) { if (!img) return; x.clearRect(0, 0, cv.width, cv.height); x.drawImage(img, 0, 0, cv.width, cv.height); cv.classList.add('is-on'); };
+    this.draw = function (img, b) { if (!img) return; var g = cv.width / 300; x.clearRect(0, 0, cv.width, cv.height); if (b) x.drawImage(img, b[0] * g, b[1] * g, b[2] * g, b[3] * g); else x.drawImage(img, 0, 0, cv.width, cv.height); cv.classList.add('is-on'); };
+    // data-box: the pictures are cut to what is in them, and this says where each one goes (on a 300 x 300 grid). They are also unpacked as they arrive and
+    // kept that way: unpacking one at the moment it is shown makes a movement that plays by itself stutter.
+    var box = cv.getAttribute('data-box'); box = box && box.split(';').map(function (b) { return b.split(',').map(Number); });
+    var get = box && window.createImageBitmap ? function (src) { return fetch(src).then(function (r) { if (!r.ok) throw 0; return r.blob(); }).then(function (b) { return createImageBitmap(b); }).catch(function () { return load(src); }); } : load;
     // While the pictures are still arriving, the nearest one that has arrived stands in.
-    this.frame = function (i) { i = Math.max(0, Math.min(n - 1, i)); for (var d = 0, f; d < n; d++) { f = frames[i - d] || frames[i + d]; if (f) { self.draw(f); return true; } } return false; };
+    this.frame = function (i) { i = Math.max(0, Math.min(n - 1, i)); for (var d = 0, f, j; d < n; d++) { j = frames[i - d] ? i - d : i + d; f = frames[j]; if (f) { self.draw(f, box && box[j]); return true; } } return false; };
     this.still = function (attr) { return load(cv.getAttribute(attr)).then(function (img) { self.draw(img); return img; }); };
     this.fetch = function () {
       if (self.loading) return self.loading;
       // Every 16th picture first, then the ones between, so the movement plays from the start and gets finer as more arrive. A few at a time, and a picture that fails is asked for once more.
       var order = [], seen = {}, next = 0, done = 0, good = 0; frames = new Array(n);
       for (var step = 16; step >= 1; step >>= 1) for (var i = 0; i < n; i += step) if (!seen[i]) { seen[i] = 1; order.push(i); }
-      var one = function (i, again) { return load(dir + '/' + pad(i) + '.' + ext).then(function (img) { if (!img && !again) return one(i, true); frames[i] = img; if (img) good++; }); };
+      var one = function (i, again) { return get(dir + '/' + pad(i) + '.' + ext).then(function (img) { if (!img && !again) return one(i, true); frames[i] = img; if (img) good++; }); };
       return (self.loading = new Promise(function (ok) {
         var run = function () {
           if (next >= order.length) return;
@@ -173,14 +177,16 @@
   var app = $('.dvh-app');
   if (app && !still && window.fetch) (function () {
     var pin = $('.dvh-app__pin', app), art = $('.dvh-app__art', app), words = $('.dvh-app__words', app), cv = $('.dvh-app__cv', app), x = cv.getContext('2d');
-    var head = $('.dvh-h', words), say = $('.dvh-say', words), does = $('.dvh-app__does', app), phone = $('.dvh-app__phone', app), screens = app.querySelectorAll('.dvh-app__screen img');
+    var head = $('.dvh-h', words), say = $('.dvh-say', words), does = $('.dvh-app__does', app), phone = $('.dvh-app__phone', app), screens = app.querySelectorAll('.dvh-app__screen > img');
     // `at` runs 0 to 1 while the logo becomes the icon, then on to 2 while the phone is there. TAIL: the second part's share of the section's height (home.css: 170 of 420vh).
     var TAIL = 170 / 420, IN = .12, STEPS = [0, .6], step = -1;   // IN: where in the second part the phone's entrance starts; STEPS: where each of the app's screens comes up
     // The entrance runs on the clock. fly: how many milliseconds of it have played; HOLD: how long the first screen stays before the next may come; BACK: the way out is this much faster
-    var DUR = 2300, HOLD = 600, BACK = 2.4, fly = 0, want = false, asked = 0, loaded = false, last = 0, drew = -1, left = -1e4;   // left: when the roll last started sliding away; the phone waits for it
+    var DUR = 1996.1, HOLD = 900, BACK = 2.4, SLOW = 1.3, fly = 0, want = false, asked = 0, loaded = false, last = 0, drew = -1, hold = 0, popped = false;   // SLOW: how much it slows down toward the end. hold: the phone may not leave before this time (the roll is sliding away, the flash is going down)
     // the phone's way in: it comes up from below lying nearly flat, then stands up while it moves to its place. LOW: how far below the middle of each picture
     // the phone reaches, so it can be kept whole on the screen all the way.
     var SLIDE = [0, .44], COME = [.04, .48], STAND = [.34, 1], stand = $('.dvh-app__stand', app), seq = new Seq(stand), LOW = stand.getAttribute('data-low').split(',').map(Number);
+    // One picture per refresh of the screen: DUR makes the standing up last exactly LOW.length - 1 refreshes at 60 a second. The pictures have the slowing down in them (tools/iphone.py: pose).
+    var V0 = 1 - Math.pow(1 - STAND[0], 1 / SLOW), pose = function (u) { return soft(part(STAND, 1 - Math.pow(1 - V0 - u * (1 - V0), SLOW))); };
     // iPhone and iPad Safari cut pinned things off in a straight line above the address bar: the rising phone fades into the page there instead
     var dusk = pin.appendChild(document.createElement('span')); dusk.className = 'dvh-app__dusk';
     var data = null, pics = null, geo = null, at = -1, goal = 0, drawn = -1, running = false, lit = 0, FLARE = 620;   // lit: when the dot went on (0: it is off)
@@ -247,15 +253,18 @@
       head.style.transform = 'translate(' + v(geo.head[0] * m) + 'px,' + v(geo.head[1] * m) + 'px) scale(' + (1 + (geo.head[2] - 1) * m).toFixed(4) + ')';
       say.style.transform = 'translate(' + v(geo.say[0] * m) + 'px,' + v(geo.say[1] * m) + 'px)'; 
       var seen = 1 - part(up ? [0, .13] : [.02, .2], q); say.style.opacity = seen.toFixed(3); say.style.visibility = seen < .02 ? 'hidden' : '';   // switched off once faded: Chrome could leave a ghost of the letters behind
-      var r = part(COME, q), s = soft(part(STAND, q)), lie = 1 - s, F = geo.phone, all = F.h / .8117; r = 1 - (1 - r) * (1 - r);   // all: the side of the whole square picture
-      var big = geo.wide ? 1.35 : Math.min(1.4, geo.W * .92 / (all * .66)), k = 1 + (big - 1) * lie, i = s * (LOW.length - 1), a0 = LOW[Math.floor(i)], low = a0 + (LOW[Math.ceil(i)] - a0) * (i % 1);
+      var r = part(COME, q), i = Math.round(part([V0, 1], fly / DUR) * (LOW.length - 1)), s = pose(i / (LOW.length - 1)), lie = 1 - s, F = geo.phone, all = F.h / .8117; r = 1 - (1 - r) * (1 - r);   // all: the side of the whole square picture
+      var big = geo.wide ? 1.35 : Math.min(1.4, geo.W * .92 / (all * .66)), k = 1 + (big - 1) * lie, low = LOW[i];
       var mid = F.t + F.h / 2, y = Math.min(geo.H * .8 * lie + mid * s, geo.H - 12 - low * all * k) + geo.H * .55 * (1 - r);
       var dx = (geo.W / 2 + all * k * .05 - F.l - F.w / 2) * (geo.wide ? .06 : 1) * lie;
-      phone.style.transform = s === 1 ? 'none' : 'translate(' + v(dx) + 'px,' + v(y - mid) + 'px) scale(' + k.toFixed(4) + ')';
-      phone.classList.toggle('is-moving', s < 1); i = Math.round(i); if (q && i !== drew) drew = seq.frame(i) && seq.ready ? i : -1;   // the last frame stays under the still picture: Safari showed the page through for a moment while it swapped them
-      dusk.style.opacity = ios ? (1 - r).toFixed(3) : 0; phone.style.visibility = q > 0 ? 'visible' : 'hidden'; stand.style.visibility = q > 0 ? '' : 'hidden';
+      phone.style.transform = s === 1 || !q ? 'none' : 'translate(' + v(dx) + 'px,' + v(y - mid) + 'px) scale(' + k.toFixed(4) + ')';
+      phone.classList.toggle('is-moving', s < 1); if (q && i !== drew) drew = seq.frame(i) && seq.ready ? i : -1;   // the last frame stays under the still picture: Safari showed the page through for a moment while it swapped them
+      dusk.style.opacity = ios ? (1 - r).toFixed(3) : 0; phone.style.visibility = q > 0 || p > .6 ? 'visible' : 'hidden';   // already there, unseen, while the words are up: Safari unpacks the big pictures then, and the landing only has to show them
+      stand.style.visibility = q > 0 ? '' : 'hidden';
       var n = 0; while (n + 1 < STEPS.length && fly >= DUR + HOLD && at >= 1 + STEPS[n + 1]) n++;
-      if (n !== step) { if (n < step) left = performance.now(); step = n; [].forEach.call(screens, function (e, i) { e.classList.toggle('is-on', i === n); }); }
+      if (n !== step) { if (n < step) hold = performance.now() + 600; step = n; [].forEach.call(screens, function (e, i) { e.classList.toggle('is-on', i === n); }); }
+      // the flash is down until the phone has landed, then pops up, and goes down again before the phone leaves
+      n = want && fly >= DUR; if (n !== popped) { popped = n; phone.classList.toggle('is-lit', n); if (!n) hold = Math.max(hold, performance.now() + 220); }
       does.classList.toggle('is-on', q >= .66);
     };
     var bar = function () { return parseFloat(getComputedStyle(pin).getPropertyValue('--ln')) || 0; };
@@ -263,17 +272,18 @@
     var show = function (now, first) {
       if (at >= ON && !lit) lit = first ? -FLARE : now; else if (at < ON) lit = 0;   // opened with the section already past this point: the dot is on, without the flare
       if (at < 1 || drawn !== 1 || now - lit < FLARE + 50) draw(drawn = Math.min(1, at), now);   // the icon is finished once the phone comes in
-      place(Math.min(1, at), 1 - Math.pow(1 - Math.min(1, fly / DUR), 1.7));   // quick in, then it settles
+      place(Math.min(1, at), 1 - Math.pow(1 - Math.min(1, fly / DUR), SLOW));   // quick in, then it settles
     };
     var paint = function () {
       if (!data) return; goal = where();
       if (at < 0) { at = goal; want = at >= 1 + IN; fly = want ? DUR + HOLD : 0; app.classList.add('is-live'); show(performance.now(), true); return; }   // opened below this point: the phone is already there
       if (running || (at === goal && !(lit && performance.now() - lit < FLARE))) return; running = true; last = performance.now();
       requestAnimationFrame(function step(now) {
-        var to = fly && goal < 1 ? 1 : goal, d = to - at, gone = Math.max(0, Math.min(50, now - last)); last = now;   // on the way back up the icon waits until the phone has left
+        var to = fly && goal < 1 ? 1 : goal, d = to - at, gone = Math.max(0, Math.min(50, now - last)); last = now; if (gone > 12) gone = Math.round(gone * .06) / .06;   // whole refreshes: the browser's clock is a little uneven, and that would show a picture twice
+           // on the way back up the icon waits until the phone has left
         at = Math.abs(d) < .0008 ? to : at + d * .22;   // glides to where the scroll is, like the lens
         if (at >= 1 + IN) { if (!want) { want = true; asked = now; } } else if (at < 1 + IN - .08) want = false;
-        if (!want) { if (now - left > 600) fly = Math.max(0, Math.min(fly, DUR) - gone * BACK); } else if (fly || loaded || now - asked > 2500) fly = Math.min(DUR + HOLD, fly + gone);   // starts once its pictures are here
+        if (!want) { if (now > hold) fly = Math.max(0, Math.min(fly, DUR) - gone * BACK); } else if (fly || loaded || now - asked > 2500) fly = Math.min(DUR + HOLD, fly + gone);   // starts once its pictures are here
         show(now);
         if (at !== goal || (lit && now - lit < FLARE) || fly !== (want ? DUR + HOLD : 0)) requestAnimationFrame(step); else running = false;
       });
@@ -289,7 +299,7 @@
     document.addEventListener('scroll', tick, { passive: true, capture: true });
     window.addEventListener('resize', function () { if (!data) return; geo = null; size(); if (at >= 0) { drawn = -1; show(performance.now()); } tick(); });
     new IntersectionObserver(function (e, io) {
-      if (!e[0].isIntersecting) return; io.disconnect(); var came = 0; seq.onframe = function () { if (++came > seq.n / 2) loaded = true; }; seq.fetch().then(function () { loaded = true; });   // every second picture is enough to start: the rest arrive while it plays
+      if (!e[0].isIntersecting) return; io.disconnect(); [].forEach.call(phone.querySelectorAll('img'), function (i) { i.loading = 'eager'; }); var came = 0; seq.onframe = function () { if (++came > seq.n / 2) loaded = true; }; seq.fetch().then(function () { loaded = true; });   // every second picture is enough to start: the rest arrive while it plays
       Promise.all([fetch('/assets/home/morph.json?v=1').then(function (r) { return r.json(); }), load('/assets/dv-logo.svg?v=1'), load('/assets/home/app-icon-off.webp?v=1'), load('/assets/home/app-icon.webp?v=1')]).then(function (got) {
         if (!got[1] || !got[2] || !got[3]) throw 0;
         pics = got.slice(1); size(); data = got[0]; tick(); app.classList.add('is-live');

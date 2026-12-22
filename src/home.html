@@ -21,18 +21,6 @@
     <div class="dvh-row" role="img" aria-label="All {{numLooks}} DispoVision lenses in a row, drifting past"><div class="dvh-row__track">{{row}}</div></div>
   </section>
 
-  <section class="dvh-look" id="looks">
-    <div class="dvh-stage dvh-wrap" id="dvh-looks" data-w="1200">
-      <h2 class="dvh-h dvh-h--look dvh-stage__head"><span class="dvh-vh">Pick your look.</span><img src="/assets/home/h/look.svg?v=3" width="813" height="100" alt="" loading="lazy"></h2>
-      <a class="dvh-stage__art" href="{{look0href}}"><img class="dvh-stage__img" src="{{look0img}}" width="1200" height="1200" alt="DispoVision {{look0name}}"></a>
-      <div class="dvh-stage__ui">
-        <p class="dvh-stage__name"><span class="dvh-vh">Color: </span><span class="dvh-stage__label">{{look0name}}</span></p>
-        <div class="dvh-sw" role="group" aria-label="Look">{{looks}}</div>
-        <a class="dvh-btn" href="{{look0href}}"><span class="dvh-vh">Pre-order</span><img src="/assets/home/h/btn-pre-order.svg?v=3" width="512" height="100" alt=""> <span class="dvh-price">{{price}}</span></a>
-      </div>
-    </div>
-  </section>
-
   <section class="dvh-in" id="inside">
     <div class="dvh-in__pin">
       <h2 class="dvh-h dvh-h--in dvh-in__head"><span class="dvh-vh">Real disposable lens inside.</span><img src="/assets/home/h/in-1.svg?v=4" width="814" height="100" alt="" loading="lazy"><img src="/assets/home/h/in-2.svg?v=4" width="584" height="100" alt="" loading="lazy"></h2>
@@ -46,6 +34,18 @@
   </section>
   <section class="dvh-spec">
     <p class="dvh-say dvh-wrap">28mm, f/10, fixed focus. Disposable camera lens element.</p>
+  </section>
+
+  <section class="dvh-look" id="looks">
+    <div class="dvh-stage dvh-wrap" id="dvh-looks" data-w="1200">
+      <h2 class="dvh-h dvh-h--look dvh-stage__head"><span class="dvh-vh">Pick your look.</span><img src="/assets/home/h/look.svg?v=3" width="813" height="100" alt="" loading="lazy"></h2>
+      <a class="dvh-stage__art" href="{{look0href}}"><img class="dvh-stage__img" src="{{look0img}}" width="1200" height="1200" alt="DispoVision {{look0name}}"></a>
+      <div class="dvh-stage__ui">
+        <p class="dvh-stage__name"><span class="dvh-vh">Color: </span><span class="dvh-stage__label">{{look0name}}</span></p>
+        <div class="dvh-sw" role="group" aria-label="Look">{{looks}}</div>
+        <a class="dvh-btn" href="{{look0href}}"><span class="dvh-vh">Pre-order</span><img src="/assets/home/h/btn-pre-order.svg?v=3" width="512" height="100" alt=""> <span class="dvh-price">{{price}}</span></a>
+      </div>
+    </div>
   </section>
 
   <section class="dvh-mount" id="camera">
@@ -86,8 +86,8 @@
     <!-- the app is not in the App Store yet: once its page exists, give this link its href and drop "is-soon" -->
     <div class="dvh-app__does"><a class="dvh-btn is-soon"><span class="dvh-vh">Coming soon to the App Store</span><img src="/assets/home/h/app-soon.svg?v=1" width="668" height="100" alt=""></a></div>
     <!-- a real iPhone, drawn in 3D (tools/iphone.py): the canvas plays it standing up, then the still one takes over and the app's pages change on its screen -->
-    <div class="dvh-app__phone"><canvas class="dvh-app__stand" width="1200" height="1200" data-n="60" data-dir="/assets/home/phone3-l" data-dir-x="/assets/home/phone3-x" data-dir-s="/assets/home/phone3-l" data-px="1800" data-px-s="1200" data-low="0.113,0.125,0.137,0.149,0.162,0.173,0.186,0.197,0.208,0.219,0.230,0.241,0.251,0.262,0.271,0.281,0.290,0.299,0.308,0.316,0.324,0.332,0.339,0.347,0.353,0.360,0.366,0.372,0.377,0.383,0.387,0.392,0.396,0.400,0.403,0.407,0.409,0.412,0.414,0.417,0.418,0.420,0.421,0.422,0.422,0.423,0.423,0.423,0.422,0.422,0.421,0.421,0.420,0.419,0.418,0.416,0.414,0.413,0.411,0.409" aria-hidden="true"></canvas><img class="dvh-app__body" src="/assets/home/phone.webp?v=3" width="1800" height="1800" alt="" loading="lazy"><div class="dvh-app__screen">
-      <img class="is-on" src="/assets/home/app/camera.webp?v=3" width="1206" height="2622" alt="The DispoVision camera on an iPhone" loading="lazy">
+    <div class="dvh-app__phone"><canvas class="dvh-app__stand" width="1200" height="1200" data-n="88" data-box="37,125,197,59;37,125,197,59;37,125,197,60;37,124,197,62;37,124,197,63;38,123,195,65;38,122,195,67;38,121,195,70;38,120,195,73;39,119,193,76;39,117,193,80;39,116,193,83;40,114,191,88;40,112,191,93;41,110,190,97;42,108,188,102;42,106,188,107;43,104,187,112;43,102,186,117;44,100,185,122;45,98,183,127;46,95,182,134;47,93,180,139;47,91,180,144;48,88,178,150;49,86,177,155;50,84,175,159;51,81,174,165;52,79,173,170;53,77,171,175;54,74,170,180;55,72,168,184;57,70,166,189;58,67,164,194;59,65,163,198;60,63,161,201;61,61,160,205;62,59,158,209;63,57,157,212;64,55,156,215;66,53,153,219;67,51,152,222;68,50,150,224;69,48,149,226;70,46,147,229;71,45,146,231;72,43,145,233;73,42,143,235;74,41,142,236;75,40,141,237;76,39,139,238;77,37,138,240;78,36,136,241;79,36,135,241;80,35,134,242;80,34,133,243;81,33,132,244;82,32,131,245;83,32,130,245;83,31,129,246;84,31,128,246;85,30,127,246;85,30,127,246;86,29,125,247;86,29,125,247;87,29,124,247;87,29,124,246;88,28,123,247;88,28,122,247;88,28,122,247;89,28,121,247;89,28,121,246;89,27,121,247;89,27,121,247;90,27,120,247;90,27,120,247;90,27,120,247;90,27,120,247;90,27,120,247;90,27,120,247;90,27,120,246;90,27,120,246;90,27,120,246;90,27,120,246;90,27,120,246;90,27,120,246;90,27,120,246;90,27,120,246" data-dir="/assets/home/phone4-l" data-dir-x="/assets/home/phone4-x" data-dir-s="/assets/home/phone4-l" data-px="1500" data-px-s="1200" data-low="0.113,0.113,0.115,0.117,0.120,0.124,0.129,0.135,0.141,0.147,0.155,0.163,0.171,0.180,0.189,0.199,0.209,0.219,0.229,0.239,0.250,0.260,0.271,0.281,0.291,0.300,0.310,0.319,0.328,0.337,0.345,0.353,0.360,0.367,0.373,0.379,0.385,0.391,0.395,0.399,0.403,0.407,0.410,0.413,0.415,0.417,0.419,0.420,0.421,0.422,0.423,0.423,0.423,0.423,0.423,0.422,0.422,0.421,0.421,0.421,0.420,0.419,0.419,0.418,0.417,0.417,0.416,0.415,0.415,0.414,0.413,0.413,0.413,0.412,0.411,0.411,0.411,0.410,0.410,0.410,0.409,0.409,0.409,0.409,0.409,0.409,0.409,0.409" aria-hidden="true"></canvas><img class="dvh-app__body" src="/assets/home/phone.webp?v=4" width="1800" height="1800" alt="" loading="lazy"><div class="dvh-app__screen">
+      <img class="is-on" src="/assets/home/app/camera.webp?v=4" width="1206" height="2622" alt="The DispoVision camera on an iPhone" loading="lazy"><span class="dvh-app__flash"><img src="/assets/home/app/flash.webp?v=1" width="66" height="68" alt="" loading="lazy"></span>
       <img src="/assets/home/app/roll.webp?v=4" width="1206" height="2622" alt="A finished roll of 27 photos" loading="lazy">
     </div></div>
     </div>
