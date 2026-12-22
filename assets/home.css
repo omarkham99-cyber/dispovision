@@ -213,7 +213,7 @@ html body .dvh .dvh-end__price { margin: 18px 0 22px; font-size: clamp(18px, 1.6
 
 /* ---- the phone app: held on screen like the pull-apart lens while the scroll unfolds the logo into the app's icon, switches the red dot on, and
         brings in the words (home.js, tools/morph.py). Hidden box with visible contents, and .is-off: the same two Safari cures as the lens. ---- */
-.dvh-app { position: relative; height: 510vh; margin-top: calc(-1 * clamp(64px, 9vw, 130px) - 8vh); text-align: center; overflow: clip; }   /* takes back the film section's bottom space: the pinned screen has its own */
+.dvh-app { position: relative; height: 560vh; margin-top: calc(-1 * clamp(64px, 9vw, 130px) - 8vh); text-align: center; overflow: clip; }   /* takes back the film section's bottom space: the pinned screen has its own */
 .dvh-app__pin { position: sticky; top: var(--ln); height: calc(100vh - var(--ln)); height: calc(100svh - var(--ln)); display: flex; flex-direction: column; align-items: center; justify-content: center; visibility: hidden; }
 .dvh-app__pin > * { visibility: visible; will-change: transform; }
 .dvh-app__pin.is-off { position: absolute; top: auto; bottom: 0; left: 0; right: 0; }
@@ -226,12 +226,19 @@ html body .dvh .dvh-end__price { margin: 18px 0 22px; font-size: clamp(18px, 1.6
 @media (scripting: enabled) and (prefers-reduced-motion: no-preference) { .dvh-app:not(.is-live):not(.is-plain) :is(.dvh-app__icon, .dvh-app__words) { opacity: 0; } }   /* nothing shows until the logo is ready to stand there */
 .dvh-app.is-live .dvh-app__cv { display: block; }
 html body .dvh .dvh-app .dvh-say { margin: clamp(14px, 2.4vw, 30px) auto 0 !important; width: calc(100% - 44px); text-wrap: balance; }
-/* what it does: the icon and the headline move left, a phone comes in from the right, and the app's own screens change on it as the page scrolls (asked for 12-22).
-   home.js places and moves all of it. */
+/* what it does: the icon and the headline move left while a phone rises lying flat, stands up, and settles beside them (the way Apple's iPhone pages bring one in,
+   asked for 12-22), and the app's own screens change on it as the page scrolls. home.js places and moves all of it, and adds the phone's metal side: a stack of
+   .dvh-app__metal outlines, there only while the phone is tilted (.is-3d). */
 .dvh-app__phone { flex: none; height: min(74vh, 640px); aspect-ratio: 1266 / 2682; margin: clamp(24px, 4vh, 44px) auto 0; display: grid; place-items: center; background: #000; border-radius: 15.5% / 7.3%; box-shadow: 0 0 0 1.5px #474747; }
 .dvh-app__screen { position: relative; width: 95.3%; aspect-ratio: 1206 / 2622; border-radius: 13% / 6%; overflow: hidden; background: #000; }
 .dvh-app__screen img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; opacity: 0; transition: opacity .3s ease; }
 .dvh-app__screen img.is-on { opacity: 1; }
+.dvh-app__metal, .dvh-app__shade { display: none; }
+.dvh-app__phone.is-3d { transform-style: preserve-3d; box-shadow: none; }
+.dvh-app__phone.is-3d .dvh-app__screen { transform: translateZ(.6px); }
+.dvh-app__phone.is-3d .dvh-app__metal { display: block; position: absolute; inset: -2px; border-radius: 15.9% / 7.5%; background: linear-gradient(97deg, #2f3033, #a3a5aa 14%, #5b5d61 34%, #77797e 55%, #b4b6bb 82%, #3b3c3f); }
+.dvh-app__phone.is-3d .dvh-app__metal.is-rim { background: #707277; }
+.dvh-app__phone.is-3d .dvh-app__shade { display: block; position: absolute; inset: 0; background: #000; }
 .dvh-app__does { margin-top: clamp(20px, 3vh, 32px); }
 .dvh-app.is-live .dvh-app__phone, .dvh-app.is-live .dvh-app__does { position: absolute; margin: 0; }
 .dvh-app.is-live .dvh-app__does { opacity: 0; transition: opacity .25s ease; }
