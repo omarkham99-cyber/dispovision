@@ -5,8 +5,9 @@
 
 /* ---- the bar on a page that keeps the store's parts: its wrapper is what stays at the top of the page; it is see-through and lets clicks
         through, so when the bar slides away on the way down nothing is left over the page ---- */
-.dvh.dvh-bar { position: sticky; top: 0; z-index: 100001; height: var(--ln); background: none; pointer-events: none; }   /* above the store's product block (z-index 100000) */
+.dvh.dvh-bar { position: sticky; top: 0; z-index: 100001; height: var(--ln); background: none; pointer-events: none; visibility: hidden; }   /* above the store's product block (z-index 100000); a hidden box like the bar in it (home.css), or iPhone Safari lays its solid strip behind the clock */
 .dvh-bar .dvh-ln { pointer-events: auto; }
+.dvh-lid:has(+ .dvh-bar) { z-index: 100000; }   /* just under this bar */
 html body .dvh .dvh-ln__a[aria-current="page"] { opacity: .6; }
 
 /* ---- pages written in build.mjs: About, Contact, Return policy, Terms, Privacy ---- */

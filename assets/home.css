@@ -68,10 +68,20 @@ html body .dvh .dvh-big { font-size: clamp(21px, 2.7vw, 33px); line-height: 1.45
    box: iPhone Safari does not animate a hidden box, so the bar popped away and back in one frame (Owen 12-21: "it is not smooth"). */
 .dvh-ln > *, .dvh-ln::before { transition: transform .28s ease; }
 .dvh-ln.is-away > *, .dvh-ln.is-away::before { transform: translateY(calc(-1 * var(--ln) - 2px)); }
-@supports (-webkit-touch-callout: none) {   /* iPhone and iPad: on past the clock too, where the page shows */
-  .dvh-ln > *, .dvh-ln::before { transition-duration: .34s; }
-  .dvh-ln.is-away > *, .dvh-ln.is-away::before { transform: translateY(calc(-1 * var(--ln) - 122px)); transition-duration: .45s; transition-timing-function: cubic-bezier(.2, 0, .8, .8); }   /* leaving: an even pace, so the part on screen does not snap away */
+/* iPhone and iPad: Safari cuts anything pinned off in a straight line under the clock, so a bar that slides out at the top is sliced through its
+   logo and button on the way, and page text shows above it behind the clock (Owen 12-22: "Something that looks like this should never happen").
+   Here the bar never moves: it fades away and back in its place. */
+@supports (-webkit-touch-callout: none) {
+  .dvh-ln > *, .dvh-ln::before { transition: opacity .2s ease, visibility 0s; }
+  .dvh-ln.is-away > *, .dvh-ln.is-away::before { transform: none; opacity: 0; visibility: hidden; transition: opacity .2s ease, visibility 0s .2s; }
 }
+/* .dvh-lid (bar.js, iPhone and iPad only): the page's color behind the clock while the bar shows. The bar's own color is cut at the clock line, and a
+   pinned piece would leave Safari's solid strip there for good, so this is ordinary page content that a scroll timeline moves along with the
+   scroll, pixel for pixel. It reaches 34 px down behind the bar, so being a moment early or late never shows. */
+.dvh-lid { position: absolute; z-index: 949; left: 0; right: 0; top: -160px; height: 194px; background: #161616; pointer-events: none; transition: opacity .2s ease; animation: dvh-lid linear both; animation-timeline: scroll(root); animation-range: 0px 40000px; }
+.dvh-lid.is-away { opacity: 0; }
+@keyframes dvh-lid { from { transform: translateY(0); } to { transform: translateY(40000px); } }
+@supports not (animation-timeline: scroll()) { .dvh-lid { display: none; } }
 /* The store's slide-out menu is not used here (this bar has no menu button), but it sat pinned just off the left edge of every page. */
 html body #NavDrawer { display: none !important; }
 .dvh-ln__in { display: flex; align-items: center; gap: clamp(18px, 2.6vw, 34px); height: 100%; width: min(1180px, 100% - 44px); margin-inline: auto; }

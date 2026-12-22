@@ -96,7 +96,7 @@
     else {
       load(inCv.getAttribute('data-first')).then(function (img) { first = img; if (shown <= 0) { shown = -1; show(Math.round(at < 0 ? 0 : at)); } });
       load(inCv.getAttribute('data-rest')).then(function (img) { last = img; if (shown === parts.n - 1) { shown = -1; show(parts.n - 1); } paint(); });
-      var pin = $('.dvh-in__pin', inSec), art = $('.dvh-in__art', inSec), head = $('.dvh-in__head', inSec), spec = $('.dvh-in__spec', inSec), geo = null;
+      var pin = $('.dvh-in__pin', inSec), art = $('.dvh-in__art', inSec), head = $('.dvh-in__head', inSec), spec = $('.dvh-in__spec', inSec), geo = null, ios = window.CSS && CSS.supports && CSS.supports('-webkit-touch-callout', 'none');
       // As the lens comes together it grows to fill the screen and pushes the headline out at the top ("As this grows, the text should be pushed out").
       var grow = function (e) {
         if (!geo) {
@@ -107,13 +107,15 @@
           // The lens reaches .451 of its picture's side below the middle, and .448 above it.
           var s = Math.max(A, Math.min(pin.clientWidth * .96, (H + ln) * .85, 760)) / A, th = spec.offsetHeight, gap = Math.max(14, Math.min(40, H * .04)), foot = Math.max(16, H * .035), low, mid;
           for (;; s *= .98) { low = A * s * .451; mid = Math.min((H - ln) / 2, H - foot - th - gap - low); if (s <= 1 || mid - A * s * .448 >= 14 - ln) break; }
-          geo = { s: s, mid: mid, dy: mid - (t0 + A / 2), up: t0 + ln + 12, spec: mid + low + gap };
+          geo = { s: s, mid: mid, dy: mid - (t0 + A / 2), up: t0 + ln + 12, head: head.offsetTop + ln, spec: mid + low + gap };
         }
         var f = Math.max(0, Math.min(1, (e - .62) / .24)); f = f * f * (3 - 2 * f);   // the line comes in while the insert slides into the housing
         spec.style.opacity = f.toFixed(3); spec.style.transform = 'translateY(' + (geo.spec + 18 * (1 - f)).toFixed(1) + 'px)';
         e = e * e * (3 - 2 * e);
         art.style.transform = 'translateY(' + (geo.dy * e).toFixed(1) + 'px) scale(' + (1 + (geo.s - 1) * e).toFixed(4) + ')';
         head.style.transform = 'translateY(' + (-geo.up * e).toFixed(1) + 'px)';
+        // iPhone and iPad: gone before it reaches the clock line, where Safari would slice it (all pinned content is cut there)
+        if (ios) head.style.opacity = Math.max(0, Math.min(1, (geo.head - geo.up * e - 6) / 44)).toFixed(3);
       };
       // where the section holds on screen: one bar's height below the top (--ln; the pin's own "top" is "auto" while it is taken off, below)
       var pinTop = function () { var c = getComputedStyle(pin); return parseFloat(c.getPropertyValue('--ln')) || parseFloat(c.top) || 0; };
@@ -141,7 +143,7 @@
       // the pin is taken off (.is-off, home.css): same place on the page, but now ordinary content that passes under the clock whole. Both ways of
       // placing it look the same from the moment it lets go until the lens reaches the clock, so the switch is made as early as possible in each
       // direction: on the way down as soon as it lets go, on the way up as soon as the lens is clear of the clock.
-      var ios = window.CSS && CSS.supports && CSS.supports('-webkit-touch-callout', 'none'), lastTop = null;
+      var lastTop = null;
       var unpin = function () {
         var r = inSec.getBoundingClientRect(), ln = pinTop(), past = (ln - r.top) - (r.height - pin.offsetHeight);   // how far the page has moved since the pin let go
         var down = lastTop === null || r.top < lastTop; if (r.top === lastTop) return; lastTop = r.top;
