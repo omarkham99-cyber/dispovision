@@ -202,6 +202,18 @@ html body .dvh [id*="dispovision_viewer"] .dvv { padding-bottom: 0 !important; }
 .dvh-end__logo img { width: auto; height: clamp(84px, 10vw, 120px); }
 html body .dvh .dvh-end__price { margin: 18px 0 22px; font-size: clamp(18px, 1.6vw, 20px); color: var(--fg) !important; }
 
+/* ---- the phone app, last on the page: the logo unfolds into the app's icon, the red dot switches on, then the words (home.js, tools/morph.py) ---- */
+.dvh-app { padding: clamp(64px, 9vw, 130px) 0 clamp(90px, 12vw, 170px); text-align: center; }
+.dvh-app__art { position: relative; width: clamp(200px, 20vw, 260px); aspect-ratio: 1; margin: 0 auto clamp(30px, 3.6vw, 48px); }
+.dvh-app__icon { display: block; width: 100%; height: 100%; border-radius: 22.4%; }
+.dvh-app__cv { position: absolute; inset: 0; width: 100%; height: 100%; display: none; }
+.dvh-app.is-live .dvh-app__icon { opacity: 0; }
+.dvh-app.is-live .dvh-app__cv { display: block; }
+.dvh-app.is-live .dvh-app__words > * { opacity: 0; transform: translateY(14px); }
+.dvh-app.is-live.is-told .dvh-app__words > * { opacity: 1; transform: none; transition: opacity .6s ease, transform .6s cubic-bezier(.2, .7, .2, 1); }
+.dvh-app.is-live.is-told .dvh-app__words > .dvh-say { transition-delay: .18s; }
+html body .dvh .dvh-app .dvh-say { margin: clamp(18px, 2.4vw, 30px) auto 0 !important; width: calc(100% - 44px); text-wrap: balance; }
+
 /* ---- every page: the parts that come from the store (the footer everywhere; the options and cart on the lens and cart pages) in
         DispoVision's type and buttons (12-20: "THESE ARE DIFFERENT WEBSITES. THEY SHOULD LOOK DIFFERENT") ---- */
 html body .main-content :is(p, span, label, div, h1, h2, h3, h4, h5, h6, a, button, input, select, option, li, td, th, legend, small, strong) { font-family: "Avenir Next Condensed", "DV Text", "Roboto Condensed", sans-serif-condensed, "Arial Narrow", sans-serif !important; }
