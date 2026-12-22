@@ -239,6 +239,7 @@ html body .dvh .dvh-app .dvh-say { margin: clamp(14px, 2.4vw, 30px) auto 0 !impo
 .dvh-app__phone.is-3d .dvh-app__metal { display: block; position: absolute; inset: -2px; border-radius: 15.9% / 7.5%; background: linear-gradient(97deg, #2f3033, #a3a5aa 14%, #5b5d61 34%, #77797e 55%, #b4b6bb 82%, #3b3c3f); }
 .dvh-app__phone.is-3d .dvh-app__metal.is-rim { background: #707277; }
 .dvh-app__phone.is-3d .dvh-app__shade { display: block; position: absolute; inset: 0; background: #000; }
+.dvh-app__dusk { position: absolute; left: 0; right: 0; top: calc(100dvh - var(--ln) - 24vh); height: 24vh; opacity: 0; pointer-events: none; background: linear-gradient(rgba(22, 22, 22, 0), rgba(22, 22, 22, .75) 60%, #161616 96%); }   /* iPhone and iPad only (home.js) */
 .dvh-app__does { margin-top: clamp(20px, 3vh, 32px); }
 .dvh-app.is-live .dvh-app__phone, .dvh-app.is-live .dvh-app__does { position: absolute; margin: 0; }
 .dvh-app.is-live .dvh-app__does { opacity: 0; transition: opacity .25s ease; }

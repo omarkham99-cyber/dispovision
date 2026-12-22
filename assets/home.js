@@ -180,6 +180,8 @@
     var COME = [.02, .16], STAND = [.09, .3], FLAT = 80, TURN = 24, BIG = 1.55, LAYERS = 16;
     for (var i = 0, metal = []; i < LAYERS; i++) { var e = document.createElement('span'); e.className = 'dvh-app__metal' + (i < 1 || i > LAYERS - 2 ? ' is-rim' : ''); metal.push(phone.insertBefore(e, phone.firstChild)); }
     var shade = $('.dvh-app__screen', app).appendChild(document.createElement('span')); shade.className = 'dvh-app__shade';
+    // iPhone and iPad Safari cut pinned things off in a straight line above the address bar: the rising phone fades into the page there instead
+    var dusk = pin.appendChild(document.createElement('span')); dusk.className = 'dvh-app__dusk';
     var data = null, pics = null, geo = null, at = -1, goal = 0, drawn = -1, running = false, lit = 0, FLARE = 620;   // lit: when the dot went on (0: it is off)
     // where along the scroll (0 to 1) each part starts and ends
     var MORPH = [.06, .56], TILE = [.3, .54], GRAIN = [.56, .62], ON = .68, RISE = [.7, .88], WORDS = [.76, .92];
@@ -247,7 +249,7 @@
       var r = part(COME, q), s = soft(part(STAND, q)), lie = 1 - s, F = geo.phone; r = 1 - (1 - r) * (1 - r);
       var x0 = geo.W / 2 - (F.l + F.w / 2), y0 = geo.H * (1.32 - .46 * r) - (F.t + F.h / 2);   // lying flat: near the middle of the screen (clear of the words on wide ones), from under its bottom edge up into view
       phone.style.transform = s === 1 ? 'none' : 'translate(' + v(x0 * (geo.wide ? .55 * lie * lie : lie)) + 'px,' + v(y0 * lie) + 'px) perspective(' + v(F.h * 2.1) + 'px) scale(' + (1 + (BIG - 1) * lie).toFixed(4) + ') rotateX(' + (FLAT * lie).toFixed(2) + 'deg) rotateZ(' + ((geo.wide ? TURN : -TURN) * lie).toFixed(2) + 'deg)';
-      phone.classList.toggle('is-3d', s < 1); shade.style.opacity = (.8 * Math.pow(lie, 1.5)).toFixed(3); phone.style.visibility = q > 0 ? 'visible' : 'hidden';
+      phone.classList.toggle('is-3d', s < 1); dusk.style.opacity = ios ? Math.min(1, lie * 7).toFixed(3) : 0; shade.style.opacity = (.8 * Math.pow(lie, 1.5)).toFixed(3); phone.style.visibility = q > 0 ? 'visible' : 'hidden';
       var n = 0; while (n + 1 < STEPS.length && q >= STEPS[n + 1]) n++;
       if (n !== step) { step = n; [].forEach.call(screens, function (e, i) { e.classList.toggle('is-on', i === n); }); }
       does.classList.toggle('is-on', q >= .2);
