@@ -36,7 +36,8 @@ for n in ('Circle.009','Sphere.007'): o(n).hide_render=True
 lens=plain('front lens',(.002,.0025,.005),0,.12)
 for q in o('Sphere.006').material_slots: q.material=lens
 # USB-C: an open dark port with a thin tongue set back in it (the model had it filled)
-hole=plain('hole',(.004,.004,.004),0,.8);tongue=plain('tongue',(.03,.03,.032),0,.45);cu=o('Cube');cu.material_slots[2].material=hole;cu.material_slots[3].material=tongue
+hole=D.materials.new('hole');hole.use_nodes=True;hn=hole.node_tree;hn.nodes.clear();he=hn.nodes.new('ShaderNodeEmission');he.inputs[0].default_value=(0,0,0,1);hn.links.new(he.outputs[0],hn.nodes.new('ShaderNodeOutputMaterial').inputs[0])  # pure black, takes no light
+tongue=plain('tongue',(.03,.03,.032),0,.45);cu=o('Cube');cu.material_slots[2].material=hole;cu.material_slots[3].material=tongue
 me=cu.data;V={k for p in me.polygons if p.material_index==3 for k in p.vertices};W=cu.matrix_world;Wi=W.inverted();cs=[W@me.vertices[k].co for k in V];mid=(min(c.y for c in cs)+max(c.y for c in cs))/2;mx=(min(c.x for c in cs)+max(c.x for c in cs))/2;zf=min(c.z for c in cs)
 for k in V:
     c=W@me.vertices[k].co; c.y=mid+(c.y-mid)*.42; c.x=mx+(c.x-mx)*.84; c.z=max(c.z,zf+.0008) if c.z<zf+.0009 else c.z; me.vertices[k].co=Wi@c
@@ -52,6 +53,19 @@ bpy.context.view_layer.update()
 for sgn in (-1,1):
     for k in range(-3,4): disc(-.0003+sgn*.0139+k*.00165,.00056,-.0816,hole)
     disc(-.0003+sgn*.0066,.00078,-.0816,screw);disc(-.0003+sgn*.0066,.00036,-.08162,hole)
+# the port's outline: two straight sides and round ends, at the real size (8.34 x 2.56 mm). The model's own opening is bowed (smoothed from a few points) and
+# smaller, so a black band laid on the metal covers it from this outline inward, and a fine metal edge runs around it.
+def outline(w,h,n=24):
+    a=w-h;return [(a+h*math.cos(t),h*math.sin(t)) for t in [math.pi/2-math.pi*i/n for i in range(n+1)]]+[(-a+h*math.cos(t),h*math.sin(t)) for t in [-math.pi/2-math.pi*i/n for i in range(n+1)]]
+px,py=mx,mid;out_=outline(.00417,.00128);inn=outline(.0036,.00075);dg=bpy.context.evaluated_depsgraph_get()
+def under(x,y):
+    hit,loc,nor,idx,ob,mt=S.ray_cast(dg,Vector((x,y,-.2)),Vector((0,0,1)));return loc.z
+oz=[under(px+x,py+y) for x,y in out_];print('PORT z',min(oz),max(oz),px,py)
+bm=D.meshes.new('port');n=len(out_);bm.from_pydata([(px+x,py+y,z-.00002) for (x,y),z in zip(out_,oz)]+[(px+x,py+y,min(oz)-.00002) for x,y in inn],[],[(i,(i+1)%n,n+(i+1)%n,n+i) for i in range(n)])
+bm.materials.append(hole);pb=D.objects.new('port',bm);S.collection.objects.link(pb);pb.parent=root;pb.matrix_parent_inverse=root.matrix_world.inverted()
+cv=D.curves.new('edge','CURVE');cv.dimensions='3D';cv.bevel_depth=.00005;cv.bevel_resolution=3;sp=cv.splines.new('POLY');sp.points.add(n-1);sp.use_cyclic_u=True
+for q,(x,y),z in zip(sp.points,out_,oz): q.co=(px+x,py+y,z-.00001,1)
+cv.materials.append(plain('port edge',(.7,.705,.72),1,.22));eb=D.objects.new('edge',cv);S.collection.objects.link(eb);eb.parent=root;eb.matrix_parent_inverse=root.matrix_world.inverted()
 # light: the room is dark gray like the page, long soft boxes above and at both sides
 for x in D.objects:
     if x.type=='LIGHT' or x.name.startswith('Card'): x.hide_render=True
