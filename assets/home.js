@@ -252,7 +252,7 @@
       var mid = F.t + F.h / 2, y = Math.min(geo.H * .8 * lie + mid * s, geo.H - 12 - low * all * k) + geo.H * .55 * (1 - r);
       var dx = (geo.W / 2 + all * k * .05 - F.l - F.w / 2) * (geo.wide ? .06 : 1) * lie;
       phone.style.transform = s === 1 ? 'none' : 'translate(' + v(dx) + 'px,' + v(y - mid) + 'px) scale(' + k.toFixed(4) + ')';
-      phone.classList.toggle('is-moving', s < 1); i = Math.round(i); if (q && i !== drew) drew = seq.frame(i) && loaded ? i : -1;   // the last frame stays under the still picture: Safari showed the page through for a moment while it swapped them
+      phone.classList.toggle('is-moving', s < 1); i = Math.round(i); if (q && i !== drew) drew = seq.frame(i) && seq.ready ? i : -1;   // the last frame stays under the still picture: Safari showed the page through for a moment while it swapped them
       dusk.style.opacity = ios ? (1 - r).toFixed(3) : 0; phone.style.visibility = q > 0 ? 'visible' : 'hidden'; stand.style.visibility = q > 0 ? '' : 'hidden';
       var n = 0; while (n + 1 < STEPS.length && fly >= DUR + HOLD && at >= 1 + STEPS[n + 1]) n++;
       if (n !== step) { if (n < step) left = performance.now(); step = n; [].forEach.call(screens, function (e, i) { e.classList.toggle('is-on', i === n); }); }
@@ -289,11 +289,11 @@
     document.addEventListener('scroll', tick, { passive: true, capture: true });
     window.addEventListener('resize', function () { if (!data) return; geo = null; size(); if (at >= 0) { drawn = -1; show(performance.now()); } tick(); });
     new IntersectionObserver(function (e, io) {
-      if (!e[0].isIntersecting) return; io.disconnect(); seq.fetch().then(function () { loaded = true; });
+      if (!e[0].isIntersecting) return; io.disconnect(); var came = 0; seq.onframe = function () { if (++came > seq.n / 2) loaded = true; }; seq.fetch().then(function () { loaded = true; });   // every second picture is enough to start: the rest arrive while it plays
       Promise.all([fetch('/assets/home/morph.json?v=1').then(function (r) { return r.json(); }), load('/assets/dv-logo.svg?v=1'), load('/assets/home/app-icon-off.webp?v=1'), load('/assets/home/app-icon.webp?v=1')]).then(function (got) {
         if (!got[1] || !got[2] || !got[3]) throw 0;
         pics = got.slice(1); size(); data = got[0]; tick(); app.classList.add('is-live');
       }).catch(function () { data = null; app.classList.remove('is-live'); app.classList.add('is-plain'); [art, words, head, say, phone, stand].forEach(function (e) { e.style.cssText = ''; }); phone.classList.remove('is-moving'); });
-    }, { rootMargin: '150% 0px' }).observe(app);
+    }, { rootMargin: '350% 0px' }).observe(app);
   })();
 })();
