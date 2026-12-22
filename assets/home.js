@@ -173,13 +173,12 @@
   if (app && !still && window.fetch) (function () {
     var pin = $('.dvh-app__pin', app), art = $('.dvh-app__art', app), words = $('.dvh-app__words', app), cv = $('.dvh-app__cv', app), x = cv.getContext('2d');
     var head = $('.dvh-h', words), say = $('.dvh-say', words), does = $('.dvh-app__does', app), phone = $('.dvh-app__phone', app), screens = app.querySelectorAll('.dvh-app__screen img');
-    // `at` runs 0 to 1 while the logo becomes the icon, then on to 1 + MORE while the phone is there. TAIL: the second part's share of the section's height (home.css: 310 of 560vh).
-    var TAIL = 310 / 560, MORE = 2, SLIDE = [0, .14];
-    var STEPS = [0, .37, .51, .59, .66, .74, .87], step = -1;   // where (in the second part) each of the app's screens comes up
-    // the phone's way in: it comes up from below lying nearly flat and larger than it ends, then stands up while it moves to its place
-    var COME = [.02, .16], STAND = [.09, .3], FLAT = 80, TURN = 24, BIG = 1.55, LAYERS = 16;
-    for (var i = 0, metal = []; i < LAYERS; i++) { var e = document.createElement('span'); e.className = 'dvh-app__metal' + (i < 1 || i > LAYERS - 2 ? ' is-rim' : ''); metal.push(phone.insertBefore(e, phone.firstChild)); }
-    var shade = $('.dvh-app__screen', app).appendChild(document.createElement('span')); shade.className = 'dvh-app__shade';
+    // `at` runs 0 to 1 while the logo becomes the icon, then on to 1 + MORE while the phone is there. TAIL: the second part's share of the section's height (home.css: 190 of 440vh).
+    var TAIL = 190 / 440, MORE = 1.25, SLIDE = [0, .22];
+    var STEPS = [0, .7], step = -1;   // where (in the second part) each of the app's screens comes up
+    // the phone's way in: it comes up from below lying nearly flat, then stands up while it moves to its place. LOW: how far below the middle of each picture
+    // the phone reaches, so it can be kept whole on the screen all the way.
+    var COME = [.02, .24], STAND = [.17, .5], stand = $('.dvh-app__stand', app), seq = new Seq(stand), LOW = stand.getAttribute('data-low').split(',').map(Number);
     // iPhone and iPad Safari cut pinned things off in a straight line above the address bar: the rising phone fades into the page there instead
     var dusk = pin.appendChild(document.createElement('span')); dusk.className = 'dvh-app__dusk';
     var data = null, pics = null, geo = null, at = -1, goal = 0, drawn = -1, running = false, lit = 0, FLARE = 620;   // lit: when the dot went on (0: it is off)
@@ -234,25 +233,28 @@
       }
       does.style.left = g.does.l + 'px'; does.style.top = g.does.t + 'px'; does.style.width = g.does.w + 'px';
       phone.style.height = ph + 'px'; phone.style.left = g.phone.l + 'px'; phone.style.top = g.phone.t + 'px';
-      metal.forEach(function (e, i) { e.style.transform = 'translateZ(' + (-.12 * pw * (i + .5) / LAYERS).toFixed(2) + 'px)'; });   // a real one is about an eighth as thick as it is wide
       g.phone.w = pw; g.phone.h = ph; g.H = P.height; head.style.transformOrigin = (ink.l + ink.r) / 2 - h.l + 'px 0'; g.top = top; g.wide = wide; return g;
     };
     // The logo starts in the middle of the screen; as the words come in below it, the icon rises to make room for them.
     var place = function (p, q) {
       if (!geo) geo = measure();
       var w = soft(part(WORDS, p)), up = !geo.wide,
-        m = soft(part(up ? [.02, .115] : SLIDE, q)), a = up ? soft(part([0, .075], q)) : m, v = function (n) { return n.toFixed(1); };
+        m = soft(part(up ? [.03, .19] : SLIDE, q)), a = up ? soft(part([0, .12], q)) : m, v = function (n) { return n.toFixed(1); };
       art.style.transform = 'translate(' + v(geo.art[0] * a) + 'px,' + v(geo.dy * (1 - soft(part(RISE, p))) + geo.art[1] * a) + 'px) scale(' + (1 + (geo.art[2] - 1) * a).toFixed(4) + ')';
       words.style.transform = 'translateY(' + v(28 * (1 - w)) + 'px)'; words.style.opacity = w.toFixed(3);
       head.style.transform = 'translate(' + v(geo.head[0] * m) + 'px,' + v(geo.head[1] * m) + 'px) scale(' + (1 + (geo.head[2] - 1) * m).toFixed(4) + ')';
-      say.style.transform = 'translate(' + v(geo.say[0] * m) + 'px,' + v(geo.say[1] * m) + 'px)'; say.style.opacity = (1 - part(up ? [0, .04] : [.01, .06], q)).toFixed(3);
-      var r = part(COME, q), s = soft(part(STAND, q)), lie = 1 - s, F = geo.phone; r = 1 - (1 - r) * (1 - r);
-      var x0 = geo.W / 2 - (F.l + F.w / 2), y0 = geo.H * (1.32 - .46 * r) - (F.t + F.h / 2);   // lying flat: near the middle of the screen (clear of the words on wide ones), from under its bottom edge up into view
-      phone.style.transform = s === 1 ? 'none' : 'translate(' + v(x0 * (geo.wide ? .55 * lie * lie : lie)) + 'px,' + v(y0 * lie) + 'px) perspective(' + v(F.h * 2.1) + 'px) scale(' + (1 + (BIG - 1) * lie).toFixed(4) + ') rotateX(' + (FLAT * lie).toFixed(2) + 'deg) rotateZ(' + ((geo.wide ? TURN : -TURN) * lie).toFixed(2) + 'deg)';
-      phone.classList.toggle('is-3d', s < 1); dusk.style.opacity = ios ? Math.min(1, lie * 7).toFixed(3) : 0; shade.style.opacity = (.8 * Math.pow(lie, 1.5)).toFixed(3); phone.style.visibility = q > 0 ? 'visible' : 'hidden';
+      say.style.transform = 'translate(' + v(geo.say[0] * m) + 'px,' + v(geo.say[1] * m) + 'px)'; 
+      var seen = 1 - part(up ? [0, .065] : [.01, .1], q); say.style.opacity = seen.toFixed(3); say.style.visibility = seen < .02 ? 'hidden' : '';   // switched off once faded: Chrome could leave a ghost of the letters behind
+      var r = part(COME, q), s = soft(part(STAND, q)), lie = 1 - s, F = geo.phone, all = F.h / .8117; r = 1 - (1 - r) * (1 - r);   // all: the side of the whole square picture
+      var big = geo.wide ? 1.35 : Math.min(1.4, geo.W * .92 / (all * .66)), k = 1 + (big - 1) * lie, i = s * (LOW.length - 1), a0 = LOW[Math.floor(i)], low = a0 + (LOW[Math.ceil(i)] - a0) * (i % 1);
+      var mid = F.t + F.h / 2, y = Math.min(geo.H * .8 * lie + mid * s, geo.H - 12 - low * all * k) + geo.H * .55 * (1 - r);
+      var dx = (geo.W / 2 + all * k * .05 - F.l - F.w / 2) * (geo.wide ? .06 : 1) * lie;
+      phone.style.transform = s === 1 ? 'none' : 'translate(' + v(dx) + 'px,' + v(y - mid) + 'px) scale(' + k.toFixed(4) + ')';
+      phone.classList.toggle('is-moving', s < 1); if (s < 1) seq.frame(Math.round(i));
+      dusk.style.opacity = ios ? (1 - r).toFixed(3) : 0; phone.style.visibility = q > 0 ? 'visible' : 'hidden'; stand.style.visibility = q > 0 ? '' : 'hidden';
       var n = 0; while (n + 1 < STEPS.length && q >= STEPS[n + 1]) n++;
       if (n !== step) { step = n; [].forEach.call(screens, function (e, i) { e.classList.toggle('is-on', i === n); }); }
-      does.classList.toggle('is-on', q >= .2);
+      does.classList.toggle('is-on', q >= .33);
     };
     var bar = function () { return parseFloat(getComputedStyle(pin).getPropertyValue('--ln')) || 0; };
     var where = function () { var r = app.getBoundingClientRect(), room = r.height - pin.offsetHeight; if (room <= 0) return 0; var tail = r.height * TAIL, y = bar() - r.top, p = y / (room - tail); return p <= 1 ? Math.max(0, p) : 1 + Math.min(1, (y - room + tail) / tail) * MORE; };
@@ -281,11 +283,11 @@
     document.addEventListener('scroll', tick, { passive: true, capture: true });
     window.addEventListener('resize', function () { if (!data) return; geo = null; size(); if (at >= 0) { drawn = -1; show(performance.now()); } tick(); });
     new IntersectionObserver(function (e, io) {
-      if (!e[0].isIntersecting) return; io.disconnect();
+      if (!e[0].isIntersecting) return; io.disconnect(); seq.onframe = function () { if (at > 1) { at -= 1e-6; tick(); } }; seq.fetch();
       Promise.all([fetch('/assets/home/morph.json?v=1').then(function (r) { return r.json(); }), load('/assets/dv-logo.svg?v=1'), load('/assets/home/app-icon-off.webp?v=1'), load('/assets/home/app-icon.webp?v=1')]).then(function (got) {
         if (!got[1] || !got[2] || !got[3]) throw 0;
         pics = got.slice(1); size(); data = got[0]; tick(); app.classList.add('is-live');
-      }).catch(function () { data = null; app.classList.remove('is-live'); app.classList.add('is-plain'); [art, words, head, say, phone].forEach(function (e) { e.style.cssText = ''; }); });
+      }).catch(function () { data = null; app.classList.remove('is-live'); app.classList.add('is-plain'); [art, words, head, say, phone, stand].forEach(function (e) { e.style.cssText = ''; }); phone.classList.remove('is-moving'); });
     }, { rootMargin: '150% 0px' }).observe(app);
   })();
 })();

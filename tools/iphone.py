@@ -1,0 +1,75 @@
+# The home page's iPhone standing up, frame by frame: blender -b <iPhone model>.blend --python tools/iphone.py -- <args>. The model is not in this repository. args: outdir size samples N i,i,...|a-b[:step]
+import bpy,sys,math,json,os
+from mathutils import Matrix,Vector
+out,size,samples,N,which=sys.argv[sys.argv.index('--')+1:]; size=int(size);samples=int(samples);N=int(N)
+if ',' in which or which.isdigit(): L=[int(x) for x in which.split(',')]
+else: r,_,st=which.partition(':');a,b=r.split('-');L=list(range(int(a),int(b)+1,int(st or 1)))
+D=bpy.data;S=bpy.context.scene;o=lambda n:D.objects[n]
+root=o('Iphone 17 Pro Max');C=Vector((-.00005,-.0008,.0001))
+# finish: silver aluminum
+def metal(m,col,met,ro):
+    nt=m.node_tree;b=next(x for x in nt.nodes if x.type=='BSDF_PRINCIPLED')
+    for k in('Base Color','Roughness'):
+        for l in list(b.inputs[k].links): nt.links.remove(l)
+    b.inputs['Base Color'].default_value=(*col,1);b.inputs['Metallic'].default_value=met;b.inputs['Roughness'].default_value=ro
+metal(D.materials['CosmicOrange_Kodak'],(.78,.785,.80),1,.3);metal(D.materials['CosmicOrange_Antenna'],(.5,.505,.52),0,.45);metal(D.materials['ControlGlass'],(.78,.785,.80),1,.3)
+for n in ('Camera Rings',):
+    nt=D.materials[n].node_tree;nt.nodes.clear();b=nt.nodes.new('ShaderNodeBsdfPrincipled');b.inputs['Base Color'].default_value=(.6,.6,.62,1);b.inputs['Metallic'].default_value=1;b.inputs['Roughness'].default_value=.3;q=nt.nodes.new('ShaderNodeOutputMaterial');nt.links.new(b.outputs[0],q.inputs[0])
+# display: the app, at its own exact colors
+sc=o('Screen');me=sc.data;uv=me.uv_layers.new(name='app');me.uv_layers.active=uv
+x0,x1,z0,z1=-.03655,.03647,-.0789,.07949
+for l in me.loops:
+    v=sc.matrix_world@me.vertices[l.vertex_index].co; uv.data[l.index].uv=((v.x-x0)/(x1-x0),(v.z-z0)/(z1-z0))
+m=D.materials.new('App');m.use_nodes=True;nt=m.node_tree;nt.nodes.clear();t=nt.nodes.new('ShaderNodeTexImage');t.image=D.images.load(os.path.abspath('shoot.png'));t.extension='EXTEND';u=nt.nodes.new('ShaderNodeUVMap');u.uv_map='app';e=nt.nodes.new('ShaderNodeEmission');q=nt.nodes.new('ShaderNodeOutputMaterial')
+nt.links.new(u.outputs[0],t.inputs[0]);nt.links.new(t.outputs[0],e.inputs[0]);nt.links.new(e.outputs[0],q.inputs[0]);sc.data.materials[0]=m
+for s in sc.material_slots: s.material=m
+def glass(m,base):   # base None: clear over the display; black: the bezel
+    nt=m.node_tree;nt.nodes.clear();f=nt.nodes.new('ShaderNodeFresnel');f.inputs[0].default_value=1.42;g=nt.nodes.new('ShaderNodeBsdfGlossy');g.inputs['Roughness'].default_value=.04
+    a=nt.nodes.new('ShaderNodeBsdfTransparent') if base is None else nt.nodes.new('ShaderNodeBsdfDiffuse')
+    if base is not None: a.inputs[0].default_value=(.001,.001,.001,1)
+    x=nt.nodes.new('ShaderNodeMixShader');q=nt.nodes.new('ShaderNodeOutputMaterial');bk=nt.nodes.new('ShaderNodeNewGeometry');mu=nt.nodes.new('ShaderNodeMath');mu.operation='SUBTRACT';mu.inputs[0].default_value=1;nt.links.new(bk.outputs['Backfacing'],mu.inputs[1]);mv=nt.nodes.new('ShaderNodeMath');mv.operation='MULTIPLY';nt.links.new(f.outputs[0],mv.inputs[0]);nt.links.new(mu.outputs[0],mv.inputs[1]);mw=nt.nodes.new('ShaderNodeMath');mw.operation='MULTIPLY';mw.inputs[1].default_value=0;nt.links.new(mv.outputs[0],mw.inputs[0]);nt.links.new(mw.outputs[0],x.inputs[0]);nt.links.new(a.outputs[0],x.inputs[1]);nt.links.new(g.outputs[0],x.inputs[2]);nt.links.new(x.outputs[0],q.inputs[0])
+glass(D.materials['Touch screen'],None);glass(D.materials['Screen black glossy part'],0)
+def plain(n,col,met,ro):
+    m=D.materials.new(n);m.use_nodes=True;b=next(x for x in m.node_tree.nodes if x.type=='BSDF_PRINCIPLED');b.inputs['Base Color'].default_value=(*col,1);b.inputs['Metallic'].default_value=met;b.inputs['Roughness'].default_value=ro;return m
+# front camera: nearly invisible in the black glass, no gray ring
+for n in ('Circle.009','Sphere.007'): o(n).hide_render=True
+lens=plain('front lens',(.002,.0025,.005),0,.12)
+for q in o('Sphere.006').material_slots: q.material=lens
+# USB-C: an open dark port with a thin tongue set back in it (the model had it filled)
+hole=plain('hole',(.004,.004,.004),0,.8);tongue=plain('tongue',(.03,.03,.032),0,.45);cu=o('Cube');cu.material_slots[2].material=hole;cu.material_slots[3].material=tongue
+me=cu.data;V={k for p in me.polygons if p.material_index==3 for k in p.vertices};W=cu.matrix_world;Wi=W.inverted();cs=[W@me.vertices[k].co for k in V];mid=(min(c.y for c in cs)+max(c.y for c in cs))/2;mx=(min(c.x for c in cs)+max(c.x for c in cs))/2;zf=min(c.z for c in cs)
+for k in V:
+    c=W@me.vertices[k].co; c.y=mid+(c.y-mid)*.42; c.x=mx+(c.x-mx)*.84; c.z=max(c.z,zf+.0008) if c.z<zf+.0009 else c.z; me.vertices[k].co=Wi@c
+# camera button: one color all along (half of it carried the antenna's plastic)
+for p in me.polygons:
+    c=W@p.center
+    if p.material_index==1 and c.x>.038 and -.045<c.z<-.005 and -.005<c.y<.001: p.material_index=4
+# round speaker holes and the two screws beside the port
+o('iphone 17 speakers').hide_render=True;screw=plain('screw',(.42,.42,.43),1,.35)
+def disc(x,r,z,m):
+    bpy.ops.mesh.primitive_circle_add(vertices=40,radius=r,fill_type='NGON',location=(x,-.0021,z));d=bpy.context.object;d.data.materials.append(m);mw_=d.matrix_world.copy();d.parent=root;d.matrix_parent_inverse=root.matrix_world.inverted()
+bpy.context.view_layer.update()
+for sgn in (-1,1):
+    for k in range(-3,4): disc(-.0003+sgn*.0139+k*.00165,.00056,-.0816,hole)
+    disc(-.0003+sgn*.0066,.00078,-.0816,screw);disc(-.0003+sgn*.0066,.00036,-.08162,hole)
+# light: the room is dark gray like the page, long soft boxes above and at both sides
+for x in D.objects:
+    if x.type=='LIGHT' or x.name.startswith('Card'): x.hide_render=True
+w=D.worlds.new('room');S.world=w;w.use_nodes=True;w.node_tree.nodes['Background'].inputs[0].default_value=(.03,.03,.032,1)
+def box(loc,aim,sx,sy,power):
+    l=D.lights.new('b','AREA');l.shape='RECTANGLE';l.size=sx;l.size_y=sy;l.energy=power;b=D.objects.new('b',l);S.collection.objects.link(b);b.location=loc;b.rotation_euler=(Vector(aim)-Vector(loc)).to_track_quat('-Z','Y').to_euler()
+box((.55,-.25,.05),(0,0,0),.16,.7,3.2);box((-.55,-.2,.1),(0,0,0),.12,.7,2.4);box((0,.25,.62),(0,0,0),.8,.10,2.6);box((.6,.45,.12),(0,0,0),.5,.5,.8);box((0,-.35,-.6),(0,0,0),.5,.06,.8)
+cd=D.cameras.new('c');cam=D.objects.new('c',cd);S.collection.objects.link(cam);S.camera=cam;PH=.16334;dist=2.1*PH;SPAN=1.24*PH
+cam.location=C+Vector((0,-dist,0));cam.rotation_euler=(math.pi/2,0,0);cd.sensor_width=36;cd.lens=36*dist/SPAN;cd.clip_start=.001
+R=S.render;R.engine='CYCLES';S.cycles.device='CPU';S.cycles.samples=samples;S.cycles.use_adaptive_sampling=True;S.cycles.adaptive_threshold=.02;S.cycles.use_denoising=True;S.cycles.transparent_max_bounces=16;S.cycles.max_bounces=6
+R.resolution_x=R.resolution_y=size;R.resolution_percentage=100;R.film_transparent=True;R.image_settings.file_format='PNG';R.image_settings.color_mode='RGBA';S.view_settings.view_transform='Standard';S.view_settings.look='None';S.view_settings.exposure=0;S.view_settings.gamma=1;R.use_compositing=False;R.use_sequencer=False;R.use_persistent_data=True
+R.use_motion_blur=False
+for c in D.cameras: c.dof.use_dof=False
+M0=root.matrix_world.copy();T=Matrix.Translation(C)
+from bpy_extras.object_utils import world_to_camera_view as w2c
+for i in L:
+    lie=1-i/(N-1); root.matrix_world=T@Matrix.Rotation(math.radians(-80*lie),4,'X')@Matrix.Rotation(math.radians(24*lie),4,'Y')@T.inverted()@M0
+    bpy.context.view_layer.update()
+    if i==N-1:
+        p=lambda x,z,y=-.00589:(lambda v:(v.x,1-v.y))(w2c(S,cam,Vector((x,y,z))));json.dump({'disp':[p(x0,z1),p(x1,z0)],'body':[p(-.0391,.08177,-.003),p(.039,-.08157,-.003)],'island':[p(-.0113,.0766),p(.0113,.0699)]},open(out+'/rect.json','w'))
+    R.filepath='%s/%03d.png'%(out,i);bpy.ops.render.render(write_still=True);print('DONE',i,flush=True)
