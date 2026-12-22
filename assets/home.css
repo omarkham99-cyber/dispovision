@@ -213,7 +213,7 @@ html body .dvh .dvh-end__price { margin: 18px 0 22px; font-size: clamp(18px, 1.6
 
 /* ---- the phone app: held on screen like the pull-apart lens while the scroll unfolds the logo into the app's icon, switches the red dot on, and
         brings in the words (home.js, tools/morph.py). Hidden box with visible contents, and .is-off: the same two Safari cures as the lens. ---- */
-.dvh-app { position: relative; height: 440vh; margin-top: calc(-1 * clamp(64px, 9vw, 130px) - 8vh); text-align: center; overflow: clip; }   /* takes back the film section's bottom space: the pinned screen has its own */
+.dvh-app { position: relative; height: 380vh; margin-top: calc(-1 * clamp(64px, 9vw, 130px) - 8vh); text-align: center; overflow: clip; }   /* takes back the film section's bottom space: the pinned screen has its own */
 .dvh-app__pin { position: sticky; top: var(--ln); height: calc(100vh - var(--ln)); height: calc(100svh - var(--ln)); display: flex; flex-direction: column; align-items: center; justify-content: center; visibility: hidden; }
 .dvh-app__pin > * { visibility: visible; will-change: transform; }
 .dvh-app__pin.is-off { position: absolute; top: auto; bottom: 0; left: 0; right: 0; }
@@ -235,9 +235,11 @@ html body .dvh .dvh-app .dvh-say { margin: clamp(14px, 2.4vw, 30px) auto 0 !impo
 .dvh-app__stand { visibility: hidden; }
 .dvh-app__phone.is-moving .dvh-app__stand { visibility: visible; }
 .dvh-app__phone.is-moving :is(.dvh-app__body, .dvh-app__screen) { visibility: hidden; }
-.dvh-app__screen { position: absolute; left: 2.865%; top: .98%; width: 94.29%; height: 97.79%; border-radius: 15.4% / 7.1%; overflow: hidden; background: #000; }
-.dvh-app__screen img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; opacity: 0; transition: opacity .3s ease; }
-.dvh-app__screen img.is-on { opacity: 1; }
+.dvh-app__screen { position: absolute; left: 2.865%; top: .98%; width: 94.29%; height: 97.79%; border-radius: 15.4% / 7.1%; overflow: hidden; isolation: isolate; background: #000; }
+.dvh-app__screen img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; }
+/* the roll comes in over the camera from the right and leaves the same way, on the app's own spring (App.swift: response 0.45, no overshoot) */
+.dvh-app__screen img + img { transform: translateX(101%); transition: transform .7s cubic-bezier(.2, .75, .25, 1); transition-timing-function: linear(0, 0.087, 0.256, 0.431, 0.582, 0.701, 0.791, 0.856, 0.902, 0.934, 0.956, 0.971, 0.981, 0.988, 0.992, 0.995, 0.997, 0.998, 0.999, 1, 1); will-change: transform; }
+.dvh-app__screen img + img.is-on { transform: none; }
 .dvh-app__dusk { position: absolute; left: 0; right: 0; top: calc(100dvh - var(--ln) - 24vh); height: 24vh; opacity: 0; pointer-events: none; background: linear-gradient(rgba(22, 22, 22, 0), rgba(22, 22, 22, .75) 60%, #161616 96%); }   /* iPhone and iPad only (home.js) */
 .dvh-app__does { margin-top: clamp(20px, 3vh, 32px); }
 .dvh-app.is-live .dvh-app__phone, .dvh-app.is-live .dvh-app__does { position: absolute; margin: 0; }

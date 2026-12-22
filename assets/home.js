@@ -167,18 +167,20 @@
   // ---------- the phone app: the DispoVision logo unfolds into the app's icon as the page scrolls ----------
   // The section holds on screen like the lens above. Each letter slides into its own stretch of the icon's outline (points from tools/morph.py),
   // the app's own icon takes over, the red dot switches on like a flash light (Owen 12-22: "turned on" once the shape is formed), and the words
-  // come in. Then the icon and the headline move left while a phone rises lying flat, stands up to face the page, and shows the app, screen by screen.
-  // Scrolling back up runs it the other way. With scripts off, or reduced motion, the icon, the words, and the phone are simply there.
+  // come in. A little further down the phone's entrance starts and plays by itself (Owen 12-22: "just be an animation trigger, not the animate on
+  // scroll"): the icon and the headline move left while a phone rises lying flat and stands up to face the page. Scrolling on changes the app's page.
+  // Scrolling back up sends the phone out again, then folds the icon back into the logo. With scripts off, or reduced motion, the icon, the words, and the phone are simply there.
   var app = $('.dvh-app');
   if (app && !still && window.fetch) (function () {
     var pin = $('.dvh-app__pin', app), art = $('.dvh-app__art', app), words = $('.dvh-app__words', app), cv = $('.dvh-app__cv', app), x = cv.getContext('2d');
     var head = $('.dvh-h', words), say = $('.dvh-say', words), does = $('.dvh-app__does', app), phone = $('.dvh-app__phone', app), screens = app.querySelectorAll('.dvh-app__screen img');
-    // `at` runs 0 to 1 while the logo becomes the icon, then on to 1 + MORE while the phone is there. TAIL: the second part's share of the section's height (home.css: 190 of 440vh).
-    var TAIL = 190 / 440, MORE = 1.25, SLIDE = [0, .22];
-    var STEPS = [0, .7], step = -1;   // where (in the second part) each of the app's screens comes up
+    // `at` runs 0 to 1 while the logo becomes the icon, then on to 2 while the phone is there. TAIL: the second part's share of the section's height (home.css: 130 of 380vh).
+    var TAIL = 130 / 380, IN = .15, STEPS = [0, .6], step = -1;   // IN: where in the second part the phone's entrance starts; STEPS: where each of the app's screens comes up
+    // The entrance runs on the clock. fly: how many milliseconds of it have played; HOLD: how long the first screen stays before the next may come; BACK: the way out is this much faster
+    var DUR = 2300, HOLD = 600, BACK = 2.4, fly = 0, want = false, asked = 0, loaded = false, last = 0, left = -1e4;   // left: when the roll last started sliding away; the phone waits for it
     // the phone's way in: it comes up from below lying nearly flat, then stands up while it moves to its place. LOW: how far below the middle of each picture
     // the phone reaches, so it can be kept whole on the screen all the way.
-    var COME = [.02, .24], STAND = [.17, .5], stand = $('.dvh-app__stand', app), seq = new Seq(stand), LOW = stand.getAttribute('data-low').split(',').map(Number);
+    var SLIDE = [0, .44], COME = [.04, .48], STAND = [.34, 1], stand = $('.dvh-app__stand', app), seq = new Seq(stand), LOW = stand.getAttribute('data-low').split(',').map(Number);
     // iPhone and iPad Safari cut pinned things off in a straight line above the address bar: the rising phone fades into the page there instead
     var dusk = pin.appendChild(document.createElement('span')); dusk.className = 'dvh-app__dusk';
     var data = null, pics = null, geo = null, at = -1, goal = 0, drawn = -1, running = false, lit = 0, FLARE = 620;   // lit: when the dot went on (0: it is off)
@@ -235,16 +237,16 @@
       phone.style.height = ph + 'px'; phone.style.left = g.phone.l + 'px'; phone.style.top = g.phone.t + 'px';
       g.phone.w = pw; g.phone.h = ph; g.H = P.height; head.style.transformOrigin = (ink.l + ink.r) / 2 - h.l + 'px 0'; g.top = top; g.wide = wide; return g;
     };
-    // The logo starts in the middle of the screen; as the words come in below it, the icon rises to make room for them.
+    // The logo starts in the middle of the screen; as the words come in below it, the icon rises to make room for them. p: the scroll, q: the phone's entrance, both 0 to 1.
     var place = function (p, q) {
       if (!geo) geo = measure();
       var w = soft(part(WORDS, p)), up = !geo.wide,
-        m = soft(part(up ? [.03, .19] : SLIDE, q)), a = up ? soft(part([0, .12], q)) : m, v = function (n) { return n.toFixed(1); };
+        m = soft(part(up ? [.06, .38] : SLIDE, q)), a = up ? soft(part([0, .24], q)) : m, v = function (n) { return n.toFixed(1); };
       art.style.transform = 'translate(' + v(geo.art[0] * a) + 'px,' + v(geo.dy * (1 - soft(part(RISE, p))) + geo.art[1] * a) + 'px) scale(' + (1 + (geo.art[2] - 1) * a).toFixed(4) + ')';
       words.style.transform = 'translateY(' + v(28 * (1 - w)) + 'px)'; words.style.opacity = w.toFixed(3);
       head.style.transform = 'translate(' + v(geo.head[0] * m) + 'px,' + v(geo.head[1] * m) + 'px) scale(' + (1 + (geo.head[2] - 1) * m).toFixed(4) + ')';
       say.style.transform = 'translate(' + v(geo.say[0] * m) + 'px,' + v(geo.say[1] * m) + 'px)'; 
-      var seen = 1 - part(up ? [0, .065] : [.01, .1], q); say.style.opacity = seen.toFixed(3); say.style.visibility = seen < .02 ? 'hidden' : '';   // switched off once faded: Chrome could leave a ghost of the letters behind
+      var seen = 1 - part(up ? [0, .13] : [.02, .2], q); say.style.opacity = seen.toFixed(3); say.style.visibility = seen < .02 ? 'hidden' : '';   // switched off once faded: Chrome could leave a ghost of the letters behind
       var r = part(COME, q), s = soft(part(STAND, q)), lie = 1 - s, F = geo.phone, all = F.h / .8117; r = 1 - (1 - r) * (1 - r);   // all: the side of the whole square picture
       var big = geo.wide ? 1.35 : Math.min(1.4, geo.W * .92 / (all * .66)), k = 1 + (big - 1) * lie, i = s * (LOW.length - 1), a0 = LOW[Math.floor(i)], low = a0 + (LOW[Math.ceil(i)] - a0) * (i % 1);
       var mid = F.t + F.h / 2, y = Math.min(geo.H * .8 * lie + mid * s, geo.H - 12 - low * all * k) + geo.H * .55 * (1 - r);
@@ -252,24 +254,28 @@
       phone.style.transform = s === 1 ? 'none' : 'translate(' + v(dx) + 'px,' + v(y - mid) + 'px) scale(' + k.toFixed(4) + ')';
       phone.classList.toggle('is-moving', s < 1); if (s < 1) seq.frame(Math.round(i));
       dusk.style.opacity = ios ? (1 - r).toFixed(3) : 0; phone.style.visibility = q > 0 ? 'visible' : 'hidden'; stand.style.visibility = q > 0 ? '' : 'hidden';
-      var n = 0; while (n + 1 < STEPS.length && q >= STEPS[n + 1]) n++;
-      if (n !== step) { step = n; [].forEach.call(screens, function (e, i) { e.classList.toggle('is-on', i === n); }); }
-      does.classList.toggle('is-on', q >= .33);
+      var n = 0; while (n + 1 < STEPS.length && fly >= DUR + HOLD && at >= 1 + STEPS[n + 1]) n++;
+      if (n !== step) { if (n < step) left = performance.now(); step = n; [].forEach.call(screens, function (e, i) { e.classList.toggle('is-on', i === n); }); }
+      does.classList.toggle('is-on', q >= .66);
     };
     var bar = function () { return parseFloat(getComputedStyle(pin).getPropertyValue('--ln')) || 0; };
-    var where = function () { var r = app.getBoundingClientRect(), room = r.height - pin.offsetHeight; if (room <= 0) return 0; var tail = r.height * TAIL, y = bar() - r.top, p = y / (room - tail); return p <= 1 ? Math.max(0, p) : 1 + Math.min(1, (y - room + tail) / tail) * MORE; };
+    var where = function () { var r = app.getBoundingClientRect(), room = r.height - pin.offsetHeight; if (room <= 0) return 0; var tail = r.height * TAIL, y = bar() - r.top, p = y / (room - tail); return p <= 1 ? Math.max(0, p) : 1 + Math.min(1, (y - room + tail) / tail); };
     var show = function (now, first) {
       if (at >= ON && !lit) lit = first ? -FLARE : now; else if (at < ON) lit = 0;   // opened with the section already past this point: the dot is on, without the flare
       if (at < 1 || drawn !== 1 || now - lit < FLARE + 50) draw(drawn = Math.min(1, at), now);   // the icon is finished once the phone comes in
-      place(Math.min(1, at), Math.max(0, (at - 1) / MORE));
+      place(Math.min(1, at), 1 - Math.pow(1 - Math.min(1, fly / DUR), 1.7));   // quick in, then it settles
     };
     var paint = function () {
       if (!data) return; goal = where();
-      if (at < 0) { at = goal; app.classList.add('is-live'); show(performance.now(), true); return; }
-      if (running || (at === goal && !(lit && performance.now() - lit < FLARE))) return; running = true;
+      if (at < 0) { at = goal; want = at >= 1 + IN; fly = want ? DUR + HOLD : 0; app.classList.add('is-live'); show(performance.now(), true); return; }   // opened below this point: the phone is already there
+      if (running || (at === goal && !(lit && performance.now() - lit < FLARE))) return; running = true; last = performance.now();
       requestAnimationFrame(function step(now) {
-        var d = goal - at; at = Math.abs(d) < .0008 ? goal : at + d * .22; show(now);   // glides to where the scroll is, like the lens
-        if (at !== goal || (lit && now - lit < FLARE)) requestAnimationFrame(step); else running = false;
+        var to = fly && goal < 1 ? 1 : goal, d = to - at, gone = Math.max(0, Math.min(50, now - last)); last = now;   // on the way back up the icon waits until the phone has left
+        at = Math.abs(d) < .0008 ? to : at + d * .22;   // glides to where the scroll is, like the lens
+        if (at >= 1 + IN) { if (!want) { want = true; asked = now; } } else if (at < 1 + IN - .08) want = false;
+        if (!want) { if (now - left > 600) fly = Math.max(0, Math.min(fly, DUR) - gone * BACK); } else if (fly || loaded || now - asked > 2500) fly = Math.min(DUR + HOLD, fly + gone);   // starts once its pictures are here
+        show(now);
+        if (at !== goal || (lit && now - lit < FLARE) || fly !== (want ? DUR + HOLD : 0)) requestAnimationFrame(step); else running = false;
       });
     };
     // iPhone and iPad Safari: taken off its pin once it has let go, so the icon passes under the clock whole (see the lens above)
@@ -283,7 +289,7 @@
     document.addEventListener('scroll', tick, { passive: true, capture: true });
     window.addEventListener('resize', function () { if (!data) return; geo = null; size(); if (at >= 0) { drawn = -1; show(performance.now()); } tick(); });
     new IntersectionObserver(function (e, io) {
-      if (!e[0].isIntersecting) return; io.disconnect(); seq.onframe = function () { if (at > 1) { at -= 1e-6; tick(); } }; seq.fetch();
+      if (!e[0].isIntersecting) return; io.disconnect(); seq.fetch().then(function () { loaded = true; });
       Promise.all([fetch('/assets/home/morph.json?v=1').then(function (r) { return r.json(); }), load('/assets/dv-logo.svg?v=1'), load('/assets/home/app-icon-off.webp?v=1'), load('/assets/home/app-icon.webp?v=1')]).then(function (got) {
         if (!got[1] || !got[2] || !got[3]) throw 0;
         pics = got.slice(1); size(); data = got[0]; tick(); app.classList.add('is-live');
