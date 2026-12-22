@@ -66,6 +66,20 @@ bm.materials.append(hole);pb=D.objects.new('port',bm);S.collection.objects.link(
 cv=D.curves.new('edge','CURVE');cv.dimensions='3D';cv.bevel_depth=.00005;cv.bevel_resolution=3;sp=cv.splines.new('POLY');sp.points.add(n-1);sp.use_cyclic_u=True
 for q,(x,y),z in zip(sp.points,out_,oz): q.co=(px+x,py+y,z-.00001,1)
 cv.materials.append(plain('port edge',(.7,.705,.72),1,.22));eb=D.objects.new('edge',cv);S.collection.objects.link(eb);eb.parent=root;eb.matrix_parent_inverse=root.matrix_world.inverted()
+# Camera Control: on the real phone its face is level with the frame. The model sinks it .36 mm into a pocket, so a patch of the frame's own metal
+# closes the pocket, level with the side, and a hairline seam draws the button on it.
+R=(-.0396,-.0207,-.00405,-.00035)   # z from, z to, y from, y to: just past the pocket's sloped edge
+def pill(g,n=28):
+    r=(R[3]-R[2])/2-g;cy=(R[2]+R[3])/2;z0,z1=R[0]+g+r,R[1]-g-r
+    return [(cy+r*math.cos(t),z1+r*math.sin(t)) for t in [math.pi*i/n for i in range(n+1)]]+[(cy+r*math.cos(t),z0+r*math.sin(t)) for t in [math.pi+math.pi*i/n for i in range(n+1)]]
+bpy.context.view_layer.update();dg=bpy.context.evaluated_depsgraph_get()
+def side(y,z): return S.ray_cast(dg,Vector((.2,y,z)),Vector((-1,0,0)))[1].x
+ring=pill(0);fx=max(side(y,z) for y,z in ring);print('BUTTON face',fx,'edge',min(side(y,z) for y,z in ring))
+inner=pill(.00006);n=len(ring);bt=D.meshes.new('cc');bt.from_pydata([(fx,y,z) for y,z in inner]+[(fx-.00008,y,z) for y,z in ring],[],[tuple(range(n))]+[(i,(i+1)%n,n+(i+1)%n,n+i) for i in range(n)])
+bt.materials.append(D.materials['CosmicOrange_Kodak']);bo=D.objects.new('cc',bt);sm=D.curves.new('ccseam','CURVE');sm.dimensions='3D';sm.bevel_depth=.00004;sp=sm.splines.new('POLY');sp.points.add(n-1);sp.use_cyclic_u=True
+for q,(y,z) in zip(sp.points,pill(.00034)): q.co=(fx,y,z,1)
+sm.materials.append(plain('cc seam',(.05,.05,.052),0,.6))
+for b in (bo,D.objects.new('ccseam',sm)): S.collection.objects.link(b);b.parent=root;b.matrix_parent_inverse=root.matrix_world.inverted()
 # light: the room is dark gray like the page, long soft boxes above and at both sides
 for x in D.objects:
     if x.type=='LIGHT' or x.name.startswith('Card'): x.hide_render=True

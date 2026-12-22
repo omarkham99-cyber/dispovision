@@ -128,9 +128,9 @@ function mirror(html, {title, canonical, at}) {
   if (!html.includes('</head>')) throw new Error('no </head>');
   html = html.replace('</head>', '<meta name="color-scheme" content="dark"><meta name="theme-color" content="#161616"><link rel="stylesheet" href="/assets/dark.css?v=' + STAMP + '"><link rel="stylesheet" href="/assets/home.css?v=' + STAMP + '">'
     + (at === 'home' ? '' : '<link rel="stylesheet" href="/assets/pages.css?v=' + STAMP + '">') + '<script defer src="/assets/bar.js?v=' + STAMP + '"></script>\n</head>');   // home.css: the bar, the lettering, the buttons (and the home page's sections); pages.css: the other pages
-  // 3e. the browser tab icon is this site's own mark (white on black), in place of the store's C
+  // 3e. the browser tab icon is this site's own mark (white on black), in place of the store's C. The black follows the logo's shape: Safari puts a white border around an icon that is a dark square
   if (!/<link rel="shortcut icon"[^>]*>/.test(html)) throw new Error('no tab icon link');
-  html = html.replace(/<link rel="shortcut icon"[^>]*>/, '<link rel="icon" type="image/png" sizes="32x32" href="/assets/dv-icon-32.png?v=2"><link rel="icon" type="image/png" sizes="192x192" href="/assets/dv-icon-192.png?v=2"><link rel="apple-touch-icon" href="/assets/dv-touch-icon.png?v=2">');
+  html = html.replace(/<link rel="shortcut icon"[^>]*>/, '<link rel="icon" type="image/png" sizes="32x32" href="/assets/dv-icon-32.png?v=3"><link rel="icon" type="image/png" sizes="192x192" href="/assets/dv-icon-192.png?v=3"><link rel="apple-touch-icon" href="/assets/dv-touch-icon.png?v=2">');
   // 4. this page's own name and address
   html = html.replace(/<title>[\s\S]*?<\/title>/, '<title>' + title + '</title>')
              .replace(/<link rel="canonical"[^>]*>/, '<link rel="canonical" href="' + canonical + '">')

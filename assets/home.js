@@ -174,10 +174,10 @@
   if (app && !still && window.fetch) (function () {
     var pin = $('.dvh-app__pin', app), art = $('.dvh-app__art', app), words = $('.dvh-app__words', app), cv = $('.dvh-app__cv', app), x = cv.getContext('2d');
     var head = $('.dvh-h', words), say = $('.dvh-say', words), does = $('.dvh-app__does', app), phone = $('.dvh-app__phone', app), screens = app.querySelectorAll('.dvh-app__screen img');
-    // `at` runs 0 to 1 while the logo becomes the icon, then on to 2 while the phone is there. TAIL: the second part's share of the section's height (home.css: 130 of 380vh).
-    var TAIL = 130 / 380, IN = .15, STEPS = [0, .6], step = -1;   // IN: where in the second part the phone's entrance starts; STEPS: where each of the app's screens comes up
+    // `at` runs 0 to 1 while the logo becomes the icon, then on to 2 while the phone is there. TAIL: the second part's share of the section's height (home.css: 170 of 420vh).
+    var TAIL = 170 / 420, IN = .12, STEPS = [0, .6], step = -1;   // IN: where in the second part the phone's entrance starts; STEPS: where each of the app's screens comes up
     // The entrance runs on the clock. fly: how many milliseconds of it have played; HOLD: how long the first screen stays before the next may come; BACK: the way out is this much faster
-    var DUR = 2300, HOLD = 600, BACK = 2.4, fly = 0, want = false, asked = 0, loaded = false, last = 0, left = -1e4;   // left: when the roll last started sliding away; the phone waits for it
+    var DUR = 2300, HOLD = 600, BACK = 2.4, fly = 0, want = false, asked = 0, loaded = false, last = 0, drew = -1, left = -1e4;   // left: when the roll last started sliding away; the phone waits for it
     // the phone's way in: it comes up from below lying nearly flat, then stands up while it moves to its place. LOW: how far below the middle of each picture
     // the phone reaches, so it can be kept whole on the screen all the way.
     var SLIDE = [0, .44], COME = [.04, .48], STAND = [.34, 1], stand = $('.dvh-app__stand', app), seq = new Seq(stand), LOW = stand.getAttribute('data-low').split(',').map(Number);
@@ -252,7 +252,7 @@
       var mid = F.t + F.h / 2, y = Math.min(geo.H * .8 * lie + mid * s, geo.H - 12 - low * all * k) + geo.H * .55 * (1 - r);
       var dx = (geo.W / 2 + all * k * .05 - F.l - F.w / 2) * (geo.wide ? .06 : 1) * lie;
       phone.style.transform = s === 1 ? 'none' : 'translate(' + v(dx) + 'px,' + v(y - mid) + 'px) scale(' + k.toFixed(4) + ')';
-      phone.classList.toggle('is-moving', s < 1); if (s < 1) seq.frame(Math.round(i));
+      phone.classList.toggle('is-moving', s < 1); i = Math.round(i); if (q && i !== drew) drew = seq.frame(i) && loaded ? i : -1;   // the last frame stays under the still picture: Safari showed the page through for a moment while it swapped them
       dusk.style.opacity = ios ? (1 - r).toFixed(3) : 0; phone.style.visibility = q > 0 ? 'visible' : 'hidden'; stand.style.visibility = q > 0 ? '' : 'hidden';
       var n = 0; while (n + 1 < STEPS.length && fly >= DUR + HOLD && at >= 1 + STEPS[n + 1]) n++;
       if (n !== step) { if (n < step) left = performance.now(); step = n; [].forEach.call(screens, function (e, i) { e.classList.toggle('is-on', i === n); }); }
