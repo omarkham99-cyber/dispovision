@@ -27,4 +27,16 @@
     document.addEventListener('scroll', onBar, { passive: true, capture: true });   // the theme scrolls the body
     bar.addEventListener('focusin', function () { bar.classList.remove('is-away'); });
   }
+
+  // ---------- the footer waits until the page is nearly over ----------
+  // It is pinned behind the whole page and uncovered at the end. During a fast scroll a browser can be a moment late painting the page, and the
+  // footer showed through the gap in the middle of the page, so it is not drawn at all until the end is about a screen away.
+  var foot = $('.shopify-section-group-footer-group');
+  if (foot) {
+    var onFoot = function () {
+      var b = document.body, e = document.documentElement, left = Math.max(b.scrollHeight - b.clientHeight - b.scrollTop, e.scrollHeight - window.innerHeight - (window.scrollY || 0));
+      foot.classList.toggle('is-waiting', left > foot.offsetHeight + window.innerHeight);
+    };
+    document.addEventListener('scroll', onFoot, { passive: true, capture: true }); window.addEventListener('resize', onFoot); window.addEventListener('load', onFoot); onFoot();
+  }
 })();

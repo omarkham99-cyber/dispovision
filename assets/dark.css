@@ -56,6 +56,7 @@ html body .btn-outline, html body .btn-underline { color: var(--dv-fg) !importan
 html body .shopify-section:not(#_), html body [id^="shopify-section-"]:not(#_) { background-color: var(--dv-bg) !important; }
 html body header:not(#_), html body .site-header:not(#_), html body .shopify-section-group-header-group:not(#_) { background-color: var(--dv-bg) !important; }
 html body [id*="__footer"]:not(#_), html body footer.site-footer:not(#_) { background-color: #0e0e0e !important; }
+html body .shopify-section-group-footer-group.is-waiting { opacity: 0; }   /* bar.js: until the page is nearly over */
 html body .site-header__cart-indicator { background: var(--dv-fg) !important; color: #000 !important; }
 
 /* color circles: a light edge so the black one shows on the dark page, and the picked one gets a white ring */
