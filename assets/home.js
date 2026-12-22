@@ -167,11 +167,16 @@
   // ---------- the phone app: the DispoVision logo unfolds into the app's icon as the page scrolls ----------
   // The section holds on screen like the lens above. Each letter slides into its own stretch of the icon's outline (points from tools/morph.py),
   // the app's own icon takes over, the red dot switches on like a flash light (Owen 12-22: "turned on" once the shape is formed), and the words
-  // come in. Scrolling back up runs it the other way. With scripts off, or reduced motion, the icon and the words are simply there.
+  // come in. Then the icon and the headline move left, a phone comes in from the right, and its screens step through what the app does.
+  // Scrolling back up runs it the other way. With scripts off, or reduced motion, the icon, the words, and the phone are simply there.
   var app = $('.dvh-app');
   if (app && !still && window.fetch) (function () {
     var pin = $('.dvh-app__pin', app), art = $('.dvh-app__art', app), words = $('.dvh-app__words', app), cv = $('.dvh-app__cv', app), x = cv.getContext('2d');
-    var data = null, pics = null, geo = null, at = -1, goal = 0, running = false, lit = 0, FLARE = 620;   // lit: when the dot went on (0: it is off)
+    var head = $('.dvh-h', words), say = $('.dvh-say', words), does = $('.dvh-app__does', app), phone = $('.dvh-app__phone', app), lines = does.children, screens = $('.dvh-app__screen', app).children;
+    // `at` runs 0 to 1 while the logo becomes the icon, then on to 1 + MORE while the phone is there. TAIL: the second part's share of the section's height (home.css: 260 of 510vh).
+    var TAIL = 260 / 510, MORE = 1.7, SLIDE = [0, .15];
+    var STEPS = [[0, -1, 0], [.14, 0, 0], [.23, 0, 1], [.4, 1, 2], [.49, 1, 3], [.57, 1, 4], [.67, 2, 5], [.83, 3, 6]], step = -1;   // from (of the second part), which line, which screen
+    var data = null, pics = null, geo = null, at = -1, goal = 0, drawn = -1, running = false, lit = 0, FLARE = 620;   // lit: when the dot went on (0: it is off)
     // where along the scroll (0 to 1) each part starts and ends
     var MORPH = [.06, .56], TILE = [.3, .54], GRAIN = [.56, .62], ON = .68, RISE = [.7, .88], WORDS = [.76, .92];
     var part = function (r, p) { var v = (p - r[0]) / (r[1] - r[0]); return v < 0 ? 0 : v > 1 ? 1 : v; }, soft = function (v) { return v * v * (3 - 2 * v); };
@@ -198,22 +203,56 @@
         x.save(); tile(); x.clip(); x.fillStyle = g; x.fillRect(0, 0, 1024, 1024); x.restore();
       }
     };
+    // Where everything stands, measured once per size: in the middle first, then beside the phone (wide screens) or in a row above it (upright ones).
+    var measure = function () {
+      [art, words, head, say].forEach(function (e) { e.style.transform = ''; });
+      var P = pin.getBoundingClientRect(), box = function (e) { var r = e.getBoundingClientRect(); return { l: r.left - P.left, t: r.top - P.top, w: r.width, h: r.height }; };
+      var pics = head.querySelectorAll('img'), one = box(pics[0]), two = box(pics[pics.length - 1]), ink = { l: Math.min(one.l, two.l), r: Math.max(one.l + one.w, two.l + two.w) }, a = box(art), h = box(head), t = box(say);
+      var g = { dy: P.height / 2 - (a.t + a.h / 2), W: P.width }, wide = P.width >= 700 && window.innerWidth >= window.innerHeight, w = ink.r - ink.l, ph, pw, k, top;
+      if (wide) {
+        var room = Math.min(1180, P.width - 44), col = room / 2 - 24, dx = -room / 4;
+        k = Math.min(1, col / w); var lost = h.h * (1 - k) / 2;
+        g.art = [dx, lost, 1]; g.head = [dx, lost, k]; g.say = [dx, -lost];
+        g.does = { l: P.width / 2 + dx - col / 2, t: t.t - lost, w: col };
+        ph = Math.min(P.height - 48, 760); pw = ph * 1266 / 2682;
+        g.phone = { l: P.width / 2 + room / 4 - pw / 2, t: (P.height - ph) / 2 }; top = Math.min(g.phone.t, a.t);
+      } else {
+        var s = Math.max(52, Math.min(92, P.width * .14)), gap = s * .26, y = 12; k = Math.min(1, (P.width - 44 - s - gap) / w);
+        var left = (P.width - s - gap - w * k) / 2, row = Math.max(s, h.h * k);
+        g.art = [left + s / 2 - (a.l + a.w / 2), y + row / 2 - (a.t + a.h / 2), s / a.w];
+        g.head = [left + s + gap + w * k / 2 - (ink.l + ink.r) / 2, y + row / 2 - h.h * k / 2 - h.t, k];
+        g.does = { l: 22, t: y + row + 14, w: P.width - 44 }; g.say = [0, g.does.t - t.t];
+        does.style.width = g.does.w + 'px'; var th = does.offsetHeight;
+        ph = P.height - g.does.t - th - 14 - 18; pw = ph * 1266 / 2682;
+        g.phone = { l: (P.width - pw) / 2, t: g.does.t + th + 14 }; top = y;
+      }
+      does.style.left = g.does.l + 'px'; does.style.top = g.does.t + 'px'; does.style.width = g.does.w + 'px';
+      phone.style.height = ph + 'px'; phone.style.left = g.phone.l + 'px'; phone.style.top = g.phone.t + 'px';
+      head.style.transformOrigin = (ink.l + ink.r) / 2 - h.l + 'px 0'; g.top = top; g.wide = wide; return g;
+    };
     // The logo starts in the middle of the screen; as the words come in below it, the icon rises to make room for them.
-    var place = function (p) {
-      if (!geo) { art.style.transform = words.style.transform = ''; geo = { dy: pin.offsetHeight / 2 - (art.offsetTop + art.offsetHeight / 2), top: art.offsetTop }; }
-      var w = soft(part(WORDS, p));
-      art.style.transform = 'translateY(' + (geo.dy * (1 - soft(part(RISE, p)))).toFixed(1) + 'px)';
-      words.style.transform = 'translateY(' + (28 * (1 - w)).toFixed(1) + 'px)'; words.style.opacity = w.toFixed(3);
+    var place = function (p, q) {
+      if (!geo) geo = measure();
+      var w = soft(part(WORDS, p)), up = !geo.wide,
+        m = soft(part(up ? [.02, .115] : SLIDE, q)), a = up ? soft(part([0, .075], q)) : m, f = soft(part(up ? [.055, .165] : SLIDE, q)), v = function (n) { return n.toFixed(1); };
+      art.style.transform = 'translate(' + v(geo.art[0] * a) + 'px,' + v(geo.dy * (1 - soft(part(RISE, p))) + geo.art[1] * a) + 'px) scale(' + (1 + (geo.art[2] - 1) * a).toFixed(4) + ')';
+      words.style.transform = 'translateY(' + v(28 * (1 - w)) + 'px)'; words.style.opacity = w.toFixed(3);
+      head.style.transform = 'translate(' + v(geo.head[0] * m) + 'px,' + v(geo.head[1] * m) + 'px) scale(' + (1 + (geo.head[2] - 1) * m).toFixed(4) + ')';
+      say.style.transform = 'translate(' + v(geo.say[0] * m) + 'px,' + v(geo.say[1] * m) + 'px)'; say.style.opacity = (1 - part(up ? [0, .04] : [.08, .14], q)).toFixed(3);
+      phone.style.transform = 'translateX(' + v((geo.W - geo.phone.l + 12) * (1 - f)) + 'px)'; phone.style.visibility = q > 0 ? 'visible' : 'hidden';
+      var n = 0; while (n + 1 < STEPS.length && q >= STEPS[n + 1][0]) n++;
+      if (n !== step) { step = n; [].forEach.call(lines, function (e, i) { e.classList.toggle('is-on', i === STEPS[n][1]); }); [].forEach.call(screens, function (e, i) { e.classList.toggle('is-on', i === STEPS[n][2]); }); }
     };
     var bar = function () { return parseFloat(getComputedStyle(pin).getPropertyValue('--ln')) || 0; };
-    var where = function () { var r = app.getBoundingClientRect(), room = r.height - pin.offsetHeight; return room > 0 ? Math.max(0, Math.min(1, (bar() - r.top) / room)) : 0; };
+    var where = function () { var r = app.getBoundingClientRect(), room = r.height - pin.offsetHeight; if (room <= 0) return 0; var tail = r.height * TAIL, y = bar() - r.top, p = y / (room - tail); return p <= 1 ? Math.max(0, p) : 1 + Math.min(1, (y - room + tail) / tail) * MORE; };
     var show = function (now, first) {
       if (at >= ON && !lit) lit = first ? -FLARE : now; else if (at < ON) lit = 0;   // opened with the section already past this point: the dot is on, without the flare
-      draw(at, now); place(at);
+      if (at < 1 || drawn !== 1 || now - lit < FLARE + 50) draw(drawn = Math.min(1, at), now);   // the icon is finished once the phone comes in
+      place(Math.min(1, at), Math.max(0, (at - 1) / MORE));
     };
     var paint = function () {
       if (!data) return; goal = where();
-      if (at < 0) { at = goal; show(performance.now(), true); return; }
+      if (at < 0) { at = goal; app.classList.add('is-live'); show(performance.now(), true); return; }
       if (running || (at === goal && !(lit && performance.now() - lit < FLARE))) return; running = true;
       requestAnimationFrame(function step(now) {
         var d = goal - at; at = Math.abs(d) < .0008 ? goal : at + d * .22; show(now);   // glides to where the scroll is, like the lens
@@ -229,13 +268,13 @@
     };
     var tick = function () { if (ios) unpin(); paint(); };
     document.addEventListener('scroll', tick, { passive: true, capture: true });
-    window.addEventListener('resize', function () { if (!data) return; geo = null; size(); if (at >= 0) { draw(at, performance.now()); place(at); } tick(); });
+    window.addEventListener('resize', function () { if (!data) return; geo = null; size(); if (at >= 0) { drawn = -1; show(performance.now()); } tick(); });
     new IntersectionObserver(function (e, io) {
       if (!e[0].isIntersecting) return; io.disconnect();
       Promise.all([fetch('/assets/home/morph.json?v=1').then(function (r) { return r.json(); }), load('/assets/dv-logo.svg?v=1'), load('/assets/home/app-icon-off.webp?v=1'), load('/assets/home/app-icon.webp?v=1')]).then(function (got) {
         if (!got[1] || !got[2] || !got[3]) throw 0;
         pics = got.slice(1); size(); data = got[0]; tick(); app.classList.add('is-live');
-      }).catch(function () { data = null; app.classList.remove('is-live'); app.classList.add('is-plain'); words.style.opacity = art.style.transform = ''; });
+      }).catch(function () { data = null; app.classList.remove('is-live'); app.classList.add('is-plain'); [art, words, head, say, phone].forEach(function (e) { e.style.cssText = ''; }); });
     }, { rootMargin: '150% 0px' }).observe(app);
   })();
 })();
