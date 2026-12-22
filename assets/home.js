@@ -164,53 +164,78 @@
     }, { rootMargin: '100% 0px' }).observe(stage);
   });
 
-  // ---------- the phone app: the DispoVision logo unfolds into the app's icon ----------
-  // Each letter slides into its own stretch of the icon's outline (points from tools/morph.py), the app's own icon takes over, the red dot
-  // switches on like a flash light (Owen 12-22), and then the words come in. It plays each time the section is scrolled to. With scripts off,
-  // or reduced motion, the icon and the words are simply there.
+  // ---------- the phone app: the DispoVision logo unfolds into the app's icon as the page scrolls ----------
+  // The section holds on screen like the lens above. Each letter slides into its own stretch of the icon's outline (points from tools/morph.py),
+  // the app's own icon takes over, the red dot switches on like a flash light (Owen 12-22: "turned on" once the shape is formed), and the words
+  // come in. Scrolling back up runs it the other way. With scripts off, or reduced motion, the icon and the words are simply there.
   var app = $('.dvh-app');
   if (app && !still && window.fetch) (function () {
-    var art = $('.dvh-app__art', app), cv = $('.dvh-app__cv', app), x = cv.getContext('2d'), data = null, pics = null, raf = 0, began = 0;
-    var HOLD = 650, MORPH = 1250, SETTLE = 260, DARK = 380, FLARE = 620;   // logo at rest, letters moving, chalk grain coming in, icon with the dot off, the dot's flare
-    var LIT = HOLD + MORPH + SETTLE + DARK, unit = function (v) { return v < 0 ? 0 : v > 1 ? 1 : v; }, ease = function (v) { return v < .5 ? 4 * v * v * v : 1 - Math.pow(-2 * v + 2, 3) / 2; };
-    var size = function () { var w = Math.round(art.clientWidth * Math.min(3, window.devicePixelRatio || 1)); if (cv.width !== w) cv.width = cv.height = w; };
+    var pin = $('.dvh-app__pin', app), art = $('.dvh-app__art', app), words = $('.dvh-app__words', app), cv = $('.dvh-app__cv', app), x = cv.getContext('2d');
+    var data = null, pics = null, geo = null, at = -1, goal = 0, running = false, lit = 0, FLARE = 620;   // lit: when the dot went on (0: it is off)
+    // where along the scroll (0 to 1) each part starts and ends
+    var MORPH = [.06, .56], TILE = [.3, .54], GRAIN = [.56, .62], ON = .68, RISE = [.7, .88], WORDS = [.76, .92];
+    var part = function (r, p) { var v = (p - r[0]) / (r[1] - r[0]); return v < 0 ? 0 : v > 1 ? 1 : v; }, soft = function (v) { return v * v * (3 - 2 * v); };
+    var size = function () { var w = Math.round(art.offsetWidth * Math.min(3, window.devicePixelRatio || 1)); if (cv.width !== w) cv.width = cv.height = w; };
     var trace = function (from, to, k) { for (var i = 0; i < from.length; i += 2) { var px = from[i] + (to[i] - from[i]) * k, py = from[i + 1] + (to[i + 1] - from[i + 1]) * k; if (i) x.lineTo(px, py); else x.moveTo(px, py); } x.closePath(); };
     var tile = function () { var r = 229; x.beginPath(); x.moveTo(r, 0); x.arcTo(1024, 0, 1024, 1024, r); x.arcTo(1024, 1024, 0, 1024, r); x.arcTo(0, 1024, 0, 0, r); x.arcTo(0, 0, 1024, 0, r); x.closePath(); };
-    var draw = function (ms) {
-      var m = unit((ms - HOLD) / MORPH), k = ease(m), grain = unit((ms - HOLD - MORPH) / SETTLE), on = ms - LIT, t = unit((m - .45) / .5);
+    var draw = function (p, now) {
+      var m = part(MORPH, p), k = soft(m), grain = part(GRAIN, p), t = soft(part(TILE, p));
       x.setTransform(cv.width / 1024, 0, 0, cv.width / 1024, 0, 0); x.clearRect(0, 0, 1024, 1024);
-      if (t) { x.save(); x.globalAlpha = t; x.translate(512, 512); x.scale(.9 + .1 * ease(t), .9 + .1 * ease(t)); x.translate(-512, -512); tile(); x.fillStyle = '#000'; x.fill(); x.restore(); }
+      if (t) { x.save(); x.globalAlpha = t; x.translate(512, 512); x.scale(.9 + .1 * t, .9 + .1 * t); x.translate(-512, -512); tile(); x.fillStyle = '#000'; x.fill(); x.restore(); }
       if (m === 0) x.drawImage(pics[0], data.logo[0], data.logo[1], data.logo[2], data.logo[3]);
       else if (grain < 1) {
         x.fillStyle = '#fff';
-        data.pieces.forEach(function (p) {
-          x.beginPath(); trace(p.a, p.b, k);
-          if (p.h && k < .5) { var c = [], i; for (i = 0; i < p.h.length; i += 2) c.push(p.c[0], p.c[1]); trace(p.h, c, k * 2); }
+        data.pieces.forEach(function (q) {
+          x.beginPath(); trace(q.a, q.b, k);
+          if (q.h && k < .5) { for (var c = [], i = 0; i < q.h.length; i += 2) c.push(q.c[0], q.c[1]); trace(q.h, c, k * 2); }
           x.fill('evenodd');
         });
       }
-      if (grain) { x.save(); tile(); x.clip(); x.globalAlpha = grain; x.drawImage(on >= 0 ? pics[2] : pics[1], 0, 0, 1024, 1024); x.restore(); }
-      if (on >= 0 && on < FLARE) {   // full brightness at once, then the glow dies down to the plain dot
-        var f = Math.pow(1 - on / FLARE, 2), g = x.createRadialGradient(data.dot[0], data.dot[1], data.dot[2] * .5, data.dot[0], data.dot[1], data.dot[2] * 5.2);
+      if (grain) { x.save(); tile(); x.clip(); x.globalAlpha = grain; x.drawImage(lit ? pics[2] : pics[1], 0, 0, 1024, 1024); x.restore(); }
+      if (lit && now - lit < FLARE) {   // full brightness at once, then the glow dies down to the plain dot
+        var f = Math.pow(1 - Math.max(0, now - lit) / FLARE, 2), g = x.createRadialGradient(data.dot[0], data.dot[1], data.dot[2] * .5, data.dot[0], data.dot[1], data.dot[2] * 5.2);
         g.addColorStop(0, 'rgba(255,92,72,' + .95 * f + ')'); g.addColorStop(.22, 'rgba(255,59,48,' + .5 * f + ')'); g.addColorStop(1, 'rgba(255,59,48,0)');
         x.save(); tile(); x.clip(); x.fillStyle = g; x.fillRect(0, 0, 1024, 1024); x.restore();
       }
     };
-    var play = function (now) {
-      if (!began) began = now; var ms = now - began; draw(ms);
-      if (ms > LIT + 260) app.classList.add('is-told');
-      raf = ms < LIT + FLARE ? requestAnimationFrame(play) : 0;
+    // The logo starts in the middle of the screen; as the words come in below it, the icon rises to make room for them.
+    var place = function (p) {
+      if (!geo) { art.style.transform = words.style.transform = ''; geo = { dy: pin.offsetHeight / 2 - (art.offsetTop + art.offsetHeight / 2), top: art.offsetTop }; }
+      var w = soft(part(WORDS, p));
+      art.style.transform = 'translateY(' + (geo.dy * (1 - soft(part(RISE, p)))).toFixed(1) + 'px)';
+      words.style.transform = 'translateY(' + (28 * (1 - w)).toFixed(1) + 'px)'; words.style.opacity = w.toFixed(3);
     };
-    var seen = false, run = function () { if (seen && data && !raf && !began) raf = requestAnimationFrame(play); };
-    var ready = function () {
-      return Promise.all([fetch('/assets/home/morph.json?v=1').then(function (r) { return r.json(); }), load('/assets/dv-logo.svg?v=1'), load('/assets/home/app-icon-off.webp?v=1'), load('/assets/home/app-icon.webp?v=1')]).then(function (got) {
+    var bar = function () { return parseFloat(getComputedStyle(pin).getPropertyValue('--ln')) || 0; };
+    var where = function () { var r = app.getBoundingClientRect(), room = r.height - pin.offsetHeight; return room > 0 ? Math.max(0, Math.min(1, (bar() - r.top) / room)) : 0; };
+    var show = function (now, first) {
+      if (at >= ON && !lit) lit = first ? -FLARE : now; else if (at < ON) lit = 0;   // opened with the section already past this point: the dot is on, without the flare
+      draw(at, now); place(at);
+    };
+    var paint = function () {
+      if (!data) return; goal = where();
+      if (at < 0) { at = goal; show(performance.now(), true); return; }
+      if (running || (at === goal && !(lit && performance.now() - lit < FLARE))) return; running = true;
+      requestAnimationFrame(function step(now) {
+        var d = goal - at; at = Math.abs(d) < .0008 ? goal : at + d * .22; show(now);   // glides to where the scroll is, like the lens
+        if (at !== goal || (lit && now - lit < FLARE)) requestAnimationFrame(step); else running = false;
+      });
+    };
+    // iPhone and iPad Safari: taken off its pin once it has let go, so the icon passes under the clock whole (see the lens above)
+    var ios = window.CSS && CSS.supports && CSS.supports('-webkit-touch-callout', 'none'), lastTop = null;
+    var unpin = function () {
+      var r = app.getBoundingClientRect(), ln = bar(), past = (ln - r.top) - (r.height - pin.offsetHeight), down = lastTop === null || r.top < lastTop;
+      if (r.top === lastTop) return; lastTop = r.top;
+      pin.classList.toggle('is-off', past > (down ? 1 : Math.max(4, ln + (geo ? geo.top : 0) - 78)));
+    };
+    var tick = function () { if (ios) unpin(); paint(); };
+    document.addEventListener('scroll', tick, { passive: true, capture: true });
+    window.addEventListener('resize', function () { if (!data) return; geo = null; size(); if (at >= 0) { draw(at, performance.now()); place(at); } tick(); });
+    new IntersectionObserver(function (e, io) {
+      if (!e[0].isIntersecting) return; io.disconnect();
+      Promise.all([fetch('/assets/home/morph.json?v=1').then(function (r) { return r.json(); }), load('/assets/dv-logo.svg?v=1'), load('/assets/home/app-icon-off.webp?v=1'), load('/assets/home/app-icon.webp?v=1')]).then(function (got) {
         if (!got[1] || !got[2] || !got[3]) throw 0;
-        pics = got.slice(1); data = got[0]; size(); draw(0); app.classList.add('is-live'); run();
-      }).catch(function () { app.classList.remove('is-live'); });
-    };
-    new IntersectionObserver(function (e, io) { if (e[0].isIntersecting) { io.disconnect(); ready(); } }, { rootMargin: '150% 0px' }).observe(app);
-    new IntersectionObserver(function (e) { seen = e[0].isIntersecting && e[0].intersectionRatio > .95; run(); }, { threshold: [0, .96, 1], rootMargin: '0px 0px -12% 0px' }).observe(art);
-    new IntersectionObserver(function (e) { if (!e[0].isIntersecting && began) { cancelAnimationFrame(raf); raf = began = 0; app.classList.remove('is-told'); draw(0); } }).observe(app);   // all of it off the screen: ready to play again
-    window.addEventListener('resize', function () { if (!data) return; var w = cv.width; size(); if (cv.width !== w && !raf) draw(began ? 1e9 : 0); });
+        pics = got.slice(1); size(); data = got[0]; tick(); app.classList.add('is-live');
+      }).catch(function () { data = null; app.classList.remove('is-live'); app.classList.add('is-plain'); words.style.opacity = art.style.transform = ''; });
+    }, { rootMargin: '150% 0px' }).observe(app);
   })();
 })();

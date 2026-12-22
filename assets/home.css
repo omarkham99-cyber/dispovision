@@ -42,6 +42,15 @@ html body .dvh .dvh-h img { flex: none; display: block; height: .817em; width: a
 html body .dvh .dvh-h--hero { font-size: var(--hh); flex-direction: column; align-items: center; flex-wrap: nowrap; gap: .084em; max-width: none; }
 html body .dvh .dvh-h--in { font-size: clamp(34px, min(6vw, 8.5vh), 76px); }
 html body .dvh .dvh-h--film { max-width: min(10em, 100% - 44px); }
+/* highlighting: the pictures of letters are left out of it (a browser tints a picture whole, over the page's own yellow), and a headline has its
+   words as see-through letters under the picture (build.mjs, tools/headlines.py). The yellow is darker there, so the white letters stay readable. */
+.dvh-pic { position: relative; display: block; flex: none; width: fit-content; max-width: 100%; }
+.dvh-pic img, img[src*="/assets/home/h/"], .dvh-vh { -webkit-user-select: none; user-select: none; }
+.dvh-pic img { position: relative; z-index: 1; pointer-events: none; }
+.page-empty .dvh-pic { margin-inline: auto; }
+.dvh-pick { position: absolute; left: 0; top: 50%; transform: translateY(-50%); font: 700 .646em/1.366 "DV Text", sans-serif; font-kerning: none; font-variant-ligatures: none; letter-spacing: 0; text-transform: none; white-space: pre; color: transparent; cursor: text; }
+html body .dvh-pick, html body .main-content .dvh-pick i { font-family: "DV Text", sans-serif !important; font-style: normal; color: transparent !important; }
+html body .dvh-pick i::selection, html body .dvh-pick::selection { background: #8a6d1b; color: transparent; }
 .dvh-vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 /* ---- sentences: the store's Avenir. The one-sentence description is set big, the way that page sets its opening paragraph ---- */
 html body .dvh .dvh-say { font-size: clamp(18px, 1.6vw, 20px); line-height: 1.75; font-weight: 400; color: var(--fg) !important; max-width: 34em; text-wrap: pretty; }
@@ -202,17 +211,22 @@ html body .dvh [id*="dispovision_viewer"] .dvv { padding-bottom: 0 !important; }
 .dvh-end__logo img { width: auto; height: clamp(84px, 10vw, 120px); }
 html body .dvh .dvh-end__price { margin: 18px 0 22px; font-size: clamp(18px, 1.6vw, 20px); color: var(--fg) !important; }
 
-/* ---- the phone app, last on the page: the logo unfolds into the app's icon, the red dot switches on, then the words (home.js, tools/morph.py) ---- */
-.dvh-app { padding: clamp(64px, 9vw, 130px) 0 clamp(90px, 12vw, 170px); text-align: center; }
-.dvh-app__art { position: relative; width: clamp(200px, 20vw, 260px); aspect-ratio: 1; margin: 0 auto clamp(30px, 3.6vw, 48px); }
+/* ---- the phone app: held on screen like the pull-apart lens while the scroll unfolds the logo into the app's icon, switches the red dot on, and
+        brings in the words (home.js, tools/morph.py). Hidden box with visible contents, and .is-off: the same two Safari cures as the lens. ---- */
+.dvh-app { position: relative; height: 250vh; margin-top: calc(-1 * clamp(64px, 9vw, 130px) - 8vh); text-align: center; overflow: clip; }   /* takes back the film section's bottom space: the pinned screen has its own */
+.dvh-app__pin { position: sticky; top: var(--ln); height: calc(100vh - var(--ln)); height: calc(100svh - var(--ln)); display: flex; flex-direction: column; align-items: center; justify-content: center; visibility: hidden; }
+.dvh-app__pin > * { visibility: visible; will-change: transform; }
+.dvh-app__pin.is-off { position: absolute; top: auto; bottom: 0; left: 0; right: 0; }
+.dvh-app__art { position: relative; flex: none; width: clamp(110px, min(20vw, 100vh - var(--ln) - 270px), 260px); aspect-ratio: 1; margin-bottom: clamp(20px, 5vh, 48px); }
+@media (max-width: 999px) { .dvh-app__art { width: clamp(110px, 100vh - var(--ln) - 270px, 200px); } }
+.dvh-app__words { width: 100%; }
 .dvh-app__icon { display: block; width: 100%; height: 100%; border-radius: 22.4%; }
 .dvh-app__cv { position: absolute; inset: 0; width: 100%; height: 100%; display: none; }
 .dvh-app.is-live .dvh-app__icon { opacity: 0; }
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) { .dvh-app:not(.is-live):not(.is-plain) :is(.dvh-app__icon, .dvh-app__words) { opacity: 0; } }   /* nothing shows until the logo is ready to stand there */
 .dvh-app.is-live .dvh-app__cv { display: block; }
-.dvh-app.is-live .dvh-app__words > * { opacity: 0; transform: translateY(14px); }
-.dvh-app.is-live.is-told .dvh-app__words > * { opacity: 1; transform: none; transition: opacity .6s ease, transform .6s cubic-bezier(.2, .7, .2, 1); }
-.dvh-app.is-live.is-told .dvh-app__words > .dvh-say { transition-delay: .18s; }
-html body .dvh .dvh-app .dvh-say { margin: clamp(18px, 2.4vw, 30px) auto 0 !important; width: calc(100% - 44px); text-wrap: balance; }
+html body .dvh .dvh-app .dvh-say { margin: clamp(14px, 2.4vw, 30px) auto 0 !important; width: calc(100% - 44px); text-wrap: balance; }
+@media (prefers-reduced-motion: reduce) { .dvh-app { height: auto; margin-top: 0; padding: clamp(40px, 6vw, 90px) 0; } .dvh-app__pin { position: static; height: auto; } }
 
 /* ---- every page: the parts that come from the store (the footer everywhere; the options and cart on the lens and cart pages) in
         DispoVision's type and buttons (12-20: "THESE ARE DIFFERENT WEBSITES. THEY SHOULD LOOK DIFFERENT") ---- */

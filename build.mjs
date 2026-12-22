@@ -44,6 +44,10 @@ const cut = (s, a, b, what) => { const i = s.indexOf(a), j = i < 0 ? -1 : s.inde
 // picture's width at height 100 and a short code that changes with it).
 const PICS = JSON.parse(fs.readFileSync(HERE + 'assets/home/h/sizes.json', 'utf8'));
 const pic = (name, more = '') => { const p = PICS[name]; if (!p) throw new Error('no headline picture named ' + name + ': add it to tools/headlines.py'); return '<img src="/assets/home/h/' + name + '.svg?v=' + p[1] + '" width="' + p[0] + '" height="100" alt=""' + more + '>'; };
+// A headline picture gets its words as see-through letters under it, each as wide as the letter it sits under, so the headline highlights letter
+// by letter like any text (Owen 12-22: "why does it highlight an entire word at a time").
+const pickable = html => html.replace(/<img src="\/assets\/home\/h\/([\w-]+)\.svg[^>]*>/g, (img, n) => !PICS[n] || !PICS[n][2] ? img
+  : '<span class="dvh-pic">' + img + '<span class="dvh-pick" aria-hidden="true">' + PICS[n][2].map(([ch, ls]) => '<i style="letter-spacing:' + ls + 'em">' + ch + '</i>').join('') + '</span></span>');
 const pics = s => s.replace(/\{\{pic:([\w-]+)\}\}/g, (all, n) => pic(n));
 // The bar at the top of every page (12-20: "WHY IS COLOR PRECISION TEXT STILL ON THE TOP RIGHT??" on the lens page). at: which page it is on.
 const BAR = fs.readFileSync(HERE + 'src/bar.html', 'utf8').replace(/<!--[\s\S]*?-->\s*/, '');
@@ -280,14 +284,14 @@ cartPage = barred(cartPage, 'cart');
 const DV = {store: STORE, api: API, formats, usd: {lens: price(d.lens).amount, caps: price(d.caps).amount}};
 fs.writeFileSync(HERE + 'assets/data.js', '/* made by build.mjs from the live Color Precision store: do not edit */\nwindow.DV = ' + JSON.stringify(DV) + ';\n');
 for (const dir of ['lens', 'cart', 'contact', 'about', 'returns', 'terms', 'privacy']) fs.mkdirSync(HERE + dir, {recursive: true});
-fs.writeFileSync(HERE + 'index.html', homePage);
-fs.writeFileSync(HERE + 'lens/index.html', lensPage);
-fs.writeFileSync(HERE + 'cart/index.html', cartPage);
-fs.writeFileSync(HERE + 'contact/index.html', contactPage);
-fs.writeFileSync(HERE + 'about/index.html', aboutPage);
-fs.writeFileSync(HERE + 'returns/index.html', returnsPage);
-fs.writeFileSync(HERE + 'terms/index.html', termsPage);
-fs.writeFileSync(HERE + 'privacy/index.html', privacyPage);
+fs.writeFileSync(HERE + 'index.html', pickable(homePage));
+fs.writeFileSync(HERE + 'lens/index.html', pickable(lensPage));
+fs.writeFileSync(HERE + 'cart/index.html', pickable(cartPage));
+fs.writeFileSync(HERE + 'contact/index.html', pickable(contactPage));
+fs.writeFileSync(HERE + 'about/index.html', pickable(aboutPage));
+fs.writeFileSync(HERE + 'returns/index.html', pickable(returnsPage));
+fs.writeFileSync(HERE + 'terms/index.html', pickable(termsPage));
+fs.writeFileSync(HERE + 'privacy/index.html', pickable(privacyPage));
 // the theme asks "/cart.js" for the store's cookie cart when a page opens; that cart does not exist on this address
 fs.writeFileSync(HERE + 'cart.js', JSON.stringify({token: '', note: null, attributes: {}, original_total_price: 0, total_price: 0, total_discount: 0, total_weight: 0, item_count: 0, items: [], requires_shipping: false, currency: 'USD', items_subtotal_price: 0, cart_level_discount_applications: []}));
 console.log('built: home', homePage.length, '| lens', lensPage.length, '| cart', cartPage.length, '| currencies', Object.keys(formats).length, '| US prices', DV.usd.lens, DV.usd.caps);

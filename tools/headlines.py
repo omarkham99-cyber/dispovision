@@ -8,7 +8,7 @@ Run with a Python that has fontTools:  python tools/headlines.py
 Each picture is as tall as the capitals (plus a hair for the round letters), so the page sizes it by cap height.
 """
 import os, json, hashlib
-from fontTools.ttLib import TTCollection
+from fontTools.ttLib import TTCollection, TTFont
 from fontTools.pens.svgPathPen import SVGPathPen
 from fontTools.pens.transformPen import TransformPen
 
@@ -19,7 +19,7 @@ LINES = {
     "mount-1": "MADE FOR", "mount-2": "YOUR MOUNT.",
     "caps": "CAPS TO MATCH.",
     "film-1": "FINISH IT OFF", "film-2": "IN THE EDIT.",
-    "app-1": "SAME LOOK.", "app-2": "YOUR PHONE.",
+    "app-1": "THE APP", "app-2": "COMES FREE.",
     "btn-pre-order": "PRE-ORDER", "btn-info": "INFO",     # the buttons' words, in black
     "nav-about": "ABOUT", "nav-contact": "CONTACT",       # the bar's links, in white
     # the other pages' titles, and their buttons' words (black)
@@ -37,13 +37,17 @@ font = next(f for f in TTCollection("/System/Library/Fonts/Avenir Next.ttc").fon
 upm, cap = font["head"].unitsPerEm, font["OS/2"].sCapHeight
 cmap, gs, hmtx = font.getBestCmap(), font.getGlyphSet(), font["hmtx"]
 kern = font["kern"].kernTables[0].kernTable
+text700 = TTFont(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "assets", "fonts", "dv-text-700.woff"))   # see "cells" below
+tcmap, tadv, tupm = text700.getBestCmap(), text700["hmtx"], text700["head"].unitsPerEm
+PICK = .646 / .817     # the see-through letters' size, of the picture's height (home.css .dvh-pick)
 out = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "assets", "home", "h")
 os.makedirs(out, exist_ok=True)
 pad = round(cap * PAD)
 sizes = {}
 for name, text in LINES.items():
-    x, d, prev = 0, [], None
+    x, d, prev, starts = 0, [], None, []
     for ch in text:
+        starts.append(x)
         if ch == " ": x += SPACE * upm; prev = None; continue
         g = cmap[ord(ch)]
         if prev: x += kern.get((prev, g), 0) * XS
@@ -56,7 +60,12 @@ for name, text in LINES.items():
     with open(os.path.join(out, name + ".svg"), "w") as f:
         f.write('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 %d %d" fill="%s"><path d="%s"/></svg>\n' % (w, h, fill, "".join(d)))
     sizes[name] = [round(w / h * 100), hashlib.sha1(open(os.path.join(out, name + ".svg"), "rb").read()).hexdigest()[:6]]
+    # cells: under each headline picture the page has the same words as see-through letters, so a pointer can select them one by one (a picture
+    # can only be selected whole). Each letter gets the letter-spacing that makes it exactly as wide as the letter above it.
+    if not name.startswith(("btn-", "nav-", "ft-")):
+        starts[0] = 0
+        sizes[name].append([[ch, round((b - a) / h / PICK - tadv[tcmap[ord(ch)]][0] / tupm, 3)] for ch, a, b in zip(text, starts, starts[1:] + [w])])
     print(name, w, h, "width at height 100:", sizes[name][0])
 # build.mjs reads this for the pages it writes itself: each picture's width at height 100, and a short code that changes with the picture
-json.dump(sizes, open(os.path.join(out, "sizes.json"), "w"), indent=0, sort_keys=True)
+json.dump(sizes, open(os.path.join(out, "sizes.json"), "w"), indent=0, sort_keys=True, separators=(',', ':'))
 print("cap height / em:", round(cap / upm, 4))
