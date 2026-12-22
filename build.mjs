@@ -135,6 +135,10 @@ function mirror(html, {title, canonical, at}) {
   html = html.replace(/<title>[\s\S]*?<\/title>/, '<title>' + title + '</title>')
              .replace(/<link rel="canonical"[^>]*>/, '<link rel="canonical" href="' + canonical + '">')
              .replace(/<meta property="og:url"[^>]*>/, '<meta property="og:url" content="' + canonical + '">');
+  // 4b. the store keeps the lens out of its own search and out of Google (the lens is sold here only), which marks its pages "noindex".
+  //     That mark must never reach this site, or this site would leave Google too.
+  html = html.replace(/<meta\b[^>]*\bname=["']robots["'][^>]*>/gi, '');
+  if (/noindex/i.test(html)) throw new Error('a "noindex" mark is still in the ' + at + ' page');
   // 5. this site's script, first in the page; and the theme's "outside links open a new tab" rule must not catch the store's own links
   const head = html.match(/<head[^>]*>/); if (!head) throw new Error('no <head>');
   html = html.replace(head[0], head[0] + '\n<script src="/assets/data.js?v=' + STAMP + '"></script><script src="/assets/site.js?v=' + STAMP + '"></script>\n<style>html { background: #161616; } html.dv-wait .product-single__price, html.dv-wait .dv-cap__price { visibility: hidden; } html.dv-pick [class*="product__photo-container-"] img { visibility: hidden; } /* the store top bar is never shown (home.css says so too; this holds before that file arrives) */ .shopify-section-group-header-group { display: none !important; }</style>');
