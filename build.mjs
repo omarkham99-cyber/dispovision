@@ -61,6 +61,44 @@ const written = (html, at, body) => { const [a, , c] = frame(html, 'the ' + at +
 // A page that keeps the store's working parts: the bar goes in above them.
 const barred = (html, at) => { const [a, mid, c] = frame(html, 'the ' + at + ' page'); return a + '\n<div class="dvh dvh-bar">' + bar(at) + '</div>' + mid + c; };
 
+// ---- for search engines and shared links: a description and a picture for every page, and the facts about the site and the lens as data ----
+// Only facts that are on the pages. If the return policy or the mounts change, change them here too. sitemap.xml and robots.txt sit next to this file.
+const SITE = 'https://dispovision.com/', HEADLINE = 'A disposable film camera lens, rehoused in a high-quality 3D print, giving your photos the nostalgic, lo-fi look of a disposable film camera.';
+const SAYS = {
+  home: HEADLINE,
+  lens: '28mm, f/10, fixed focus, made from a real disposable camera lens. For Sony E, Canon RF, Nikon Z, Fujifilm X, L-Mount, Micro Four Thirds, and Fujifilm GFX.',
+  about: 'DispoVision is made by Color Precision, a small company based in Los Angeles dedicated to providing accessible filmic solutions for all kinds of photographers.',
+  contact: 'Questions about your DispoVision Lens or your pre-order? Email us, or upload the photos you took with it.',
+  returns: 'Send your DispoVision Lens back within 14 days of delivery for a refund. Pre-orders can be canceled for a full refund any time before they ship.',
+  terms: 'The terms for buying the DispoVision Lens: pre-orders, the product, and returns.',
+  privacy: 'How your personal information is collected, used, and shared when you visit or buy from DispoVision.',
+  cart: HEADLINE,
+};
+const FACTS = {
+  home: () => [
+    {'@type': 'WebSite', '@id': SITE + '#site', name: 'DispoVision', alternateName: 'Dispo Vision', url: SITE, publisher: {'@id': SITE + '#brand'}},
+    {'@type': 'Organization', '@id': SITE + '#brand', name: 'DispoVision', url: SITE, logo: SITE + 'assets/dv-touch-icon.png', email: 'dispo@colorprecision.com', description: HEADLINE,
+      parentOrganization: {'@type': 'Organization', name: 'Color Precision', url: STORE + '/'},
+      sameAs: ['https://www.instagram.com/dispovision/', 'https://www.facebook.com/profile.php?id=61597488853283']}],
+  lens: () => [
+    {'@type': 'Product', '@id': SITE + 'lens/#lens', name: 'DispoVision Lens', description: HEADLINE + ' ' + SAYS.lens, url: SITE + 'lens/', category: 'Camera Lenses',
+      image: ['classic-yellow', 'classic-black', 'eyeball-blue'].map(n => SITE + 'assets/home/row/' + n + '.webp'), brand: {'@type': 'Brand', name: 'DispoVision'},
+      offers: {'@type': 'Offer', url: SITE + 'lens/', price: Number(price(d.lens).amount).toFixed(2), priceCurrency: 'USD', availability: 'https://schema.org/PreOrder', itemCondition: 'https://schema.org/NewCondition',
+        seller: {'@type': 'Organization', name: 'Color Precision'},
+        hasMerchantReturnPolicy: {'@type': 'MerchantReturnPolicy', applicableCountry: 'US', returnPolicyCategory: 'https://schema.org/MerchantReturnFiniteReturnWindow', merchantReturnDays: 14, returnMethod: 'https://schema.org/ReturnByMail', returnFees: 'https://schema.org/ReturnFeesCustomerResponsibility'}}}],
+};
+function searchable(html, {title, at}) {
+  const say = SAYS[at]; if (!say) throw new Error('no description for the ' + at + ' page');
+  const q = t => t.replace(/&/g, '&amp;').replace(/"/g, '&quot;');
+  html = html.replace(/<meta\b[^>]*\b(?:name=["'](?:description|twitter:[a-z:_]+)["']|property=["']og:(?:site_name|title|description|image[a-z:_]*)["'])[^>]*>\s*/gi, '');
+  const meta = (k, n, v) => '<meta ' + k + '="' + n + '" content="' + q(v) + '">', pic = SITE + 'assets/share.jpg?v=1';
+  const facts = FACTS[at] ? '<script type="application/ld+json">' + JSON.stringify({'@context': 'https://schema.org', '@graph': FACTS[at]()}).replace(/</g, '\\u003c') + '</script>' : '';
+  return html.replace('</head>', () => [
+    at === 'cart' ? '<meta name="robots" content="noindex">' : '',   // a visitor's own cart is nothing to search for
+    meta('name', 'description', say), meta('property', 'og:site_name', 'DispoVision'), meta('property', 'og:title', title), meta('property', 'og:description', say),
+    meta('property', 'og:image', pic), meta('property', 'og:image:width', '1200'), meta('property', 'og:image:height', '630'), meta('property', 'og:image:alt', 'DispoVision lenses in a row: blue, white, red, yellow, black, and a white one with a green eye'),
+    meta('name', 'twitter:card', 'summary_large_image'), meta('name', 'twitter:title', title), meta('name', 'twitter:description', say), meta('name', 'twitter:image', pic), facts].filter(Boolean).join('\n') + '\n</head>');
+}
 function mirror(html, {title, canonical, at}) {
   // 1. Shopify's own header block (tracking, wallets, apps): keep only the small "var Shopify" setup the theme reads, and its styles
   let [before, block, after] = cut(html, "<script>window.performance && window.performance.mark && window.performance.mark('shopify.content_for_header.start');</script>", '</script>', 'the start of Shopify\'s header block');
@@ -135,14 +173,12 @@ function mirror(html, {title, canonical, at}) {
   html = html.replace(/<title>[\s\S]*?<\/title>/, '<title>' + title + '</title>')
              .replace(/<link rel="canonical"[^>]*>/, '<link rel="canonical" href="' + canonical + '">')
              .replace(/<meta property="og:url"[^>]*>/, '<meta property="og:url" content="' + canonical + '">');
-  // 4a. the site's name for Google and shared links: the store's page says "Color Precision"
-  if (!/<meta property="og:site_name"[^>]*>/.test(html)) throw new Error('no site name');
-  html = html.replace(/<meta property="og:site_name"[^>]*>/, '<meta property="og:site_name" content="DispoVision">');
-  if (at === 'home') html = html.replace('</head>', '<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"DispoVision","alternateName":"Dispo Vision","url":"https://dispovision.com/"}</script>\n</head>');
   // 4b. the store keeps the lens out of its own search and out of Google (the lens is sold here only), which marks its pages "noindex".
   //     That mark must never reach this site, or this site would leave Google too.
   html = html.replace(/<meta\b[^>]*\bname=["']robots["'][^>]*>/gi, '');
   if (/noindex/i.test(html)) throw new Error('a "noindex" mark is still in the ' + at + ' page');
+  // 4c. what search engines and shared links read. The store's own words here are about its presets, so every page gets its own.
+  html = searchable(html, {title, at});
   // 5. this site's script, first in the page; and the theme's "outside links open a new tab" rule must not catch the store's own links
   const head = html.match(/<head[^>]*>/); if (!head) throw new Error('no <head>');
   html = html.replace(head[0], head[0] + '\n<script src="/assets/data.js?v=' + STAMP + '"></script><script src="/assets/site.js?v=' + STAMP + '"></script>\n<style>html { background: #161616; } html.dv-wait .product-single__price, html.dv-wait .dv-cap__price { visibility: hidden; } html.dv-pick [class*="product__photo-container-"] img { visibility: hidden; } /* the store top bar is never shown (home.css says so too; this holds before that file arrives) */ .shopify-section-group-header-group { display: none !important; }</style>');
@@ -151,8 +187,8 @@ function mirror(html, {title, canonical, at}) {
   return html;
 }
 
-let lensPage = mirror(await page(LENS), {title: 'DispoVision Lens', canonical: 'https://dispovision.com/lens/', at: 'lens'});
-let homePage = mirror(await page(HOME), {title: 'DispoVision', canonical: 'https://dispovision.com/', at: 'home'});
+let lensPage = mirror(await page(LENS), {title: 'DispoVision Lens for Sony E, Canon RF, Nikon Z, Fujifilm X', canonical: 'https://dispovision.com/lens/', at: 'lens'});
+let homePage = mirror(await page(HOME), {title: 'DispoVision | Disposable Camera Lens for Mirrorless Cameras', canonical: 'https://dispovision.com/', at: 'home'});
 // ---- the home page (Owen 12-19: "make the dispo home page look like this https://www.apple.com/ipad-pro/ ... make some animations then
 //      with the 3d renders"): src/home.html inside the store's frame (top bar, footer, theme), with the store's own camera viewer section
 //      kept in the middle. Every fact on it is read from the store's two pages here, so it follows the store: the looks and their
@@ -259,7 +295,7 @@ const termsPage = written(mirror(await page('/pages/terms'), {title: 'DispoVisio
 <p><a href="mailto:dispo@colorprecision.com">dispo@colorprecision.com</a></p>
       </div>`));
 // Privacy: the store's own policy text (orders and checkout are the store's), under this site's headline.
-let privacyPage = mirror(await page('/policies/privacy-policy'), {title: 'Privacy Policy', canonical: 'https://dispovision.com/privacy/', at: 'privacy'});
+let privacyPage = mirror(await page('/policies/privacy-policy'), {title: 'DispoVision Privacy Policy', canonical: 'https://dispovision.com/privacy/', at: 'privacy'});
 { const [, mid] = frame(privacyPage, 'the privacy page'), open = '<div class="shopify-policy__body">', a = mid.indexOf(open), b = mid.lastIndexOf('</div>', mid.lastIndexOf('</div>'));
   if (a < 0 || b < a || mid.slice(a, b).length < 2000) throw new Error('the privacy page changed shape');
   privacyPage = written(privacyPage, 'privacy', section('      ' + head1('Privacy policy.', 'pg-privacy') + '\n      <div class="dvh-prose">' + mid.slice(a + open.length, b) + '</div>')); }
