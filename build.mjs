@@ -52,7 +52,7 @@ const pics = s => s.replace(/\{\{pic:([\w-]+)\}\}/g, (all, n) => pic(n));
 // The bar at the top of every page (12-20: "WHY IS COLOR PRECISION TEXT STILL ON THE TOP RIGHT??" on the lens page). at: which page it is on.
 const BAR = fs.readFileSync(HERE + 'src/bar.html', 'utf8').replace(/<!--[\s\S]*?-->\s*/, '');
 const bar = at => pics(BAR.replace('{{top}}', at === 'home' ? '#top' : '/').replace('{{aboutNow}}', at === 'about' ? ' aria-current="page"' : '').replace('{{contactNow}}', at === 'contact' ? ' aria-current="page"' : '')
-  .replace('{{pre}}', at === 'lens' ? '' : '<a class="dvh-btn dvh-btn--s" href="/lens/">Pre-order</a>'));
+  .replace('{{pre}}', at === 'lens' ? '' : '<a class="dvh-btn dvh-btn--s" href="/lens/"><span class="dvh-vh">Pre-order</span>' + pic('btn-pre-order') + '</a>'));
 // A mirrored page's own content: everything inside <main>'s first block, up to the footer. Returns [before, content, after].
 const frame = (html, what) => { const open = '<div class="z-index-2">', m = html.indexOf('<main'), z = html.indexOf(open, m), fg = html.indexOf('<!-- BEGIN sections: footer-group -->'), end = html.lastIndexOf('</div>', fg);
   if (m < 0 || z < m || fg < z || end < z || html.slice(end, fg).trim() !== '</div>') throw new Error(what + ' changed shape'); return [html.slice(0, z + open.length), html.slice(z + open.length, end), html.slice(end)]; };
