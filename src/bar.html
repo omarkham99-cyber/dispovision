@@ -1,14 +1,14 @@
 <!-- The bar at the top of every page (build.mjs puts it in): the DispoVision logo, with Color Precision's own logo dropping down under it
      (it goes to the store), About, Contact, and Pre-order. {{top}} is where the logo goes: the top of the home page. {{pre}} is the
-     Pre-order button, left out on the lens page itself. The link pictures' sizes and codes come from assets/home/h/sizes.json. -->
+     Pre-order button, left out on the lens page itself. -->
 <nav class="dvh-ln" aria-label="DispoVision">
   <div class="dvh-ln__in">
     <div class="dvh-ln__logos">
       <a class="dvh-ln__logo" href="{{top}}"><img src="/assets/dv-logo.svg?v=1" alt="DispoVision" width="59" height="44"></a>
       <a class="dvh-ln__cp" href="https://www.colorprecision.com/"><img src="/assets/cp-logo-color.png?v=2" alt="Color Precision" width="175" height="176"></a>
     </div>
-    <a class="dvh-ln__a" href="/about/"{{aboutNow}}><span class="dvh-vh">About</span>{{pic:nav-about}}</a>
-    <a class="dvh-ln__a" href="/contact/"{{contactNow}}><span class="dvh-vh">Contact</span>{{pic:nav-contact}}</a>
+    <a class="dvh-ln__a" href="/about/"{{aboutNow}}>About</a>
+    <a class="dvh-ln__a" href="/contact/"{{contactNow}}>Contact</a>
     {{pre}}
   </div>
 </nav>

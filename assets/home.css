@@ -13,7 +13,7 @@
 @font-face { font-family: "DV Text"; src: url(/assets/fonts/dv-text-700.woff?v=1) format("woff"); font-weight: 700; font-style: normal; font-display: swap; ascent-override: 100%; descent-override: 36.6%; line-gap-override: 0%; }
 
 .dvh {
-  --hh: clamp(34px, min(6.8vw, 8.5vh), 88px); --k: var(--dv-bg, #161616); --fg: #f2f2f2; --dim: #a6a6a6; --y: #fec421; --ln: 76px;   /* the bar: 16px above and below its 44px logo, the store header's own spacing */
+  --hh: clamp(34px, min(6.8vw, 8.5vh), 88px); --k: var(--dv-bg, #161616); --fg: #f2f2f2; --dim: #a6a6a6; --y: #fec421; --ln: 62px;   /* the bar: 12px above and below its 38px logo (76 and 44 until 12-23: "the nav bar can be a little skinnier") */
   --head: "Futura-CondensedExtraBold", "Futura", Impact, Haettenschweiler, sans-serif-condensed, "Arial Narrow", sans-serif; --text: "Avenir Next Condensed", "DV Text", "Roboto Condensed", sans-serif-condensed, "Arial Narrow", sans-serif;
   background: var(--k); color: var(--fg); overflow-x: clip; font-family: var(--text); font-size: 16px; line-height: 1.75;
   -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
@@ -78,14 +78,15 @@ html body #NavDrawer { display: none !important; }
 .dvh-ln__logos:focus-within .dvh-ln__cp, .dvh-ln__logos.is-open .dvh-ln__cp { opacity: 1; visibility: visible; transform: translate(-50%, 0); transition-delay: 0s; }
 @media (hover: hover) { .dvh-ln__logos:hover .dvh-ln__cp { opacity: 1; visibility: visible; transform: translate(-50%, 0); transition-delay: 0s; } }
 @media (prefers-reduced-motion: reduce) { .dvh-ln__cp { transform: translate(-50%, 0); } }
-.dvh-ln__cp img { display: block; width: auto; height: 44px; max-width: none; }   /* as tall as the DispoVision logo */
+.dvh-ln__cp img { display: block; width: auto; height: 38px; max-width: none; }   /* as tall as the DispoVision logo */
 /* the bar's two links, in the headline lettering */
-html body .dvh .dvh-ln__a { flex: none; display: flex; align-items: center; min-height: 36px; line-height: 0; transition: opacity .2s; }
+/* The bar's words are ordinary text in the site's own font, in a normal weight (Owen 12-23: "Nav bar text should not be bold"). */
+html body .dvh .dvh-ln__a { flex: none; display: flex; align-items: center; min-height: 36px; transition: opacity .2s; }
+html body .dvh .dvh-ln :is(.dvh-ln__a, .dvh-btn--s) { font-family: var(--text); font-size: 16px; font-weight: 400; line-height: 1; letter-spacing: .04em; text-transform: uppercase; }
 html body .dvh .dvh-ln__a:hover { opacity: .6; }
-html body .dvh .dvh-ln__a img { display: block; width: auto; height: 12.9px; max-width: none; }
-.dvh-ln__logo img { width: auto; height: 44px; }
-@media (max-width: 699px) { .dvh { --ln: 68px; } .dvh-ln__logo img { height: 40px; } .dvh-ln__cp img { height: 40px; } .dvh-ln__in { gap: 16px; } }
-@media (max-width: 359px) { .dvh-ln__in { gap: 11px; } html body .dvh .dvh-btn--s { padding: 0 11px; } html body .dvh .dvh-ln__a img, html body .dvh .dvh-btn--s img { height: 11.9px; } }
+.dvh-ln__logo img { width: auto; height: 38px; }
+@media (max-width: 699px) { .dvh { --ln: 58px; } .dvh-ln__logo img { height: 36px; } .dvh-ln__cp img { height: 36px; } .dvh-ln__in { gap: 16px; } }
+@media (max-width: 359px) { .dvh-ln__in { gap: 11px; } html body .dvh .dvh-ln .dvh-btn--s { padding: 0 11px; } html body .dvh .dvh-ln :is(.dvh-ln__a, .dvh-btn--s) { font-size: 15px; } }
 
 /* ---- the button: a white block; its word is a picture in the logo's lettering (tools/headlines.py) ---- */
 html body .dvh .dvh-btn { display: inline-flex; align-items: center; justify-content: center; gap: .5em; position: relative; min-height: 52px; padding: 0 30px; border-radius: 3px; background: #fff; color: #000 !important; font-family: var(--text); font-size: 17px; font-weight: 600; letter-spacing: 0; white-space: nowrap; transition: background-color .2s, transform .15s; }
@@ -93,7 +94,6 @@ html body .dvh .dvh-btn:hover { background: var(--y); }
 html body .dvh .dvh-btn:active { transform: translateY(1px); }
 html body .dvh .dvh-btn img { display: block; width: auto; height: 16.5px; max-width: none; }
 html body .dvh .dvh-btn--s { min-height: 36px; padding: 0 16px; }
-html body .dvh .dvh-btn--s img { height: 12.9px; }
 /* the camera viewer's own Info button, in the same style */
 html body .dvh :is(a, button):focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
 
