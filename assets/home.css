@@ -13,12 +13,12 @@
 @font-face { font-family: "DV Text"; src: url(/assets/fonts/dv-text-700.woff?v=1) format("woff"); font-weight: 700; font-style: normal; font-display: swap; ascent-override: 100%; descent-override: 36.6%; line-gap-override: 0%; }
 
 .dvh {
-  --hh: clamp(34px, min(6.8vw, 8.5vh), 88px); --k: var(--dv-bg, #161616); --fg: #f2f2f2; --dim: #a6a6a6; --y: #fec421; --ln: 62px;   /* the bar: 12px above and below its 38px logo (76 and 44 until 12-23: "the nav bar can be a little skinnier") */
+  --hh: clamp(34px, min(6.8vw, 8.5vh), 88px); --k: var(--dv-bg, #161616); --fg: #f2f2f2; --dim: #a6a6a6; --red: #ff3b30; --ln: 62px;   /* --red: the app's accent, the red of its icon (Owen 12-23: "website accent should be red, like how it is on the app, not yellow"). The bar: 12px above and below its 38px logo (76 and 44 until 12-23: "the nav bar can be a little skinnier") */
   --head: "Futura-CondensedExtraBold", "Futura", Impact, Haettenschweiler, sans-serif-condensed, "Arial Narrow", sans-serif; --text: "Avenir Next Condensed", "DV Text", "Roboto Condensed", sans-serif-condensed, "Arial Narrow", sans-serif;
   background: var(--k); color: var(--fg); overflow-x: clip; font-family: var(--text); font-size: 16px; line-height: 1.75;
   -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
 }
-.dvh ::selection { background: var(--y); color: #000; }
+.dvh ::selection { background: var(--red); color: #000; }
 .dvh *, .dvh *::before, .dvh *::after { box-sizing: border-box; }
 html body .dvh :is(h1, h2, p, dl, dd, dt, ul, li) { padding: 0; font-family: inherit; text-transform: none; letter-spacing: normal; list-style: none; }
 /* the camera viewer keeps its own spacing (the gap under the camera picker, around the mount name, and so on) */
@@ -50,7 +50,7 @@ html body .dvh .dvh-h--film { max-width: min(10em, 100% - 44px); }
 .page-empty .dvh-pic { margin-inline: auto; }
 .dvh-pick { position: absolute; left: 0; top: 50%; transform: translateY(-50%); font: 700 .646em/1.366 "DV Text", sans-serif; font-kerning: none; font-variant-ligatures: none; letter-spacing: 0; text-transform: none; white-space: pre; color: transparent; cursor: text; }
 html body .dvh-pick, html body .main-content .dvh-pick i { font-family: "DV Text", sans-serif !important; font-style: normal; color: transparent !important; }
-html body .dvh-pick i::selection, html body .dvh-pick::selection { background: #8a6d1b; color: transparent; }
+html body .dvh-pick i::selection, html body .dvh-pick::selection { background: #8f211b; color: transparent; }
 .dvh-vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 /* ---- sentences: the store's Avenir. The one-sentence description is set big, the way that page sets its opening paragraph ---- */
 html body .dvh .dvh-say { font-size: clamp(18px, 1.6vw, 20px); line-height: 1.75; font-weight: 400; color: var(--fg) !important; max-width: 34em; text-wrap: pretty; }
@@ -90,7 +90,7 @@ html body .dvh .dvh-ln__a:hover { opacity: .6; }
 
 /* ---- the button: a white block; its word is a picture in the logo's lettering (tools/headlines.py) ---- */
 html body .dvh .dvh-btn { display: inline-flex; align-items: center; justify-content: center; gap: .5em; position: relative; min-height: 52px; padding: 0 30px; border-radius: 3px; background: #fff; color: #000 !important; font-family: var(--text); font-size: 17px; font-weight: 600; letter-spacing: 0; white-space: nowrap; transition: background-color .2s, transform .15s; }
-html body .dvh .dvh-btn:hover { background: var(--y); }
+html body .dvh .dvh-btn:hover { background: var(--red); }
 html body .dvh .dvh-btn:active { transform: translateY(1px); }
 html body .dvh .dvh-btn img { display: block; width: auto; height: 16.5px; max-width: none; }
 html body .dvh .dvh-btn--s { min-height: 36px; padding: 0 16px; }
@@ -265,7 +265,7 @@ html body .dv-h1 img { display: block; height: .817em; width: auto; max-width: 1
 /* every theme button: the white block, black capitals */
 html body .main-content .btn-theme:not(#_) { min-height: 52px; padding: 0 30px; border: 0 !important; border-radius: 3px !important; background: #fff !important; background-image: none !important; box-shadow: none !important; color: #000 !important;
   font-size: 15px !important; font-weight: 700 !important; letter-spacing: .04em !important; text-transform: uppercase !important; line-height: 1.1 !important; display: inline-flex; align-items: center; justify-content: center; transition: background-color .2s, transform .15s; }
-html body .main-content .btn-theme:not(#_):hover { background: #fec421 !important; }
+html body .main-content .btn-theme:not(#_):hover { background: #ff3b30 !important; }
 html body .main-content .btn-theme:not(#_):active { transform: translateY(1px); }
 html body .main-content .btn-theme:not(#_) span { color: #000 !important; }
 html body .main-content .btn-theme img { display: block; height: 16.5px; width: auto; max-width: none; }
@@ -280,4 +280,4 @@ html body .site-footer .btn-theme img { height: 14px; }
    under them it showed plain text with the spacer beside it, off center (Owen 12-20: "Why is this off center"). */
 html body .main-content .dvh .dvv__info:not(#_) { display: inline-flex; min-width: 0; min-height: 52px; padding: 0 30px; border: 0; border-radius: 3px; background: #fff url(/assets/home/h/btn-info.svg?v=3) center / auto 16.5px no-repeat !important; color: transparent !important; font-size: 0 !important; box-shadow: none; transition: background-color .2s; }
 html body .main-content .dvh .dvv__info:not(#_)::after { content: ""; width: 36px; }
-html body .main-content .dvh .dvv__info:not(#_):hover { background-color: var(--y) !important; }
+html body .main-content .dvh .dvv__info:not(#_):hover { background-color: var(--red) !important; }

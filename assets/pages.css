@@ -1,7 +1,7 @@
 /* dispovision.com, every page but the home page. Owen 12-20: "THESE ARE DIFFERENT WEBSITES. THEY SHOULD LOOK DIFFERENT" (the About and Contact
    pages looked like the Color Precision store's), and on the lens page, its whole right column circled: "ALL this text is not on theme".
    The look is the home page's (assets/home.css, loaded before this file): titles in the logo's lettering (pictures, tools/headlines.py),
-   sentences in Avenir Next, a white button with black capitals that turns yellow under the pointer, square 3 px corners, no outlines. */
+   sentences in Avenir Next, a white button with black capitals that turns red under the pointer, square 3 px corners, no outlines. */
 
 /* ---- the bar on a page that keeps the store's parts: above the store's product block (z-index 100000) ---- */
 .dvh.dvh-bar { position: relative; z-index: 100002; height: var(--ln); background: none; }
@@ -13,9 +13,9 @@ html body .dvh .dvh-ln__a[aria-current="page"] { opacity: .6; }
 .dvh-pg .dvh-mid { row-gap: clamp(20px, 2.6vw, 30px); }
 html body .dvh.dvh-pg .dvh-h { font-size: clamp(32px, 5.6vw, 72px); margin-bottom: clamp(6px, 1.2vw, 16px); }
 html body .dvh .dvh-mail { font-size: clamp(21px, 2.7vw, 33px); line-height: 1.3; font-weight: 600; color: #fff !important; text-decoration: none !important; overflow-wrap: anywhere; transition: color .2s; }
-html body .dvh .dvh-mail:hover { color: var(--y) !important; }
+html body .dvh .dvh-mail:hover { color: var(--red) !important; }
 html body .dvh :is(.dvh-say, .dvh-big) a { color: #fff !important; text-decoration: underline; text-underline-offset: .2em; }
-html body .dvh :is(.dvh-say, .dvh-big) a:hover { color: var(--y) !important; }
+html body .dvh :is(.dvh-say, .dvh-big) a:hover { color: var(--red) !important; }
 .dvh-pg .dvh-mid .dvh-btn { margin-top: clamp(4px, 1vw, 12px); }   /* the page's own button; the bar's Pre-order stays centered in the bar */
 /* long pages (terms, privacy): a column of plain text, set left */
 .dvh-prose { width: min(42em, 100%); text-align: left; font-size: clamp(18px, 1.6vw, 20px); line-height: 1.75; color: var(--fg); }
@@ -25,7 +25,7 @@ html body .dvh .dvh-prose :is(h2, h3) { margin: 2em 0 .5em; font-size: clamp(19p
 html body .dvh .dvh-prose ul { margin: 0 0 1.1em; padding-left: 1.2em; }
 html body .dvh .dvh-prose li { list-style: disc; margin: 0 0 .4em; }
 html body .dvh .dvh-prose a { color: #fff !important; text-decoration: underline; text-underline-offset: .2em; overflow-wrap: anywhere; }
-html body .dvh .dvh-prose a:hover { color: var(--y) !important; }
+html body .dvh .dvh-prose a:hover { color: var(--red) !important; }
 
 /* ---- the store's parts on these pages (lens, cart): their type and buttons are set for the whole site at the end of home.css ---- */
 /* the Pre-order button's word: the lettering picture while the button can be pressed (the theme's other words, "Sold Out" and "Unavailable", stay text) */

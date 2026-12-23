@@ -173,6 +173,8 @@ function mirror(html, {title, canonical, at}) {
   html = html.replace(/<title>[\s\S]*?<\/title>/, '<title>' + title + '</title>')
              .replace(/<link rel="canonical"[^>]*>/, '<link rel="canonical" href="' + canonical + '">')
              .replace(/<meta property="og:url"[^>]*>/, '<meta property="og:url" content="' + canonical + '">');
+  // 4a. the store's yellow accent (hovers, outlines) is the app's red here, as --red in assets/home.css. Lens and cap colors are other yellows and stay.
+  html = html.replace(/#(?:fac31e|f6c400|fec421)\b/gi, '#ff3b30');
   // 4b. the store keeps the lens out of its own search and out of Google (the lens is sold here only), which marks its pages "noindex".
   //     That mark must never reach this site, or this site would leave Google too.
   html = html.replace(/<meta\b[^>]*\bname=["']robots["'][^>]*>/gi, '');

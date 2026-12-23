@@ -105,7 +105,7 @@ html body [data-section-id="dv-cart"] :is(th, td, tr, table, hr, .line-divider) 
 html body [data-section-id="dv-cart"] .txt-body-70 { color: var(--dv-dim) !important; }
 html body #dv-cart-err { color: #ff6b62 !important; }
 
-/* yellow buttons keep black words */
+/* white and red buttons keep black words */
 html body .btn-theme:not(#_), html body .btn-theme:not(#_) span, html body .gradient-theme:not(#_), html body .gradient-theme:not(#_) span { color: #000 !important; }
 html body .text-body:not(#_), html body .disabled-anchor:not(#_), html body .cart__subtotal:not(#_), html body .cart__item-total:not(#_), html body .cart--empty-message:not(#_) { color: var(--dv-fg) !important; }
 html body .txt-body-70:not(#_) { color: var(--dv-dim) !important; }
