@@ -238,6 +238,8 @@ html body .dvh .dvh-app .dvh-say { margin: clamp(14px, 2.4vw, 30px) auto 0 !impo
 /* the roll comes in over the camera from the right and leaves the same way, on the app's own spring (App.swift: response 0.45, no overshoot) */
 .dvh-app__screen > img:last-child { transform: translateX(101%); transition: transform .7s cubic-bezier(.2, .75, .25, 1); transition-timing-function: linear(0, 0.087, 0.256, 0.431, 0.582, 0.701, 0.791, 0.856, 0.902, 0.934, 0.956, 0.971, 0.981, 0.988, 0.992, 0.995, 0.997, 0.998, 0.999, 1, 1); will-change: transform; }
 .dvh-app__screen > img.is-on:last-child { transform: none; }
+/* once the gallery covers it, the camera page goes: at some widths a pixel of it showed along the edge as a thin light line. It is back the moment the gallery starts to leave. */
+.dvh-app__screen:has(> img.is-on:last-child) > :not(:last-child) { opacity: .001; transition: opacity 0s .7s; }
 .dvh-app__dusk { position: absolute; left: 0; right: 0; top: calc(100dvh - var(--ln) - 24vh); height: 24vh; opacity: 0; pointer-events: none; background: linear-gradient(rgba(22, 22, 22, 0), rgba(22, 22, 22, .75) 60%, #161616 96%); }   /* iPhone and iPad only (home.js) */
 /* the flash: the red tab slides up from behind the white line, as in the app (Dispo.swift: rise, 0.2 s, ease out) */
 .dvh-app__flash { position: absolute; left: 87.065%; top: 7.399%; width: 5.473%; height: 2.593%; overflow: hidden; }
