@@ -135,6 +135,10 @@ function mirror(html, {title, canonical, at}) {
   html = html.replace(/<title>[\s\S]*?<\/title>/, '<title>' + title + '</title>')
              .replace(/<link rel="canonical"[^>]*>/, '<link rel="canonical" href="' + canonical + '">')
              .replace(/<meta property="og:url"[^>]*>/, '<meta property="og:url" content="' + canonical + '">');
+  // 4a. the site's name for Google and shared links: the store's page says "Color Precision"
+  if (!/<meta property="og:site_name"[^>]*>/.test(html)) throw new Error('no site name');
+  html = html.replace(/<meta property="og:site_name"[^>]*>/, '<meta property="og:site_name" content="DispoVision">');
+  if (at === 'home') html = html.replace('</head>', '<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"DispoVision","alternateName":"Dispo Vision","url":"https://dispovision.com/"}</script>\n</head>');
   // 4b. the store keeps the lens out of its own search and out of Google (the lens is sold here only), which marks its pages "noindex".
   //     That mark must never reach this site, or this site would leave Google too.
   html = html.replace(/<meta\b[^>]*\bname=["']robots["'][^>]*>/gi, '');
