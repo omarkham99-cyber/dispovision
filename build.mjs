@@ -46,7 +46,11 @@ const PICS = JSON.parse(fs.readFileSync(HERE + 'assets/home/h/sizes.json', 'utf8
 const pic = (name, more = '') => { const p = PICS[name]; if (!p) throw new Error('no headline picture named ' + name + ': add it to tools/headlines.py'); return '<img src="/assets/home/h/' + name + '.svg?v=' + p[1] + '" width="' + p[0] + '" height="100" alt=""' + more + '>'; };
 // A headline picture gets its words as see-through letters under it, each as wide as the letter it sits under, so the headline highlights letter
 // by letter like any text (Owen 12-22: "why does it highlight an entire word at a time").
-const pickable = html => html.replace(/<img src="\/assets\/home\/h\/([\w-]+)\.svg[^>]*>/g, (img, n) => !PICS[n] || !PICS[n][2] ? img
+// The store's theme hides product data in its pages (schema.org tags): a made-up five-star review, "in stock", free 30-day returns, free 1 to 3 day shipping.
+// None of it is true for this lens, and Google reads it. It is taken out of every page; this site's own, true data is in FACTS below.
+const honest = html => { html = html.replace(/<(?:meta|link)\b[^>]*\bitemprop=[^>]*>\s*/gi, '').replace(/(<[a-z][^>]*?)\s+itemscope(?:="[^"]*")?(?=[\s>])/gi, '$1').replace(/(<[a-z][^>]*?)\s+itemtype="[^"]*"/gi, '$1');
+  if (/itemscope|itemtype=|aggregateRating"[^>]*content|Verified Buyer|seamless instant/i.test(html)) throw new Error('the store\'s hidden product data is still in a page'); return html; };
+const pickable = html => honest(html).replace(/<img src="\/assets\/home\/h\/([\w-]+)\.svg[^>]*>/g, (img, n) => !PICS[n] || !PICS[n][2] ? img
   : '<span class="dvh-pic">' + img + '<span class="dvh-pick" aria-hidden="true">' + PICS[n][2].map(([ch, ls]) => '<i style="letter-spacing:' + ls + 'em">' + ch + '</i>').join('') + '</span></span>');
 const pics = s => s.replace(/\{\{pic:([\w-]+)\}\}/g, (all, n) => pic(n));
 // The bar at the top of every page (12-20: "WHY IS COLOR PRECISION TEXT STILL ON THE TOP RIGHT??" on the lens page). at: which page it is on.
