@@ -95,6 +95,7 @@ function searchable(html, {title, at}) {
   const facts = FACTS[at] ? '<script type="application/ld+json">' + JSON.stringify({'@context': 'https://schema.org', '@graph': FACTS[at]()}).replace(/</g, '\\u003c') + '</script>' : '';
   return html.replace('</head>', () => [
     at === 'cart' ? '<meta name="robots" content="noindex">' : '',   // a visitor's own cart is nothing to search for
+    at === 'home' ? meta('name', 'google-site-verification', 'Nwphv9rJI86qctaLjA8roTlGI7qM8nqAIzuCv8yla9A') : '',   // proves to Google Search Console who owns the site: it must stay
     meta('name', 'description', say), meta('property', 'og:site_name', 'DispoVision'), meta('property', 'og:title', title), meta('property', 'og:description', say),
     meta('property', 'og:image', pic), meta('property', 'og:image:width', '1200'), meta('property', 'og:image:height', '630'), meta('property', 'og:image:alt', 'DispoVision lenses in a row: blue, white, red, yellow, black, and a white one with a green eye'),
     meta('name', 'twitter:card', 'summary_large_image'), meta('name', 'twitter:title', title), meta('name', 'twitter:description', say), meta('name', 'twitter:image', pic), facts].filter(Boolean).join('\n') + '\n</head>');
