@@ -194,7 +194,8 @@
     // the last (Owen 12-23: "It should all be swiveling and moving up at the same time"; before, it rose lying flat and only then stood up).
     // LOW: how far below the middle of each picture the phone reaches. One picture per refresh of the screen: DUR is LOW.length - 1 refreshes at 60 a
     // second, and the pictures have the same curve in them (tools/iphone.py: pose).
-    var SLIDE = [0, .44], stand = $('.dvh-app__stand', app), seq = new Seq(stand), LOW = stand.getAttribute('data-low').split(',').map(Number), HIGH = .5 - stand.getAttribute('data-box').split(',')[1] / 300;
+    // The icon and the headline move on the same curve, so everything starts and stops together (Owen 12-23: "They should be synced up").
+    var stand = $('.dvh-app__stand', app), seq = new Seq(stand), LOW = stand.getAttribute('data-low').split(',').map(Number), HIGH = .5 - stand.getAttribute('data-box').split(',')[1] / 300;
     var pose = function (u) { return 1 - (1 - u) * (1 - u); };
     // iPhone and iPad Safari cut pinned things off in a straight line above the address bar: the rising phone fades into the page there instead
     var dusk = pin.appendChild(document.createElement('span')); dusk.className = 'dvh-app__dusk';
@@ -258,15 +259,17 @@
     var place = function (p, q) {
       if (!geo) geo = measure();
       var w = soft(part(WORDS, p)), up = !geo.wide,
-        m = soft(part(up ? [.06, .38] : SLIDE, q)), a = up ? soft(part([0, .24], q)) : m, v = function (n) { return n.toFixed(1); };
+        u = Math.min(1, fly / DUR), s = q ? pose(u) : 0, on = function (p) { return q ? 1 - Math.pow(1 - u, p) : 0; },
+        a = up ? on(3.4) : s, m = up ? on(3) : s, my = up ? on(1.5) : s,   // upright screens: the icon goes a little ahead and the headline climbs behind it, or the headline would cross the icon; all of it stops together
+        v = function (n) { return n.toFixed(1); };
       art.style.transform = 'translate(' + v(geo.art[0] * a) + 'px,' + v(geo.dy * (1 - soft(part(RISE, p))) + geo.art[1] * a) + 'px) scale(' + (1 + (geo.art[2] - 1) * a).toFixed(4) + ')';
       words.style.transform = 'translateY(' + v(28 * (1 - w)) + 'px)'; words.style.opacity = w.toFixed(3);
-      head.style.transform = 'translate(' + v(geo.head[0] * m) + 'px,' + v(geo.head[1] * m) + 'px) scale(' + (1 + (geo.head[2] - 1) * m).toFixed(4) + ')';
-      say.style.transform = 'translate(' + v(geo.say[0] * m) + 'px,' + v(geo.say[1] * m) + 'px)'; 
+      head.style.transform = 'translate(' + v(geo.head[0] * m) + 'px,' + v(geo.head[1] * my) + 'px) scale(' + (1 + (geo.head[2] - 1) * m).toFixed(4) + ')';
+      say.style.transform = 'translate(' + v(geo.say[0] * m) + 'px,' + v(geo.say[1] * my) + 'px)';
       var seen = 1 - part(up ? [0, .13] : [.02, .2], q); say.style.opacity = seen.toFixed(3); say.style.visibility = seen < .02 ? 'hidden' : '';   // switched off once faded: Chrome could leave a ghost of the letters behind
-      var u = Math.min(1, fly / DUR), i = Math.round(u * (LOW.length - 1)), s = pose(u), lie = 1 - s, F = geo.phone, all = F.h / .8117, k = 1 + (F.big - 1) * lie;   // all: the side of the whole square picture
+      var i = Math.round(u * (LOW.length - 1)), lie = 1 - s, F = geo.phone, all = F.h / .8117, k = 1 + (F.big - 1) * lie;   // all: the side of the whole square picture
       var mid = F.t + F.h / 2, y = mid + (F.from - mid) * lie, over = y + LOW[i] * all * k - geo.H + 14;   // over: how far the phone still reaches past the bottom of the screen
-      var dx = (geo.W / 2 + all * k * .05 - F.l - F.w / 2) * (geo.wide ? .06 : 1) * lie;
+      var dx = (geo.W / 2 + all * k * .05 - F.l - F.w / 2) * (geo.wide ? .06 : 1) * lie + (up ? 0 : .08 * geo.W * lie);   // comes in from farther right on wide screens, clear of the headline's last letters
       phone.style.transform = s === 1 || !q ? 'none' : 'translate(' + v(dx) + 'px,' + v(y - mid) + 'px) scale(' + k.toFixed(4) + ')';
       phone.classList.toggle('is-moving', s < 1); if (q && i !== drew) drew = seq.frame(i) && seq.ready ? i : -1;   // the last frame stays under the still picture: Safari showed the page through for a moment while it swapped them
       dusk.style.opacity = ios ? Math.max(0, Math.min(1, over / 50)).toFixed(3) : 0; phone.style.visibility = q > 0 || p > .6 ? 'visible' : 'hidden';   // already there, unseen, while the words are up: Safari unpacks the big pictures then, and the landing only has to show them
@@ -275,7 +278,8 @@
       if (n !== step) { if (n < step) hold = performance.now() + 600; step = n; [].forEach.call(screens, function (e, i) { e.classList.toggle('is-on', i === n); }); }
       // the flash is down until the phone has landed, then pops up, and goes down again before the phone leaves
       n = want && fly >= DUR; if (n !== popped) { popped = n; phone.classList.toggle('is-lit', n); if (!n) hold = Math.max(hold, performance.now() + 220); }
-      does.classList.toggle('is-on', q >= .66);
+      does.style.transform = m === 1 ? 'none' : 'translate(' + v(geo.head[0] * (m - 1)) + 'px,' + v(geo.head[1] * (my - 1)) + 'px)';   // rides in under the headline
+      does.classList.toggle('is-on', up ? u >= .92 : q >= .66);   // upright: only as everything settles; before that the phone's top edge is where the button goes
     };
     var bar = function () { return parseFloat(getComputedStyle(pin).getPropertyValue('--ln')) || 0; };
     var where = function () { var r = app.getBoundingClientRect(), room = r.height - pin.offsetHeight; if (room <= 0) return 0; var tail = r.height * TAIL, y = bar() - r.top, p = y / (room - tail); return p <= 1 ? Math.max(0, p) : 1 + Math.min(1, (y - room + tail) / tail); };
