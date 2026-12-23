@@ -57,34 +57,19 @@ html body .dvh .dvh-say { font-size: clamp(18px, 1.6vw, 20px); line-height: 1.75
 .dvh-nb { white-space: nowrap; }
 html body .dvh .dvh-big { font-size: clamp(21px, 2.7vw, 33px); line-height: 1.45; font-weight: 400; color: var(--fg) !important; max-width: 25em; text-wrap: balance; }
 /* ---- the bar that stays at the top: the DispoVision logo, the Color Precision mark beside it (white, faded; it links to the store), and Pre-order ---- */
-.dvh-ln { position: sticky; top: 0; z-index: 950; height: var(--ln); }
-/* iPhone Safari copies the color of anything pinned at the top edge into a solid strip behind the clock and keeps it for the rest of the page, so
-   the strip hid whatever scrolled under the clock. Safari skips a pinned box that is itself hidden while its contents show, so the bar is that:
-   hidden, with its contents and its color (::before) visible. The color reaches up behind the clock only while the bar is showing. */
-.dvh-ln { visibility: hidden; }
-.dvh-ln > *, .dvh-ln::before { visibility: visible; }
-.dvh-ln::before { content: ""; position: absolute; inset: -120px 0 0; background: var(--k); z-index: -1; }
-/* Scrolling down (bar.js) slides the bar away; it comes back on the way up. The slide is on the contents and the color, never on the hidden
-   box: iPhone Safari does not animate a hidden box, so the bar popped away and back in one frame (Owen 12-21: "it is not smooth"). */
-.dvh-ln > *, .dvh-ln::before { transition: transform .28s ease; }
-.dvh-ln.is-away > *, .dvh-ln.is-away::before { transform: translateY(calc(-1 * var(--ln) - 2px)); }
-/* iPhone and iPad: Safari cuts anything pinned off in a straight line under the clock, so a bar that slides out at the top is sliced through its
-   logo and button on the way, and page text shows above it behind the clock (Owen 12-22: "Something that looks like this should never happen").
-   Here the bar never moves: it fades away and back in its place. */
-@supports (-webkit-touch-callout: none) {
-  .dvh-ln > *, .dvh-ln::before { transition: opacity .2s ease, visibility 0s; }
-  .dvh-ln.is-away > *, .dvh-ln.is-away::before { transform: none; opacity: 0; visibility: hidden; transition: opacity .2s ease, visibility 0s .2s; }
-}
-/* .dvh-lid (bar.js, iPhone and iPad only): the page's color behind the clock while the bar shows. The bar's own color is cut at the clock line, and a
-   pinned piece would leave Safari's solid strip there for good, so this is ordinary page content that a scroll timeline moves along with the
-   scroll, pixel for pixel. It reaches 34 px down behind the bar, so being a moment early or late never shows. */
-.dvh-lid { position: absolute; z-index: 949; left: 0; right: 0; top: -160px; height: 194px; background: #161616; pointer-events: none; transition: opacity .2s ease; animation: dvh-lid linear both; animation-timeline: scroll(root); animation-range: 0px 40000px; }
-.dvh-lid.is-away { opacity: 0; }
-@keyframes dvh-lid { from { transform: translateY(0); } to { transform: translateY(40000px); } }
-@supports not (animation-timeline: scroll()) { .dvh-lid { display: none; } }
+/* It is always there, on frosted glass: the page shows through a little, blurred (Owen 12-23: "I don't want the nav bar to disappear ... it can be a
+   frosted glass navbar"). The box keeps its room at the top of the page; the glass (::before) and what is on it are fixed to the screen, so the bar
+   also stays over the footer. The glass is its own piece because a blur on the box would hold the fixed pieces inside it.
+   --sb (bar.js): how wide the page's scroll bar is, on computers that show one. */
+.dvh-ln { position: relative; z-index: 950; height: var(--ln); }
+.dvh-ln::before, .dvh-ln__in { position: fixed; top: 0; left: 0; right: var(--sb, 0px); height: var(--ln); }
+.dvh-ln::before { content: ""; z-index: -1; background: rgba(22, 22, 22, .72); -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px); }
+/* iPhone and iPad: Safari paints a solid strip of the page's color behind the clock, so the glass starts solid there and clears on the way down: no line between the two. */
+@supports (-webkit-touch-callout: none) { .dvh-ln::before { background: linear-gradient(#161616, rgba(22, 22, 22, .72) 75%); } }
+@media (prefers-reduced-transparency: reduce) { .dvh-ln::before { background: var(--k); } }
 /* The store's slide-out menu is not used here (this bar has no menu button), but it sat pinned just off the left edge of every page. */
 html body #NavDrawer { display: none !important; }
-.dvh-ln__in { display: flex; align-items: center; gap: clamp(18px, 2.6vw, 34px); height: 100%; width: min(1180px, 100% - 44px); margin-inline: auto; }
+.dvh-ln__in { display: flex; align-items: center; gap: clamp(18px, 2.6vw, 34px); width: min(1180px, 100% - 44px); margin-inline: auto; }
 .dvh-ln__logos { flex: none; margin-right: auto; position: relative; height: 100%; display: flex; align-items: center; }
 .dvh-ln__logo { flex: none; display: block; line-height: 0; }
 /* Color Precision's own logo, in color, drops down under the DispoVision logo: on hover, on keyboard focus, or on a tap (home.js). It goes to the store. */

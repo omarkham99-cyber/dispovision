@@ -3,11 +3,8 @@
    The look is the home page's (assets/home.css, loaded before this file): titles in the logo's lettering (pictures, tools/headlines.py),
    sentences in Avenir Next, a white button with black capitals that turns yellow under the pointer, square 3 px corners, no outlines. */
 
-/* ---- the bar on a page that keeps the store's parts: its wrapper is what stays at the top of the page; it is see-through and lets clicks
-        through, so when the bar slides away on the way down nothing is left over the page ---- */
-.dvh.dvh-bar { position: sticky; top: 0; z-index: 100002; height: var(--ln); background: none; pointer-events: none; visibility: hidden; }   /* above the store's product block (z-index 100000); a hidden box like the bar in it (home.css), or iPhone Safari lays its solid strip behind the clock */
-.dvh-bar .dvh-ln { pointer-events: auto; }
-.dvh-lid:has(+ .dvh-bar) { z-index: 100001; }   /* just under this bar, and above the store's product block: at the same 100000 the block, later in the page, covered it */
+/* ---- the bar on a page that keeps the store's parts: above the store's product block (z-index 100000) ---- */
+.dvh.dvh-bar { position: relative; z-index: 100002; height: var(--ln); background: none; }
 html body .dvh .dvh-ln__a[aria-current="page"] { opacity: .6; }
 
 /* ---- pages written in build.mjs: About, Contact, Return policy, Terms, Privacy ---- */

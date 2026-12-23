@@ -95,10 +95,12 @@ R.use_motion_blur=False
 for c in D.cameras: c.dof.use_dof=False
 M0=root.matrix_world.copy();T=Matrix.Translation(C)
 from bpy_extras.object_utils import world_to_camera_view as w2c
-# one picture for every refresh of the screen (60 a second): the pictures are spaced evenly in time, with the slowing down already in them
-def pose(u): v0=1-.66**(1/1.3); q=1-(1-v0-u*(1-v0))**1.3; k=min(1,max(0,(q-.34)/.66)); return k*k*(3-2*k)
+# one picture for every refresh of the screen (60 a second). The phone stands up (X), leans (Y), and swivels (Z) all at once, on the same curve the page
+# lifts it with (assets/home.js: pose), so no part of the way in is a plain climb.
+def pose(u): return 1-(1-u)**2
 for i in L:
-    lie=1-pose(i/(N-1)); root.matrix_world=T@Matrix.Rotation(math.radians(-80*lie),4,'X')@Matrix.Rotation(math.radians(24*lie),4,'Y')@T.inverted()@M0
+    lie=1-pose(i/(N-1)); turn=lambda deg,axis: Matrix.Rotation(math.radians(deg*lie),4,axis)
+    root.matrix_world=T@turn(-35,'Z')@turn(-78,'X')@turn(40,'Y')@T.inverted()@M0
     bpy.context.view_layer.update()
     if i==N-1:
         p=lambda x,z,y=-.00589:(lambda v:(v.x,1-v.y))(w2c(S,cam,Vector((x,y,z))));json.dump({'disp':[p(x0,z1),p(x1,z0)],'body':[p(-.0391,.08177,-.003),p(.039,-.08157,-.003)],'island':[p(-.0113,.0766),p(.0113,.0699)]},open(out+'/rect.json','w'))

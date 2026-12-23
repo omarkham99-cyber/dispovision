@@ -15,24 +15,9 @@
     }, true);
   }
 
-  // ---------- the bar slides away on the way down the page and comes back on the way up ("Nav bar should hide on scroll down") ----------
-  var bar = $('.dvh-ln');
-  if (bar) {
-    var lastY = 0, lid = null, box = bar.closest('.dvh-bar') || bar;
-    // iPhone and iPad: the page's color behind the clock while the bar shows (.dvh-lid in home.css says why)
-    if (window.CSS && CSS.supports && CSS.supports('-webkit-touch-callout', 'none')) { lid = document.createElement('span'); lid.className = 'dvh-lid'; box.parentNode.insertBefore(lid, box); }
-    var away = function (on) { bar.classList.toggle('is-away', on); if (lid) lid.classList.toggle('is-away', on); };
-    var onBar = function () {
-      var y = Math.max(document.body.scrollTop, window.scrollY || 0), d = y - lastY;
-      if (document.documentElement.classList.contains('dvh-held')) { lastY = y; return; }   // the phone is playing: home.js holds the page
-      // iPhone and iPad: at the end of the page the bar has left with the page above the footer, so the color behind the clock stays away too, or it would cut the footer's logo in a line
-      if (lid && box.parentNode.getBoundingClientRect().bottom < bar.offsetHeight) { away(true); lastY = y; return; }
-      if (y < 80) away(false); else if (d > 6) away(true); else if (d < -6) away(false); else return;
-      lastY = y;
-    };
-    document.addEventListener('scroll', onBar, { passive: true, capture: true });   // the theme scrolls the body
-    bar.addEventListener('focusin', function () { away(false); });
-  }
+  // ---------- the bar is fixed to the screen (home.css); on a computer that always shows scroll bars it stops where the page's own begins ----------
+  var edge = function () { document.documentElement.style.setProperty('--sb', Math.max(0, window.innerWidth - document.body.clientWidth) + 'px'); };
+  edge(); window.addEventListener('resize', edge); window.addEventListener('load', edge);
 
   // ---------- the footer waits until the page is nearly over ----------
   // It is pinned behind the whole page and uncovered at the end. During a fast scroll a browser can be a moment late painting the page, and the

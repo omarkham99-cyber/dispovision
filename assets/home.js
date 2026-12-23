@@ -103,10 +103,10 @@
           art.style.transform = head.style.transform = '';
           var H = pin.offsetHeight, ln = pinTop(), A = art.offsetWidth, t0 = art.offsetTop;
           // grown size: 900 px was "a little too big" (12-20)
-          // the spec line needs its own room under the grown lens: the lens stands a little higher for it, and on low screens it grows a little less.
+          // The grown lens and the spec line under it stand in the middle together, between the bar and the bottom of the screen. On low screens the lens grows a little less, so both fit.
           // The lens reaches .451 of its picture's side below the middle, and .448 above it.
-          var s = Math.max(A, Math.min(pin.clientWidth * .96, (H + ln) * .85, 760)) / A, th = spec.offsetHeight, gap = Math.max(14, Math.min(40, H * .04)), foot = Math.max(16, H * .035), low, mid;
-          for (;; s *= .98) { low = A * s * .451; mid = Math.min((H - ln) / 2, H - foot - th - gap - low); if (s <= 1 || mid - A * s * .448 >= 14 - ln) break; }
+          var s = Math.max(A, Math.min(pin.clientWidth * .96, (H + ln) * .85, 760)) / A, th = spec.offsetHeight, gap = Math.max(14, Math.min(40, H * .04)), low, mid;
+          for (;; s *= .98) { low = A * s * .451; mid = (H + A * s * .448 - low - gap - th) / 2; if (s <= 1 || mid - A * s * .448 >= 6) break; }
           geo = { s: s, mid: mid, dy: mid - (t0 + A / 2), up: t0 + ln + 12, head: head.offsetTop + ln, spec: mid + low + gap };
         }
         var f = Math.max(0, Math.min(1, (e - .62) / .24)); f = f * f * (3 - 2 * f);   // the line comes in while the insert slides into the housing
@@ -189,12 +189,13 @@
     // `at` runs 0 to 1 while the logo becomes the icon, then on to 2 while the phone is there. TAIL: the second part's share of the section's height (home.css: 170 of 420vh).
     var TAIL = 170 / 420, IN = .12, STEPS = [0, .6], step = -1;   // IN: where in the second part the phone's entrance starts; STEPS: where each of the app's screens comes up
     // The entrance runs on the clock. fly: how many milliseconds of it have played; HOLD: how long the first screen stays before the next may come; BACK: the way out is this much faster
-    var DUR = 1996.1, HOLD = 900, BACK = 2.4, SLOW = 1.3, fly = 0, want = false, asked = 0, loaded = false, last = 0, drew = -1, hold = 0, popped = false;   // SLOW: how much it slows down toward the end. hold: the phone may not leave before this time (the roll is sliding away, the flash is going down)
-    // the phone's way in: it comes up from below lying nearly flat, then stands up while it moves to its place. LOW: how far below the middle of each picture
-    // the phone reaches, so it can be kept whole on the screen all the way.
-    var SLIDE = [0, .44], COME = [.04, .48], RISEUP = [.04, 1], STAND = [.34, 1], stand = $('.dvh-app__stand', app), seq = new Seq(stand), LOW = stand.getAttribute('data-low').split(',').map(Number);
-    // One picture per refresh of the screen: DUR makes the standing up last exactly LOW.length - 1 refreshes at 60 a second. The pictures have the slowing down in them (tools/iphone.py: pose).
-    var V0 = 1 - Math.pow(1 - STAND[0], 1 / SLOW), pose = function (u) { return soft(part(STAND, 1 - Math.pow(1 - V0 - u * (1 - V0), SLOW))); };
+    var DUR = 1650, HOLD = 900, BACK = 2.4, SLOW = 1.3, fly = 0, want = false, asked = 0, loaded = false, last = 0, drew = -1, hold = 0, popped = false;   // SLOW: how much it slows down toward the end. hold: the phone may not leave before this time (the roll is sliding away, the flash is going down)
+    // The phone's way in is one movement: it rises, stands up, and swivels to face the page all at once, on one curve (pose), from the first picture to
+    // the last (Owen 12-23: "It should all be swiveling and moving up at the same time"; before, it rose lying flat and only then stood up).
+    // LOW: how far below the middle of each picture the phone reaches. One picture per refresh of the screen: DUR is LOW.length - 1 refreshes at 60 a
+    // second, and the pictures have the same curve in them (tools/iphone.py: pose).
+    var SLIDE = [0, .44], stand = $('.dvh-app__stand', app), seq = new Seq(stand), LOW = stand.getAttribute('data-low').split(',').map(Number), HIGH = .5 - stand.getAttribute('data-box').split(',')[1] / 300;
+    var pose = function (u) { return 1 - (1 - u) * (1 - u); };
     // iPhone and iPad Safari cut pinned things off in a straight line above the address bar: the rising phone fades into the page there instead
     var dusk = pin.appendChild(document.createElement('span')); dusk.className = 'dvh-app__dusk';
     var data = null, pics = null, geo = null, at = -1, goal = 0, drawn = -1, running = false, lit = 0, FLARE = 620;   // lit: when the dot went on (0: it is off)
@@ -224,19 +225,8 @@
         x.save(); tile(); x.clip(); x.fillStyle = g; x.fillRect(0, 0, 1024, 1024); x.restore();
       }
     };
-    // The phone rises in one movement that only ever slows down. It used to be held up by the bottom of the screen while it stood up, and dipped
-    // before it settled. ease: the gentlest curve that keeps the whole phone on the screen from the moment it starts to stand up.
-    var climb = function (g, wide) {
-      var F = g.phone, all = F.h / .8117, mid = F.t + F.h / 2, n = LOW.length - 1; F.big = wide ? 1.35 : Math.min(1.4, g.W * .92 / (all * .66)); F.from = g.H + all * F.big * .09;
-      for (F.ease = 2.3; F.ease < 5; F.ease += .1) {
-        for (var i = 1, ok = true; i < n && ok; i++) {
-          var u = i / n, s = pose(u); if (s < .12) continue;
-          var q = 1 - Math.pow(1 - V0 - u * (1 - V0), SLOW), k = 1 + (F.big - 1) * (1 - s);
-          ok = mid + (F.from - mid) * Math.pow(1 - part(RISEUP, q), F.ease) + LOW[i] * all * k <= g.H - 6;
-        }
-        if (ok) break;
-      }
-    };
+    // big: how much larger (nearer) it starts; from: where its middle starts, with all of it just below the screen
+    var climb = function (g, wide) { var F = g.phone, all = F.h / .8117; F.big = wide ? 1.35 : Math.min(1.4, g.W * .92 / (all * .66)); F.from = g.H + all * F.big * HIGH + 4; };
     // Where everything stands, measured once per size: in the middle first, then beside the phone (wide screens) or in a row above it (upright ones).
     var measure = function () {
       [art, words, head, say].forEach(function (e) { e.style.transform = ''; });
@@ -251,13 +241,13 @@
         ph = Math.min(P.height - 48, 760); pw = ph * 1266 / 2682;
         g.phone = { l: P.width / 2 + room / 4 - pw / 2, t: (P.height - ph) / 2 }; top = Math.min(g.phone.t, a.t);
       } else {
-        var s = Math.max(52, Math.min(92, P.width * .14)), gap = s * .26, y = 12; k = Math.min(1, (P.width - 44 - s - gap) / w);
+        var s = Math.max(52, Math.min(92, P.width * .14)), gap = s * .26, y = 15; k = Math.min(1, (P.width - 44 - s - gap) / w);
         var left = (P.width - s - gap - w * k) / 2, row = Math.max(s, h.h * k);
         g.art = [left + s / 2 - (a.l + a.w / 2), y + row / 2 - (a.t + a.h / 2), s / a.w];
         g.head = [left + s + gap + w * k / 2 - (ink.l + ink.r) / 2, y + row / 2 - h.h * k / 2 - h.t, k];
         g.does = { l: 22, t: y + row + 14, w: P.width - 44 }; g.say = [0, g.does.t - t.t];
         does.style.width = g.does.w + 'px'; var th = does.offsetHeight;
-        ph = P.height - g.does.t - th - 14 - 18; pw = ph * 1266 / 2682;
+        ph = P.height - g.does.t - th - 14 - 15; pw = ph * 1266 / 2682;
         g.phone = { l: (P.width - pw) / 2, t: g.does.t + th + 14 }; top = y;
       }
       does.style.left = g.does.l + 'px'; does.style.top = g.does.t + 'px'; does.style.width = g.does.w + 'px';
@@ -274,13 +264,12 @@
       head.style.transform = 'translate(' + v(geo.head[0] * m) + 'px,' + v(geo.head[1] * m) + 'px) scale(' + (1 + (geo.head[2] - 1) * m).toFixed(4) + ')';
       say.style.transform = 'translate(' + v(geo.say[0] * m) + 'px,' + v(geo.say[1] * m) + 'px)'; 
       var seen = 1 - part(up ? [0, .13] : [.02, .2], q); say.style.opacity = seen.toFixed(3); say.style.visibility = seen < .02 ? 'hidden' : '';   // switched off once faded: Chrome could leave a ghost of the letters behind
-      var i = Math.round(part([V0, 1], fly / DUR) * (LOW.length - 1)), s = pose(i / (LOW.length - 1)), lie = 1 - s, F = geo.phone, all = F.h / .8117, r = 1 - Math.pow(1 - part(COME, q), 2);   // all: the side of the whole square picture
-      var big = F.big, k = 1 + (big - 1) * lie;
-      var mid = F.t + F.h / 2, y = mid + (F.from - mid) * Math.pow(1 - part(RISEUP, q), F.ease);
+      var u = Math.min(1, fly / DUR), i = Math.round(u * (LOW.length - 1)), s = pose(u), lie = 1 - s, F = geo.phone, all = F.h / .8117, k = 1 + (F.big - 1) * lie;   // all: the side of the whole square picture
+      var mid = F.t + F.h / 2, y = mid + (F.from - mid) * lie, over = y + LOW[i] * all * k - geo.H + 14;   // over: how far the phone still reaches past the bottom of the screen
       var dx = (geo.W / 2 + all * k * .05 - F.l - F.w / 2) * (geo.wide ? .06 : 1) * lie;
       phone.style.transform = s === 1 || !q ? 'none' : 'translate(' + v(dx) + 'px,' + v(y - mid) + 'px) scale(' + k.toFixed(4) + ')';
       phone.classList.toggle('is-moving', s < 1); if (q && i !== drew) drew = seq.frame(i) && seq.ready ? i : -1;   // the last frame stays under the still picture: Safari showed the page through for a moment while it swapped them
-      dusk.style.opacity = ios ? (1 - r).toFixed(3) : 0; phone.style.visibility = q > 0 || p > .6 ? 'visible' : 'hidden';   // already there, unseen, while the words are up: Safari unpacks the big pictures then, and the landing only has to show them
+      dusk.style.opacity = ios ? Math.max(0, Math.min(1, over / 50)).toFixed(3) : 0; phone.style.visibility = q > 0 || p > .6 ? 'visible' : 'hidden';   // already there, unseen, while the words are up: Safari unpacks the big pictures then, and the landing only has to show them
       stand.style.visibility = q > 0 ? '' : 'hidden';
       var n = 0; while (n + 1 < STEPS.length && fly >= DUR + HOLD && at >= 1 + STEPS[n + 1]) n++;
       if (n !== step) { if (n < step) hold = performance.now() + 600; step = n; [].forEach.call(screens, function (e, i) { e.classList.toggle('is-on', i === n); }); }
