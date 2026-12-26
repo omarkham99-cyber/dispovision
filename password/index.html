@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!-- WHERE A FORGOTTEN PASSWORD'S EMAIL LEADS (Owen, 26 Dec: "it should send a link that you can open and then create your new password").
+     By hand, and not by build.mjs: nothing of the store's, and no counting of visits, is on a page whose address has a key in it. -->
+<meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#000000">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src https://dispovision-cloud.dispovision.workers.dev; base-uri 'none'; form-action 'none'">
+<title>New password | DispoVision</title>
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="/password/page.css">
+<main>
+  <img class="logo" src="/assets/dv-logo.svg" alt="DispoVision" height="52">
+  <section id="ask" hidden>
+    <h1>DispoVision Cloud</h1>
+    <form id="form">
+      <input id="email" class="email" type="email" autocomplete="username" readonly tabindex="-1" aria-label="Email">
+      <div class="box"><input id="password" type="password" autocomplete="new-password" placeholder=" " aria-label="New password" maxlength="254" autofocus><img src="/password/new.png" alt=""></div>
+      <button id="save" aria-label="Save password"><img src="/password/save.png" alt=""></button>
+      <p id="said" role="alert"></p>
+    </form>
+  </section>
+  <section id="done" hidden>
+    <h1 id="title"></h1>
+    <p id="text"></p>
+    <a id="open" class="red" href="dispovision://" aria-label="Open DispoVision" hidden><img src="/password/open.png" alt=""></a>
+  </section>
+  <noscript><p>Turn on JavaScript in your browser to make a new password.</p></noscript>
+</main>
+<script src="/password/page.js"></script>
+</html>
