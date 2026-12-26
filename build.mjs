@@ -301,7 +301,7 @@ const termsPage = written(mirror(await page('/pages/terms'), {title: 'DispoVisio
 <p><strong>Plans.</strong> A plan is 64 GB, 128 GB, or 256 GB, paid by the month or by the year. You see the price before you pay. A plan renews until you cancel it. After you cancel, it works until the end of the time you paid for. If a price goes up, we email you at least 30 days before you would pay it.</p>
 <p><strong>Billing.</strong> If you buy a plan in the iPhone or iPad app, Apple bills you, and you cancel or ask for a refund in your Apple account. If you buy it on our website, we bill you. We don't refund the time left on a plan, except where the law where you live says we must.</p>
 <p><strong>When a plan ends.</strong> You can still download your photos for 30 days. After that they are deleted from the cloud and can't be brought back. Photos saved on your own devices stay there. If you offloaded photos, download them before the 30 days are over.</p>
-<p><strong>What is stored.</strong> RAW files you shoot with the phone app are stored too. RAW files you add on a Mac or iPad, and files over 95 MB, stay on the device they are on. If you delete a photo in one app, it is deleted from the cloud too. A full photo saved on another device stays there. If that device had offloaded the photo, only a small copy is left.</p>
+<p><strong>What is stored.</strong> RAW files are stored too. Files over 95 MB stay on the device they are on. If you delete a photo in one app, it is deleted from the cloud too. A full photo saved on another device stays there. If that device had offloaded the photo, only a small copy is left.</p>
 <p><strong>Your photos.</strong> They are yours. You let us store, copy, and send them only to run DispoVision Cloud for you. Keep your own copy of any photo that matters to you, because no storage service can promise that nothing is ever lost.</p>
 <p><strong>Fair use.</strong> Don't use DispoVision Cloud for anything illegal, for photos you have no right to keep, or to resell storage. We may close an account that does. If an account downloads its whole library many times in a month, we may slow its downloads.</p>
 <p><strong>Age.</strong> You must be at least 13 to have an account, or older if your country requires it.</p>
@@ -320,7 +320,7 @@ const cloudPrivacy = `
 <p><strong>What we store</strong></p>
 <ul>
 <li>Your email address, and a scrambled form of your password that we can't read.</li>
-<li>Your photos, including RAW files from the phone app, with the details saved in each file: the date, the camera and its settings, and the location if your camera or phone added it.</li>
+<li>Your photos, including RAW files, with the details saved in each file: the date, the camera and its settings, and the location if your camera or phone added it.</li>
 <li>Your edits, hearts, albums, and folders.</li>
 <li>Your plan, how much of it you use, and when each of your devices last connected.</li>
 <li>Records of requests to our server, which can include your IP address, for up to 7 days.</li>
