@@ -333,7 +333,7 @@ const cloudPrivacy = `
 <ul>
 <li>Your email address, and a scrambled form of your password that we can't read.</li>
 <li>Your photos, including RAW files, with the details saved in each file: the date, the camera and its settings, and the location if your camera or phone added it.</li>
-<li>Your edits, hearts, albums, and folders.</li>
+<li>Your edits, hearts, albums, folders, and rolls. For photos from the iPhone app, this includes the frame number, film look, filter, white balance, and size.</li>
 <li>Your plan, its payments, how much of it you use, and when each of your devices last connected.</li>
 <li>Records of requests to our server, which can include your IP address, for up to 7 days.</li>
 </ul>
@@ -345,7 +345,7 @@ const cloudPrivacy = `
 <ul>
 <li>When you delete a photo, its file is deleted within a day. A record that it was deleted stays for up to a year, so your other devices know.</li>
 <li>When a plan ends, your photos, edits, and albums are deleted 30 days later. Your email address stays until you delete your account.</li>
-<li>When you delete your account, your photos, edits, albums, and email address are deleted within a day. A record of what was paid stays in our books.</li>
+<li>When you delete your account, your photos, edits, albums, and email address are deleted within 2 days. A record of what was paid stays in our books. A scrambled code for each of your devices stays for up to a year, so we can tell that device the account was deleted.</li>
 <li>Backups of account details, edits, and albums last up to 30 days.</li>
 </ul>
 <p><strong>Your choices</strong></p>
