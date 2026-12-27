@@ -287,36 +287,75 @@ const returnsPage = written(mirror(await page('/pages/return-policy'), {title: '
 const termsPage = written(mirror(await page('/pages/terms'), {title: 'DispoVision Terms of Use', canonical: 'https://dispovision.com/terms/', at: 'terms'}), 'terms', section(`      ${head1('Terms of use.', 'pg-terms')}
       <div class="dvh-prose">
 <p><strong>DispoVision is operated by O10 Media LLC. These Terms of Use are an agreement between you and O10 Media LLC, the company that operates DispoVision and Color Precision.</strong></p>
-<p><em>Last updated: December 19, 2026</em></p>
+<p><em>Last updated: December 27, 2026</em></p>
 <h2>Overview</h2>
-<p>These terms cover DispoVision lenses and lens caps sold on dispovision.com. Orders are placed through the Color Precision store checkout. By purchasing our products you agree to these terms.</p>
+<p>These terms cover DispoVision lenses and lens caps sold on dispovision.com, and DispoVision Cloud. Lens orders are placed through the Color Precision store checkout. By purchasing our products or using DispoVision Cloud, you agree to these terms.</p>
 <h2>Pre-orders</h2>
 <p>The expected shipping time is shown on the product page. You can cancel a pre-order for a full refund any time before it ships.</p>
 <h2>The Product</h2>
 <p>Each lens is 3D printed, so small variations in surface finish are normal. Please choose the mount that matches your camera.</p>
 <h2>Returns</h2>
-<p>Returns and refunds follow our <a href="/returns/">Return Policy</a>.</p>
+<p>Lens returns and refunds follow our <a href="/returns/">Return Policy</a>.</p>
+<h2>DispoVision Cloud</h2>
+<p>DispoVision Cloud stores the photos in your DispoVision apps, with their edits, hearts, and albums, so they are on every device you sign in on. You sign in with your email address and a password. We email you a code to confirm your address, and again if you forget your password. Keep your password and your inbox safe.</p>
+<p><strong>Plans.</strong> A plan is 64 GB, 128 GB, or 256 GB, paid by the month or by the year. You see the price before you pay. A plan renews until you cancel it. After you cancel, it works until the end of the time you paid for. If a price goes up, we email you at least 30 days before you would pay it.</p>
+<p><strong>Billing.</strong> If you buy a plan in the iPhone or iPad app, Apple bills you, and you cancel or ask for a refund in your Apple account. If you buy it on our website, we bill you. We don't refund the time left on a plan, except where the law where you live says we must.</p>
+<p><strong>When a plan ends.</strong> You can still download your photos for 30 days. After that they are deleted from the cloud and can't be brought back. Photos saved on your own devices stay there. If you offloaded photos, download them before the 30 days are over.</p>
+<p><strong>When your photos don't fit.</strong> If you change to a plan that is smaller than what you have stored, new photos can't be uploaded, and we email you. After 30 days the newest photos that don't fit are deleted from the cloud. To keep them, change to a bigger plan or download them.</p>
+<p><strong>What is stored.</strong> RAW files are stored too. If you delete a photo in one app, it is deleted from the cloud too. A full photo saved on another device stays there. If that device had offloaded the photo, only a small copy is left.</p>
+<p><strong>Your photos.</strong> They are yours. You let us store, copy, and send them only to run DispoVision Cloud for you. Keep your own copy of any photo that matters to you, because no storage service can promise that nothing is ever lost.</p>
+<p><strong>Fair use.</strong> Don't use DispoVision Cloud for anything illegal, for photos you have no right to keep, or to resell storage. We may close an account that does. If an account downloads its whole library many times in a month, we may slow its downloads.</p>
+<p><strong>Age.</strong> You must be at least 13 to have an account, or older if your country requires it.</p>
+<p>Our <a href="/privacy/">Privacy Policy</a> says what we store and how to delete your account.</p>
 <h2>Disclaimer</h2>
 <p>Our products are provided "as is". To the maximum extent permitted by law, DispoVision is not liable for indirect or consequential damages arising from their use. Nothing in these terms limits rights you have under the consumer law of your place of residence.</p>
 <h2>Contact</h2>
 <p><a href="mailto:dispo@colorprecision.com">dispo@colorprecision.com</a></p>
       </div>`));
-// Privacy: the app's part (Apple asks for it), then the store's own policy text (orders and checkout are the store's), under this site's headline. What the app's part says is what the
-// app in the App Store does: change both together.
+// Privacy: the app's part (Apple asks for it), DispoVision Cloud's (Owen 12-25: "Why wouldn't it mention the cloud?"), then the store's own policy
+// text (orders and checkout are the store's), under this site's headline. What they say is what the app, dispovision-cloud, and
+// dispovision-albums do: change both together.
 const appPrivacy = `
 <h2>DispoVision app</h2>
 <p><em>Last updated: December 27, 2026</em></p>
-<p>This part is about the DispoVision app for iPhone, made by O10 Media LLC. The part after it is about our store and website.</p>
-<p><strong>Your photos.</strong> Photos stay on your phone, in your camera roll or in the app. The app does not send your photos to us.</p>
-<p><strong>Location.</strong> If you allow it, the app saves where a photo was taken in the photo itself. We never receive your location.</p>
+<p>This part is about the DispoVision app for iPhone, made by O10 Media LLC. DispoVision Cloud and our store have their own parts after it.</p>
+<p><strong>Your photos.</strong> Photos stay on your phone, in your camera roll or in the app, unless you use DispoVision Cloud or a shared album, or share a photo yourself.</p>
+<p><strong>Shared albums.</strong> When you start or join a shared album, your phone sends the photos you take for the album to our server, so everyone in the album can see them. Your phone encrypts each photo first, with a key that is only in the album's link and code, so we can't open the photos. The copies have no location and no camera details. We do store the album's name and dates, the names people type, and the time, size, and sender of each photo. An anonymous album asks for no names. Cloudflare stores albums on servers in the eastern United States. An album is deleted 30 days after it ends, or when the host deletes it. If the host has a DispoVision Cloud plan with enough space, the album stays for as long as the plan does.</p>
+<p><strong>Location.</strong> If you allow it, the app saves where a photo was taken in the photo itself. We receive the location only if you store the photo in DispoVision Cloud.</p>
 <p><strong>Messages to us.</strong> If you write to us in the app, we receive your message, your email address if you add it, your iPhone model, your iOS version, and the app version. We use these only to answer you and to fix problems. Amazon delivers the message to our inbox. To have a message deleted, email <a href="mailto:dispo@colorprecision.com">dispo@colorprecision.com</a>.</p>
 <p><strong>Ads.</strong> The app shows no ads and does not track you. When you first open the app, it asks Apple if the download came from one of our App Store ads. Apple's answer says which ad, and never who you are. The answer stays on your phone.</p>
-<p>The app has no account. We do not sell any information from the app.</p>
+<p>The app needs an account only for DispoVision Cloud. We do not sell any information from the app.</p>`;
+const cloudPrivacy = `
+<h2>DispoVision Cloud</h2>
+<p><em>Last updated: December 27, 2026</em></p>
+<p>This part is about DispoVision Cloud, our photo storage plan. It is run by O10 Media LLC.</p>
+<p><strong>What we store</strong></p>
+<ul>
+<li>Your email address, and a scrambled form of your password that we can't read.</li>
+<li>Your photos, including RAW files, with the details saved in each file: the date, the camera and its settings, and the location if your camera or phone added it.</li>
+<li>Your edits, hearts, albums, and folders.</li>
+<li>Your plan, its payments, how much of it you use, and when each of your devices last connected.</li>
+<li>Records of requests to our server, which can include your IP address, for up to 7 days.</li>
+</ul>
+<p><strong>How we use it</strong></p>
+<p>Only to run DispoVision Cloud: to sign you in, store your photos, show them on your devices, and answer you when you write to us. We don't sell it, use it for ads, or train AI with it. We don't look at your photos unless you ask us for help with one or the law requires it.</p>
+<p><strong>Companies we use</strong></p>
+<p>Backblaze stores the photos, in the United States. Cloudflare runs our server and stores account details, edits, and albums. Amazon sends our emails, such as the code that confirms your address. Apple or our website's payment provider takes the payments, and we never see your full card number.</p>
+<p><strong>How long we store it</strong></p>
+<ul>
+<li>When you delete a photo, its file is deleted within a day. A record that it was deleted stays for up to a year, so your other devices know.</li>
+<li>When a plan ends, your photos, edits, and albums are deleted 30 days later. Your email address stays until you delete your account.</li>
+<li>When you delete your account, your photos, edits, albums, and email address are deleted within a day. A record of what was paid stays in our books.</li>
+<li>Backups of account details, edits, and albums last up to 30 days.</li>
+</ul>
+<p><strong>Your choices</strong></p>
+<p>You can download or delete your photos in the apps at any time. You can delete your account in the app, on the DispoVision Cloud page. For a copy of everything we have about you, email <a href="mailto:dispo@colorprecision.com">dispo@colorprecision.com</a> from the address you sign in with. We do it within 30 days.</p>
+<p>In the EU and the UK, we handle this information because we need it to give you the plan you signed up for. You can also complain to your country's data protection authority.</p>
 <h2>Our store and website</h2>`;
 let privacyPage = mirror(await page('/policies/privacy-policy'), {title: 'DispoVision Privacy Policy', canonical: 'https://dispovision.com/privacy/', at: 'privacy'});
 { const [, mid] = frame(privacyPage, 'the privacy page'), open = '<div class="shopify-policy__body">', a = mid.indexOf(open), b = mid.lastIndexOf('</div>', mid.lastIndexOf('</div>'));
   if (a < 0 || b < a || mid.slice(a, b).length < 2000) throw new Error('the privacy page changed shape');
-  privacyPage = written(privacyPage, 'privacy', section('      ' + head1('Privacy policy.', 'pg-privacy') + '\n      <div class="dvh-prose">' + appPrivacy + mid.slice(a + open.length, b) + '</div>')); }
+  privacyPage = written(privacyPage, 'privacy', section('      ' + head1('Privacy policy.', 'pg-privacy') + '\n      <div class="dvh-prose">' + appPrivacy + cloudPrivacy + mid.slice(a + open.length, b) + '</div>')); }
 let cartPage = mirror(await page('/cart'), {title: 'Your Cart', canonical: 'https://dispovision.com/cart/', at: 'cart'});
 // The lens page (12-20, its whole right column circled: "ALL this text is not on theme"): the title is a picture in the logo's lettering, and so
 // is the Pre-order button's word (assets/pages.css shows it while the button can be pressed; the theme's "Sold Out" and "Unavailable" stay text).
