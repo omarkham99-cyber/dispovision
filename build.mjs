@@ -301,11 +301,22 @@ const termsPage = written(mirror(await page('/pages/terms'), {title: 'DispoVisio
 <h2>Contact</h2>
 <p><a href="mailto:dispo@colorprecision.com">dispo@colorprecision.com</a></p>
       </div>`));
-// Privacy: the store's own policy text (orders and checkout are the store's), under this site's headline.
+// Privacy: the app's part (Apple asks for it), then the store's own policy text (orders and checkout are the store's), under this site's headline. What the app's part says is what the
+// app in the App Store does: change both together.
+const appPrivacy = `
+<h2>DispoVision app</h2>
+<p><em>Last updated: December 27, 2026</em></p>
+<p>This part is about the DispoVision app for iPhone, made by O10 Media LLC. The part after it is about our store and website.</p>
+<p><strong>Your photos.</strong> Photos stay on your phone, in your camera roll or in the app. The app does not send your photos to us.</p>
+<p><strong>Location.</strong> If you allow it, the app saves where a photo was taken in the photo itself. We never receive your location.</p>
+<p><strong>Messages to us.</strong> If you write to us in the app, we receive your message, your email address if you add it, your iPhone model, your iOS version, and the app version. We use these only to answer you and to fix problems. Amazon delivers the message to our inbox. To have a message deleted, email <a href="mailto:dispo@colorprecision.com">dispo@colorprecision.com</a>.</p>
+<p><strong>Ads.</strong> The app shows no ads and does not track you. When you first open the app, it asks Apple if the download came from one of our App Store ads. Apple's answer says which ad, and never who you are. The answer stays on your phone.</p>
+<p>The app has no account. We do not sell any information from the app.</p>
+<h2>Our store and website</h2>`;
 let privacyPage = mirror(await page('/policies/privacy-policy'), {title: 'DispoVision Privacy Policy', canonical: 'https://dispovision.com/privacy/', at: 'privacy'});
 { const [, mid] = frame(privacyPage, 'the privacy page'), open = '<div class="shopify-policy__body">', a = mid.indexOf(open), b = mid.lastIndexOf('</div>', mid.lastIndexOf('</div>'));
   if (a < 0 || b < a || mid.slice(a, b).length < 2000) throw new Error('the privacy page changed shape');
-  privacyPage = written(privacyPage, 'privacy', section('      ' + head1('Privacy policy.', 'pg-privacy') + '\n      <div class="dvh-prose">' + mid.slice(a + open.length, b) + '</div>')); }
+  privacyPage = written(privacyPage, 'privacy', section('      ' + head1('Privacy policy.', 'pg-privacy') + '\n      <div class="dvh-prose">' + appPrivacy + mid.slice(a + open.length, b) + '</div>')); }
 let cartPage = mirror(await page('/cart'), {title: 'Your Cart', canonical: 'https://dispovision.com/cart/', at: 'cart'});
 // The lens page (12-20, its whole right column circled: "ALL this text is not on theme"): the title is a picture in the logo's lettering, and so
 // is the Pre-order button's word (assets/pages.css shows it while the button can be pressed; the theme's "Sold Out" and "Unavailable" stay text).
