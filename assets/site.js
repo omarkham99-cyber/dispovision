@@ -83,7 +83,7 @@ window.DVsite = (function () {
   where.then(shown);
 
   // ---------- the cart (kept by the store, found again by its id) ----------
-  var CART = 'id checkoutUrl note totalQuantity cost { subtotalAmount { amount currencyCode } } lines(first: 100) { nodes { id quantity cost { totalAmount { amount currencyCode } } merchandise { ... on ProductVariant { id title image { url } product { title handle } } } } }';
+  var CART = 'id checkoutUrl note totalQuantity cost { subtotalAmount { amount currencyCode } } lines(first: 100) { nodes { id quantity attributes { key value } cost { totalAmount { amount currencyCode } } merchandise { ... on ProductVariant { id title image { url } selectedOptions { name value } product { title handle } } } } }';
   var cartId = function () { try { return localStorage.getItem('dv-cart'); } catch (e) { return null; } };
   var remember = function (cart) { try { if (cart) localStorage.setItem('dv-cart', cart.id); else localStorage.removeItem('dv-cart'); } catch (e) {} return cart; };
   function create(lines) {
@@ -106,8 +106,27 @@ window.DVsite = (function () {
     get: function () { var id = cartId(); if (!id) return Promise.resolve(null); return ask('query($id: ID!) { cart(id: $id) { ' + CART + ' } }', { id: id }).then(function (d) { return remember(d.cart); }); },
     setQty: function (line, n) { return n > 0 ? change('cartLinesUpdate(cartId: $id, lines: $l)', '$id: ID!, $l: [CartLineUpdateInput!]!', { id: cartId(), l: [{ id: line, quantity: n }] }) : cart.remove(line); },
     remove: function (line) { return change('cartLinesRemove(cartId: $id, lineIds: $l)', '$id: ID!, $l: [ID!]!', { id: cartId(), l: [line] }); },
-    note: function (text) { return change('cartNoteUpdate(cartId: $id, note: $n)', '$id: ID!, $n: String!', { id: cartId(), n: text }); }
+    note: function (text) { return change('cartNoteUpdate(cartId: $id, note: $n)', '$id: ID!, $n: String!', { id: cartId(), n: text }); },
+    // A DispoVision Cloud plan. The account it is for goes with its line (the cloud's server reads it there), and the checkout starts with the same address.
+    plan: function (p, email) {
+      return where.then(function (c) { return change('cartBuyerIdentityUpdate(cartId: $id, buyerIdentity: $b)', '$id: ID!, $b: CartBuyerIdentityInput!', { id: cartId(), b: { email: email, countryCode: c } }); })
+        .then(function () { return change('cartLinesAdd(cartId: $id, lines: $l)', '$id: ID!, $l: [CartLineInput!]!', { id: cartId(), l: [{ merchandiseId: p.id, sellingPlanId: p.plan, quantity: 1, attributes: [{ key: '_dispovision_email', value: email }] }] }); })
+        .then(function (cart) { if (!cart.lines.nodes.some(function (l) { return l.merchandise.id === p.id; })) throw new Error('plan'); return cart; });
+    }
   };
+
+  // ---------- DispoVision Cloud: what the store sells of it, with the prices in the visitor's country. Null until its plans are on sale. ----------
+  function plans() {
+    return where.then(function (c) {
+      return ask('query($c: CountryCode!) @inContext(country: $c) { product(handle: "dispovision-cloud") { variants(first: 20) { nodes { id availableForSale selectedOptions { name value } sellingPlanAllocations(first: 1) { nodes { sellingPlan { id } priceAdjustments { price { amount currencyCode } } } } } } } }', { c: c });
+    }).then(function (d) {
+      var all = (d.product ? d.product.variants.nodes : []).filter(function (v) { return v.availableForSale && v.sellingPlanAllocations.nodes.length; }).map(function (v) {
+        var a = v.sellingPlanAllocations.nodes[0], o = {}; v.selectedOptions.forEach(function (x) { o[x.name] = x.value; });
+        return { id: v.id, plan: a.sellingPlan.id, size: o.Storage, every: o.Billed, price: fmt(a.priceAdjustments[0].price.amount, a.priceAdjustments[0].price.currencyCode) };
+      });
+      return all.length ? all : null;
+    });
+  }
 
   // ---------- Pre-order: into the cart, then the cart page (the store does the same) ----------
   var busy = false;
@@ -162,5 +181,5 @@ window.DVsite = (function () {
   function after() { kept.forEach(function (k) { if (!ours(k[0])) return; if (k[1] === null) k[0].removeAttribute('target'); else k[0].setAttribute('target', k[1]); }); }
   document.addEventListener('DOMContentLoaded', after); window.addEventListener('load', after);   // the theme script may run late
 
-  return { fmt: fmt, cart: cart, where: where, before: before, after: after };
+  return { fmt: fmt, cart: cart, plans: plans, where: where, before: before, after: after };
 })();

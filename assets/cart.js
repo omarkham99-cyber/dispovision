@@ -9,7 +9,23 @@
     var t = QTY ? QTY.innerHTML : '<div class="js-qty"><input type="text" value="{{ value }}" class="js-qty__input"><button type="button" class="js-qty__adjust js-qty__adjust--minus">−</button><button type="button" class="js-qty__adjust js-qty__adjust--plus">+</button></div>';
     return t.replace('{{ value }}', n).replace('{{ key }}', 'Updates_' + esc(line)).replace('{{ name }}', 'updates[]').replace('{{ line }}', esc(line));
   }
+  var ofCloud = function (l) { return l.merchandise.product.handle === 'dispovision-cloud'; };
+  // A DispoVision Cloud plan: one of it, for one account, and there is no page of it to open.
+  function planRow(l) {
+    var v = l.merchandise, o = {}, money = S.fmt(l.cost.totalAmount.amount, l.cost.totalAmount.currencyCode); v.selectedOptions.forEach(function (x) { o[x.name] = x.value; });
+    var mail = (l.attributes.filter(function (a) { return a.key === '_dispovision_email'; })[0] || {}).value || '', every = o.Billed === 'Yearly' ? 'year' : 'month';
+    var img = '<span class="cart__image dv-cloud__logo"><img src="/assets/dv-logo.svg" alt="" width="" height=""></span>', name = '<span class="h6 text-body">' + esc(v.product.title) + '</span>';
+    var kind = '<p>' + esc(o.Storage) + ', ' + (every === 'year' ? 'yearly' : 'monthly') + '<br><span class="dv-cloud__mail">' + esc(mail) + '</span></p>', renews = '<p class="dv-cloud__dim">Renews every ' + every + ' until you cancel</p>';
+    var remove = '<p><a class="small disabled-anchor" href="#" data-remove>Remove</a></p>';
+    return '<tr class="cart__row responsive-table__row" data-line="' + esc(l.id) + '">' +
+      '<td class="cart__cell--image"><div class="d-flex">' + img +
+      '<div class="d-flex d-lg-none pl-4 flex-column text-left">' + name + kind + '<div><span class="cart__item-total text-body">' + money + '</span></div>' + renews + remove + '</div></div></td>' +
+      '<td class="d-none d-lg-table-cell">' + name + kind + renews + remove + '</td>' +
+      '<td class="cart__cell--quantity d-none d-lg-table-cell"></td>' +
+      '<td class="cart__cell--total d-none d-lg-table-cell"><span class="cart__item-total text-body">' + money + '</span></td></tr>';
+  }
   function row(l) {
+    if (ofCloud(l)) return planRow(l);
     var v = l.merchandise, id = v.id.split('/').pop(), money = S.fmt(l.cost.totalAmount.amount, l.cost.totalAmount.currencyCode);
     var url = v.product.handle === 'dispovision-lens' ? '/lens/?variant=' + id : D.store + '/products/' + v.product.handle + '?variant=' + id;
     var img = v.image ? v.image.url + (v.image.url.indexOf('?') < 0 ? '?' : '&') + 'width=240' : '';
@@ -22,19 +38,46 @@
       '<td class="cart__cell--quantity d-none d-lg-table-cell">' + q + '</td>' +
       '<td class="cart__cell--total d-none d-lg-table-cell"><span class="cart__item-total text-body">' + money + '</span></td></tr>';
   }
-  var cart = null;
+  var cart = null, noted = '';
   function show(c) {
     cart = c && c.lines.nodes.length ? c : null;
     full.hidden = !cart; empty.hidden = !!cart;
     if (!cart) return;
     body.innerHTML = cart.lines.nodes.map(row).join('');
     $('CartSubtotal').textContent = S.fmt(cart.cost.subtotalAmount.amount, cart.cost.subtotalAmount.currencyCode);
-    if (document.activeElement !== note) note.value = cart.note || '';
+    if (note.value === noted) note.value = noted = cart.note || '';   // what was typed and not saved yet stays
+    offer();
   }
+
+  // ---------- DispoVision Cloud with the lens: a size, monthly or yearly, and the address of the account ----------
+  var cloud = $('dv-cloud'), on = $('dv-cloud-on'), more = $('dv-cloud-more'), size = $('dv-cloud-size'), every = $('dv-cloud-every'), mail = $('dv-cloud-mail'), oops = $('dv-cloud-err'), plans = null;
+  var chosen = function () { return plans.filter(function (p) { return p.size === size.value && p.every === every.value; })[0]; };
+  function offer() { cloud.hidden = !plans || !cart || cart.lines.nodes.some(ofCloud); more.hidden = !on.checked; }
+  function prices() {   // the sizes with what each costs, and what is agreed to
+    var was = size.value, word = every.value === 'Yearly' ? 'year' : 'month', these = plans.filter(function (p) { return p.every === every.value; });
+    size.innerHTML = these.map(function (p) { return '<option value="' + esc(p.size) + '">' + esc(p.size) + ', ' + esc(p.price) + ' a ' + word + '</option>'; }).join('');
+    if (these.some(function (p) { return p.size === was; })) size.value = was;
+    $('dv-cloud-terms').textContent = 'Starts today. Renews every ' + word + ' for ' + chosen().price + ' until you cancel. Cancel anytime in DispoVision Cloud in the app.';
+  }
+  // The same rule as the cloud's server has: one plain address.
+  var address = function () { var e = mail.value.trim().toLowerCase(); return e.length <= 254 && /^[^\s@<>,;:"()[\]\\]{1,64}@[a-z0-9\u0080-\uffff](?:[a-z0-9.\-\u0080-\uffff]*[a-z0-9\u0080-\uffff])?\.[a-z0-9\-\u0080-\uffff]{2,}$/.test(e) && e.indexOf('..') < 0 ? e : null; };
+  function wrong(words) { oops.textContent = words || ''; oops.hidden = !words; mail.setAttribute('aria-invalid', words ? 'true' : 'false'); }
+  function addPlan() {   // null: the address isn't one
+    var e = address(); if (!e) { wrong(mail.value.trim() ? 'Check the email address.' : 'Enter your email address.'); mail.focus(); return null; }
+    wrong(); return S.cart.plan(chosen(), e).then(function (c) { on.checked = false; return c; });
+  }
+  on.addEventListener('change', offer);
+  size.addEventListener('change', prices); every.addEventListener('change', prices);
+  mail.addEventListener('input', function () { wrong(); });
+  mail.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); $('dv-cloud-add').click(); } });   // not Check Out
+  $('dv-cloud-add').addEventListener('click', function () { if (!cart || working) return; var job = addPlan(); if (job) run(function () { return job; }).then(function () {
+    var row = body.lastElementChild; if (cloud.hidden && row) row.scrollIntoView({ block: 'center' });   // the page got shorter: its row comes into sight
+  }); });
+  S.plans().then(function (all) { if (!all) return; plans = all; $('dv-cloud-from').textContent = 'From ' + all[0].price + ' a month'; prices(); offer(); }).catch(function () {});
   var working = false;
   function run(job) {
-    if (working) return; working = true; err.hidden = true; full.style.opacity = '.6';
-    job().then(show, function () { err.hidden = false; }).then(function () { working = false; full.style.opacity = ''; });
+    if (working) return Promise.resolve(); working = true; err.hidden = true; full.style.opacity = '.6';
+    return job().then(show, function () { err.hidden = false; }).then(function () { working = false; full.style.opacity = ''; });
   }
   var lineOf = function (el) { var r = el.closest('tr[data-line]'); return r && cart.lines.nodes.filter(function (l) { return l.id === r.getAttribute('data-line'); })[0]; };
   full.addEventListener('click', function (e) {
@@ -51,10 +94,13 @@
   });
   $('dv-cart-form').addEventListener('submit', function (e) {
     e.preventDefault(); if (!cart || working) return;
+    var job = null; if (!cloud.hidden && on.checked && !(job = addPlan())) return;   // the plan was chosen and not added yet: it comes along
+    err.hidden = true;
     var go = function () { location.href = cart.checkoutUrl; }, b = this.querySelector('[name="checkout"]');
     b.classList.add('is-loading'); working = true;
-    if ((note.value || '') === (cart.note || '')) return go();
-    S.cart.note(note.value).then(go, go);   // the note is saved on the way out
+    var out = function () { if ((note.value || '') === (cart.note || '')) return go(); S.cart.note(note.value).then(go, go); };   // the note is saved on the way out
+    if (!job) return out();
+    job.then(function (c) { show(c); out(); }, function () { working = false; b.classList.remove('is-loading'); err.hidden = false; });
   });
   window.addEventListener('pageshow', function () { working = false; var b = document.querySelector('[name="checkout"].is-loading'); if (b) b.classList.remove('is-loading'); });
   S.cart.get().then(show, function () { show(null); });

@@ -60,3 +60,29 @@ html body .main-content .js-qty__input:not(#_), html body .main-content .cart te
 
 /* the swatch label shows only the chosen name (Owen 12-20: no "Color:"), so the name starts at the swatches' left edge */
 html body label > .dvh-vh + [class*="js-swatch-display"] { margin-left: 0 !important; }
+
+/* DispoVision Cloud in the cart: the tick row of the caps on the lens page, and what opens under it */
+html body .dv-cloud:not(#_) { max-width: 520px; margin: 8px 0 40px; }
+html body .dv-cloud:not(#_)[hidden], html body .dv-cloud__more:not(#_)[hidden], html body .dv-cloud__err:not(#_)[hidden] { display: none !important; }
+html body .dv-cloud .dv-cap:not(#_) { position: relative; display: flex; align-items: center; gap: 12px; width: 100%; min-height: 52px; margin: 0; padding: 13px 18px; background: var(--dv-panel); border-radius: 3px; font-size: 17px; line-height: 1.3; cursor: pointer; }
+html body .dv-cloud .dv-cap__in:not(#_) { position: absolute; width: 1px; height: 1px; min-height: 0; margin: 0; opacity: 0; }
+html body .dv-cloud .dv-cap__box { flex: 0 0 18px; width: 18px; height: 18px; display: flex; align-items: center; justify-content: center; }
+html body .dv-cloud .dv-cap__in:checked + .dv-cap__box::after { content: ""; width: 5px; height: 9px; margin-top: -2px; border: solid #000; border-width: 0 2px 2px 0; transform: rotate(45deg); }
+html body .dv-cloud .dv-cap:focus-within:has(:focus-visible) { outline: 2px solid #ff3b30; outline-offset: 2px; }
+html body .dv-cloud .dv-cap__price { margin-left: auto; text-align: right; }
+html body .dv-cloud__more { padding: 20px 0 0; }
+html body .dv-cloud__more p:not(#_) { margin: 0 0 16px; font-size: 17px; line-height: 1.45; }
+html body .dv-cloud__dim:not(#_), html body .dv-cloud__more .dv-cloud__dim:not(#_) { color: var(--dv-dim) !important; }
+html body .dv-cloud__more .dv-cloud__err:not(#_) { margin: -6px 0 16px; color: #ff6b62 !important; }
+html body .dv-cloud__two { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: 12px; margin: 0 0 20px; }
+html body .dv-cloud__pick { position: relative; display: block; }
+html body .dv-cloud__pick::after { content: ""; position: absolute; right: 18px; top: 50%; width: 8px; height: 8px; border: solid #fff; border-width: 0 1.5px 1.5px 0; transform: translateY(-70%) rotate(45deg); pointer-events: none; }
+html body .dv-cloud :is(select, input[type="email"]):not(#_) { display: block; width: 100%; height: 52px; min-height: 0; margin: 0; padding: 0 18px; -webkit-appearance: none; appearance: none; background: var(--dv-panel) !important; border: 0 !important; border-radius: 3px !important; box-shadow: none; font-size: 17px !important; line-height: 1.3; color: var(--dv-fg) !important; }
+html body .dv-cloud select:not(#_) { padding-right: 38px; text-overflow: ellipsis; cursor: pointer; }
+html body .dv-cloud :is(select, input[type="email"]):not(#_):focus-visible { outline: 2px solid #ff3b30; outline-offset: 2px; }
+html body .dv-cloud__lbl:not(#_) { display: block; margin: 0 0 8px; font-size: 17px; line-height: 1.3; font-weight: 500; letter-spacing: 0; text-transform: none; }
+html body .dv-cloud input[type="email"]:not(#_) { margin-bottom: 16px; }
+html body .dv-cloud__mail { overflow-wrap: anywhere; }
+html body .dv-cloud__logo:not(#_) { display: flex; align-items: center; justify-content: center; }
+html body .dv-cloud__logo:not(#_) img { width: 62%; height: auto; }
+@media (max-width: 991px) { html body .dv-cloud__logo:not(#_) { margin-bottom: 12px; } }

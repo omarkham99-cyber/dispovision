@@ -56,6 +56,23 @@
               </thead>
               <tbody id="CartProducts"></tbody>
             </table>
+            <!-- A DispoVision Cloud plan with the lens. assets/cart.js shows it while the store sells the plans (their product isn't public before that) and none is in the cart. -->
+            <div class="dv-cloud" id="dv-cloud" hidden>
+              <label class="dv-cap"><input type="checkbox" class="dv-cap__in" id="dv-cloud-on" aria-controls="dv-cloud-more"><span class="dv-cap__box"></span><span>Add DispoVision Cloud</span><span class="dv-cap__price" id="dv-cloud-from"></span></label>
+              <div class="dv-cloud__more" id="dv-cloud-more" hidden>
+                <p>Storage for the photos you take in the DispoVision app.</p>
+                <div class="dv-cloud__two">
+                  <span class="dv-cloud__pick"><select id="dv-cloud-size" aria-label="Size"></select></span>
+                  <span class="dv-cloud__pick"><select id="dv-cloud-every" aria-label="Billed"><option>Monthly</option><option>Yearly</option></select></span>
+                </div>
+                <label class="dv-cloud__lbl" for="dv-cloud-mail">Email for your DispoVision account</label>
+                <input type="email" id="dv-cloud-mail" autocomplete="email" autocapitalize="off" spellcheck="false" maxlength="254" aria-describedby="dv-cloud-err dv-cloud-terms">
+                <p class="dv-cloud__err" id="dv-cloud-err" role="alert" hidden></p>
+                <p class="dv-cloud__dim">New account? A link to make your password comes by email. Already have a plan? Change plans in the app.</p>
+                <p id="dv-cloud-terms"></p>
+                <button type="button" class="btn btn-theme" id="dv-cloud-add"><span class="dvh-vh">Add</span>{{pic:btn-add}}</button>
+              </div>
+            </div>
           </div>
           <div class="col-lg-4">
             <div class="cart-right bg-gray-01">
