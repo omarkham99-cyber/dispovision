@@ -103,5 +103,12 @@
     job.then(function (c) { show(c); out(); }, function () { working = false; b.classList.remove('is-loading'); err.hidden = false; });
   });
   window.addEventListener('pageshow', function () { working = false; var b = document.querySelector('[name="checkout"].is-loading'); if (b) b.classList.remove('is-loading'); });
-  S.cart.get().then(show, function () { show(null); });
+  // THE STORE DIDN'T ANSWER: "No products in the cart." stood here with a lens in the cart. It is asked again by itself until it does, and that is said.
+  var words = empty.querySelector('.cart--empty-message'), none = words.textContent, tries = 0;
+  (function load() {
+    S.cart.get().then(function (c) { words.textContent = none; empty.classList.remove('is-lost'); show(c); }, function () {
+      if (++tries > 1) { words.textContent = "Your cart couldn't be loaded. Trying again."; empty.classList.add('is-lost'); empty.hidden = false; }
+      setTimeout(load, tries < 2 ? 800 : 5000);
+    });
+  })();
 })();

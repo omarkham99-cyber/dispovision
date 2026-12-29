@@ -29,29 +29,35 @@ window.DVsite = (function () {
     });
   }
 
+  // An answer that doesn't come is waited for so long and no longer. (Without an end, a store that hung left the button turning for good.)
+  function soon(url, options, ms) {
+    var stop = window.AbortController && new AbortController();
+    if (stop) { options.signal = stop.signal; setTimeout(function () { stop.abort(); }, ms); }
+    return fetch(url, options);
+  }
   function ask(query, variables) {
-    return fetch(D.api, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ query: query, variables: variables }) })
+    return soon(D.api, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ query: query, variables: variables }) }, 15000)
       .then(function (r) { return r.json(); }).then(function (j) { if (j.errors || !j.data) throw new Error('store'); return j.data; });
   }
 
   // ---------- the visitor's country and the prices there ----------
   // The store prices by country. It is not on this page to tell us the visitor's country, so ask Cloudflare's plain
-  // "where am I" text file; any trouble and US dollars are shown, as printed.
+  // "where am I" text file. Ad blockers stop that one, and every visitor who has one was shown US dollars and given a US cart: then it is the
+  // country of the computer's own time zone (assets/zones.json, made by tools/zones.mjs). Any other trouble and US dollars are shown, as printed.
   var store = function (k, v) { try { if (v === undefined) return JSON.parse(localStorage.getItem(k)); localStorage.setItem(k, JSON.stringify(v)); } catch (e) { return null; } };
   function country() {
     var c = store('dv-country');
     if (c && c.at > Date.now() - 864e5) return Promise.resolve(c.code);
-    return fetch('https://www.cloudflare.com/cdn-cgi/trace').then(function (r) { return r.text(); }).then(function (t) {
-      var m = t.match(/^loc=([A-Z]{2})$/m), code = m ? m[1] : 'US';
-      store('dv-country', { code: code, at: Date.now() });
-      return code;
-    }).catch(function () { return 'US'; });
+    var keep = function (code) { if (!code) throw new Error('country'); store('dv-country', { code: code, at: Date.now() }); return code; };
+    return soon('https://www.cloudflare.com/cdn-cgi/trace', {}, 2500).then(function (r) { return r.text(); }).then(function (t) { return keep((t.match(/^loc=([A-Z]{2})$/m) || [])[1]); })
+      .catch(function () { return soon('/assets/zones.json?v=1', {}, 5000).then(function (r) { return r.json(); }).then(function (z) { return keep(z[Intl.DateTimeFormat().resolvedOptions().timeZone]); }); })
+      .catch(function () { return 'US'; });
   }
   var usd = { lens: fmt(D.usd.lens, 'USD'), caps: fmt(D.usd.caps, 'USD') };
   var local = store('dv-prices');   // { country, currency, lens, caps, at }: what the last visit showed, so this page starts right
   if (local && !(local.at > Date.now() - 36e5)) local = null;
   function swap(node) {
-    if (!local || local.currency === 'USD') return;
+    if (!local || local.lens === usd.lens && local.caps === usd.caps) return;   // (in dollars too: the price may have changed since this copy was made)
     var v = node.nodeValue; if (!v || v.indexOf('$') < 0) return;
     var p = node.parentNode; if (!p || /^(SCRIPT|STYLE|OPTION|TEXTAREA)$/.test(p.nodeName)) return;
     var w = v.split(usd.lens).join(local.lens).split(usd.caps).join(local.caps);
@@ -78,32 +84,43 @@ window.DVsite = (function () {
       store('dv-prices', local);
       if (document.body) sweep(document.body);
       return c;
-    });
+    }).catch(function (e) { return e.message === 'store' ? 'US' : c; });   // no prices from there now: the cart is still for that country, unless the store doesn't know it
   }).catch(function () { return 'US'; });
   where.then(shown);
 
   // ---------- the cart (kept by the store, found again by its id) ----------
-  var CART = 'id checkoutUrl note totalQuantity cost { subtotalAmount { amount currencyCode } } lines(first: 100) { nodes { id quantity attributes { key value } cost { totalAmount { amount currencyCode } } merchandise { ... on ProductVariant { id title image { url } selectedOptions { name value } product { title handle } } } } }';
+  var CART = 'id checkoutUrl note totalQuantity buyerIdentity { countryCode } cost { subtotalAmount { amount currencyCode } } lines(first: 100) { nodes { id quantity attributes { key value } cost { totalAmount { amount currencyCode } } merchandise { ... on ProductVariant { id title image { url } selectedOptions { name value } product { title handle } } } } }';
   var cartId = function () { try { return localStorage.getItem('dv-cart'); } catch (e) { return null; } };
-  var remember = function (cart) { try { if (cart) localStorage.setItem('dv-cart', cart.id); else localStorage.removeItem('dv-cart'); } catch (e) {} return cart; };
+  // (and how many things are in it: see `add`)
+  var remember = function (cart) { try { if (cart) localStorage.setItem('dv-cart', cart.id); else localStorage.removeItem('dv-cart'); } catch (e) {} store('dv-cart-n', cart ? cart.totalQuantity : 0); return cart; };
   function create(lines) {
     return where.then(function (c) {
       return ask('mutation($i: CartInput!) { cartCreate(input: $i) { cart { ' + CART + ' } userErrors { message } } }', { i: { lines: lines, buyerIdentity: { countryCode: c } } });
     }).then(function (d) { if (!d.cartCreate.cart) throw new Error('cart'); return remember(d.cartCreate.cart); });
   }
+  // THE CART IS FOR THE COUNTRY THE VISITOR IS IN. Asked to add to a cart that is gone (paid for, or expired), the store answers with a new one of its own
+  // making, for the United States: the second order from abroad was in dollars, with US shipping.
+  function here(c) {
+    return where.then(function (code) {
+      return !c || c.buyerIdentity.countryCode === code ? c : change('cartBuyerIdentityUpdate(cartId: $id, buyerIdentity: $b)', '$id: ID!, $b: CartBuyerIdentityInput!', { id: c.id, b: { countryCode: code } }).catch(function () { return c; });
+    });
+  }
   // lines: [{ merchandiseId: 'gid://shopify/ProductVariant/…', quantity }]
   function add(lines) {
     var id = cartId(); if (!id) return create(lines);
+    var n = lines.reduce(function (a, l) { return a + l.quantity; }, store('dv-cart-n') || 0);
     return ask('mutation($id: ID!, $l: [CartLineInput!]!) { cartLinesAdd(cartId: $id, lines: $l) { cart { ' + CART + ' } userErrors { message } } }', { id: id, l: lines })
-      .then(function (d) { if (!d.cartLinesAdd.cart) throw new Error('gone'); return remember(d.cartLinesAdd.cart); })
-      .catch(function () { return create(lines); });   // an old cart (already paid for, or expired) is replaced by a new one
+      .then(function (d) { if (!d.cartLinesAdd.cart) throw new Error('gone'); return here(remember(d.cartLinesAdd.cart)); })
+      // ONE FAILED ANSWER IS NO REASON FOR A NEW CART: the lens that was in the old one was gone. The store is asked if it still has it, and what went in, with
+      // only the answer lost, isn't put in twice.
+      .catch(function (e) { return cart.get().then(function (c) { if (!c) return create(lines); if (c.totalQuantity >= n) return c; throw e; }); });
   }
   function change(name, args, vars) {
     return ask('mutation(' + args + ') { ' + name + ' { cart { ' + CART + ' } userErrors { message } } }', vars)
-      .then(function (d) { var k = Object.keys(d)[0]; if (!d[k].cart) throw new Error('cart'); return d[k].cart; });
+      .then(function (d) { var k = Object.keys(d)[0]; if (!d[k].cart) throw new Error('cart'); return remember(d[k].cart); });
   }
   var cart = {
-    get: function () { var id = cartId(); if (!id) return Promise.resolve(null); return ask('query($id: ID!) { cart(id: $id) { ' + CART + ' } }', { id: id }).then(function (d) { return remember(d.cart); }); },
+    get: function () { var id = cartId(); if (!id) return Promise.resolve(null); return ask('query($id: ID!) { cart(id: $id) { ' + CART + ' } }', { id: id }).then(function (d) { return here(remember(d.cart)); }); },
     setQty: function (line, n) { return n > 0 ? change('cartLinesUpdate(cartId: $id, lines: $l)', '$id: ID!, $l: [CartLineUpdateInput!]!', { id: cartId(), l: [{ id: line, quantity: n }] }) : cart.remove(line); },
     remove: function (line) { return change('cartLinesRemove(cartId: $id, lineIds: $l)', '$id: ID!, $l: [ID!]!', { id: cartId(), l: [line] }); },
     note: function (text) { return change('cartNoteUpdate(cartId: $id, note: $n)', '$id: ID!, $n: String!', { id: cartId(), n: text }); },
@@ -140,7 +157,14 @@ window.DVsite = (function () {
     var btn = form.querySelector('button[name="add"]'), err = form.querySelector('.dv-cap__err'), cap = form.querySelector('.dv-cap__in');
     var n = Math.max(1, parseInt((form.querySelector('[name="quantity"]') || {}).value, 10) || 1);
     var gid = function (id) { return 'gid://shopify/ProductVariant/' + id; };
-    var lines = [{ merchandiseId: gid(form.querySelector('[name="id"]').value), quantity: n }];
+    // THE LENS THAT IS PICKED ON THE PAGE, by its color and its mount. The form's own number is kept by the theme's script: while that one was late or missing, a
+    // red lens for Nikon Z went into the cart as the first of them all, a black one for Sony E.
+    var picked = null;
+    try {
+      var color = form.querySelector('input[name="color"]:checked').value, all = JSON.parse(document.querySelector('script[id^="ProductJson-"]').textContent).variants;
+      picked = all.filter(function (v) { return v.option1 === color && v.option2 === sel.value; })[0];
+    } catch (x) {}
+    var lines = [{ merchandiseId: gid(picked ? picked.id : form.querySelector('[name="id"]').value), quantity: n }];
     var fail = function () { busy = false; if (btn) btn.classList.remove('is-loading'); if (err) err.hidden = false; };
     if (cap && cap.checked) {
       var dot = form.querySelector('.dv-capc__dot[aria-pressed="true"]'), caps = JSON.parse(cap.getAttribute('data-caps') || '{}');

@@ -56,6 +56,7 @@ html body .product-single__meta .product__text { margin: 22px 0 14px; font-size:
 html body .page-empty .dv-h1 img { margin-inline: auto; }
 html body .page-empty hr { display: none; }
 html body .page-empty .cart--empty-message { margin: 18px 0 0; font-size: clamp(18px, 1.6vw, 20px); color: #f2f2f2 !important; }
+html body #dv-cart-empty.is-lost .cart--continue-message { display: none; }   /* the store didn't answer (cart.js) */
 html body .main-content .js-qty__input:not(#_), html body .main-content .cart textarea:not(#_) { border: 0 !important; border-radius: 3px !important; }
 
 /* the swatch label shows only the chosen name (Owen 12-20: no "Color:"), so the name starts at the swatches' left edge */

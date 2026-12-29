@@ -35,6 +35,8 @@ for (let i = 0; i < todo.length; i += 6) await Promise.all(todo.slice(i, i + 6).
 }));
 if (!formats.USD) throw new Error('no US dollar format');
 const price = p => p.variants.nodes[0].price;
+// A US price as the store's pages print it. (The store answers "30.0" for $30.00: compared with that, any price that ends in 0 stopped the daily build.)
+const usd = p => formats.USD.replace(/\{\{\s*\w+\s*\}\}/, Number(price(p).amount).toFixed(2));
 if (price(d.lens).currencyCode !== 'USD') throw new Error('the store did not answer in US dollars');
 
 // ---- the copy ----
@@ -216,7 +218,7 @@ let homePage = mirror(await page(HOME), {title: 'DispoVision | Disposable Camera
       looks.push({name, href: m[1], img: un(m[2]), bg, kind, dim: name === 'Classic White' || (kind === 'Eyeball' && name !== 'The Dark Lord')}); priceText = m[4];   // dim: a white body glares on a black page at the store photos' exposure (Owen 12-19: "Looks too bright"), so home.css takes those pictures down a little
     }
   }
-  need(looks.length >= 10 && priceText === '$' + price(d.lens).amount, 'the lens rows changed shape (' + looks.length + ' looks, price "' + priceText + '")');
+  need(looks.length >= 10 && priceText === usd(d.lens), 'the lens rows changed shape (' + looks.length + ' looks, price "' + priceText + '")');
   const sw = (list, pressed) => list.map((o, i) => (i && o.kind !== list[i - 1].kind ? '<span class="dvh-sw__gap" aria-hidden="true"></span>' : '') + '<button type="button" aria-label="' + esc(o.name) + '" aria-pressed="' + (o === pressed) + '" style="--c:' + esc(o.bg) + '" data-img="' + esc(o.img) + '"' + (o.href ? ' data-href="' + o.href + '"' : '') + ' data-alt="' + esc(o.alt) + '"' + (o.dim ? ' data-dim' : '') + '></button>').join('');
   for (const o of looks) o.alt = 'DispoVision ' + o.name;
   // the lens page: shipping line, mounts, caps, and the words this page repeats
@@ -232,7 +234,7 @@ let homePage = mirror(await page(HOME), {title: 'DispoVision | Disposable Camera
   need(caps.length >= 3, 'the cap colors were not found (' + caps.length + ')');
   const cap0 = caps.find(o => o.name === 'Red') || caps[0];
   const count = n => ['Zero', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten'][n] || String(n);
-  const capsPrice = '$' + price(d.caps).amount;
+  const capsPrice = usd(d.caps);
   // the store's viewer section, as it is
   const main = homePage.indexOf('<main'), top = homePage.indexOf('<section id="shopify-section-template--', main), vAt = homePage.indexOf('__dispovision_viewer" class="shopify-section"'), v0 = homePage.lastIndexOf('<div id="shopify-section-', vAt), fg = homePage.indexOf('<!-- BEGIN sections: footer-group -->');
   need(main > 0 && top > main && v0 > top && fg > v0 && homePage.slice(v0, fg).trimEnd().endsWith('</div>\n</div>') , 'the store page changed shape');
