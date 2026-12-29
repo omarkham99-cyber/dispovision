@@ -92,7 +92,10 @@ window.DVsite = (function () {
   var CART = 'id checkoutUrl note totalQuantity buyerIdentity { countryCode } cost { subtotalAmount { amount currencyCode } } lines(first: 100) { nodes { id quantity attributes { key value } cost { totalAmount { amount currencyCode } } merchandise { ... on ProductVariant { id title image { url } selectedOptions { name value } product { title handle } } } } }';
   var cartId = function () { try { return localStorage.getItem('dv-cart'); } catch (e) { return null; } };
   // (and how many things are in it: see `add`)
-  var remember = function (cart) { try { if (cart) localStorage.setItem('dv-cart', cart.id); else localStorage.removeItem('dv-cart'); } catch (e) {} store('dv-cart-n', cart ? cart.totalQuantity : 0); return cart; };
+  var remember = function (cart) { try { if (cart) localStorage.setItem('dv-cart', cart.id); else localStorage.removeItem('dv-cart'); } catch (e) {} store('dv-cart-n', cart ? cart.totalQuantity : 0); full(); return cart; };
+  // Something is in it: the bar's button leads back to it (home.css). Known before the page is drawn, and again when the browser's Back brings a page up as it was.
+  var full = function () { root.classList.toggle('dv-has-cart', store('dv-cart-n') > 0); };
+  full(); window.addEventListener('pageshow', full);
   function create(lines) {
     return where.then(function (c) {
       return ask('mutation($i: CartInput!) { cartCreate(input: $i) { cart { ' + CART + ' } userErrors { message } } }', { i: { lines: lines, buyerIdentity: { countryCode: c } } });
@@ -131,6 +134,9 @@ window.DVsite = (function () {
         .then(function (cart) { if (!cart.lines.nodes.some(function (l) { return l.merchandise.id === p.id; })) throw new Error('plan'); return cart; });
     }
   };
+
+  // A cart that was paid for is gone, and only the store knows. (The cart page asks by itself.)
+  if (cartId() && location.pathname !== '/cart/') cart.get().catch(function () {});
 
   // ---------- DispoVision Cloud: what the store sells of it, with the prices in the visitor's country. Null until its plans are on sale. ----------
   function plans() {

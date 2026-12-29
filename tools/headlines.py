@@ -20,7 +20,7 @@ LINES = {
     "caps": "CAPS TO MATCH.",
     "film-1": "FINISH IT OFF", "film-2": "IN THE EDIT.",
     "app-1": "THE APP", "app-2": "COMES FREE.", "app-soon": "COMING SOON",
-    "btn-pre-order": "PRE-ORDER", "btn-info": "INFO",     # the buttons' words, in black
+    "btn-pre-order": "PRE-ORDER", "btn-cart": "CART", "btn-info": "INFO",     # the buttons' words, in black
     "nav-about": "ABOUT", "nav-contact": "CONTACT",       # the bar's links, in white
     # the other pages' titles, and their buttons' words (black)
     "pg-lens": "DISPOVISION LENS", "pg-cart": "YOUR CART.", "pg-about": "ABOUT DISPOVISION.", "pg-contact": "CONTACT US.",

@@ -95,6 +95,11 @@ html body .dvh .dvh-btn:active { transform: translateY(1px); }
 html body .dvh .dvh-btn img { display: block; width: auto; height: 16.5px; max-width: none; }
 html body .dvh .dvh-btn--s { min-height: 36px; padding: 0 16px; }
 html body .dvh .dvh-btn--s img { height: 12.9px; }
+/* WITH SOMETHING IN THE CART the bar's button leads back to it (site.js puts dv-has-cart on the page). There was no way back: whoever had left the cart
+   added the lens again to get there, and had two. On the cart page itself it stays Pre-order. */
+html body .dvh .dvh-ln__cart { display: none; }
+html.dv-has-cart body .dvh .dvh-ln__cart { display: inline-flex; }
+html.dv-has-cart body .dvh .dvh-ln__pre:not(:last-child) { display: none; }
 /* the camera viewer's own Info button, in the same style */
 html body .dvh :is(a, button):focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
 
