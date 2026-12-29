@@ -33,7 +33,7 @@ $("form").addEventListener("submit", async (e) => {
   busy = true; off(); say("");
   try {
     const r = await ask("save", { key: await keyOf(password) });
-    if (r.status === 200) { $("password").value = ""; return show("Password saved", "Sign in to the DispoVision app with your new password.", /iPhone/.test(navigator.userAgent)); }
+    if (r.status === 200) { $("password").value = ""; return show("Password saved", "Sign in again on all your devices with your new password.", /iPhone/.test(navigator.userAgent)); }
     if (r.status === 410) return ended();
     say(r.status === 429 ? "That's a lot of tries. Wait a minute and try again." : "The password couldn't be saved. Try again in a few minutes.");
   } catch { say("Couldn't connect. Check your internet connection and try again."); }
