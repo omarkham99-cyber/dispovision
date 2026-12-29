@@ -1,0 +1,21 @@
+# Are DispoVision Cloud and the shared albums well? Asked every half hour from outside, at the addresses the apps use, because a server that is down can't write to anybody about it. When one isn't, this run fails, and GitHub writes to
+# whoever changed this file last. (Settings, Notifications, Actions at github.com: "Only notify for failed workflows".)
+name: watch
+on:
+  schedule:
+    - cron: '7,37 * * * *'
+  workflow_dispatch:
+permissions: {}
+jobs:
+  ask:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: DispoVision Cloud
+        run: |
+          for i in 1 2 3; do said=$(curl -sS -m 20 -w ' %{http_code}' https://cloud.dispovision.com/v1/health || true); echo "$said"; case "$said" in *' 200') exit 0;; esac; sleep 60; done; exit 1
+      # (An album that isn't there: the answer comes from its database.)
+      - name: Shared albums
+        if: always()
+        run: |
+          for i in 1 2 3; do said=$(curl -sS -m 20 -w ' %{http_code}' https://albums.dispovision.com/v1/albums/preview/0000000000000000000000000000000000000000000000000000000000000000 || true); echo "$said"; case "$said" in *no_album*) exit 0;; esac; sleep 60; done; exit 1
