@@ -42,7 +42,7 @@ const usd = p => formats.USD.replace(/\{\{\s*\w+\s*\}\}/, Number(price(p).amount
 if (price(d.lens).currencyCode !== 'USD') throw new Error('the store did not answer in US dollars');
 // THE EDITOR IS FREE TO DOWNLOAD, on desktop and iPad; what is sold is its license, for saving, exporting, and logging in to the cloud (Owen 12-30: "like film effects"). So the price is never called the editor's.
 // The license: $39.99 on its own, $19.99 with a lens. The store shows it only once it is on sale there: until then the page says it is coming, and from then on it has the store's price and a button.
-const soft = d.soft && d.soft.variants.nodes[0].availableForSale ? d.soft.variants.nodes[0] : null, SOFT = soft ? usd(d.soft) : '$39.99', SOFTADD = '$19.99';
+const soft = d.soft && d.soft.variants.nodes[0].availableForSale ? d.soft.variants.nodes[0] : null;
 
 // THE IPHONE APP IN THE APP STORE (Owen 12-30: "It should link to the App Store"). Apple is asked each time this runs: until the app is out there its buttons say it is coming, and from then on they go to its page.
 // No answer from Apple stops the build, so the site that is up stays as it is: a guess would take the link away.
@@ -254,7 +254,6 @@ let homePage = mirror(await page(HOME), {title: 'DispoVision | Disposable Camera
   need(caps.length >= 3, 'the cap colors were not found (' + caps.length + ')');
   const cap0 = caps.find(o => o.name === 'Red') || caps[0];
   const count = n => ['Zero', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten'][n] || String(n);
-  const capsPrice = usd(d.caps);
   // the store's viewer section, as it is
   const main = homePage.indexOf('<main'), top = homePage.indexOf('<section id="shopify-section-template--', main), vAt = homePage.indexOf('__dispovision_viewer" class="shopify-section"'), v0 = homePage.lastIndexOf('<div id="shopify-section-', vAt), fg = homePage.indexOf('<!-- BEGIN sections: footer-group -->');
   need(main > 0 && top > main && v0 > top && fg > v0 && homePage.slice(v0, fg).trimEnd().endsWith('</div>\n</div>') , 'the store page changed shape');
@@ -264,9 +263,9 @@ let homePage = mirror(await page(HOME), {title: 'DispoVision | Disposable Camera
   const ROW = looks.map(l => l.name.toLowerCase().replace(/[^a-z0-9]+/g, '-'));
   for (const k of ROW) if (!fs.existsSync('assets/home/row/' + k + '.webp')) throw new Error('the lens row has no picture for ' + k + ' (assets/home/row/' + k + '.webp)');
   const rowHtml = [0, 1].map(copy => ROW.map(k => '<img src="/assets/home/row/' + k + '.webp?v=3" width="582" height="600" alt="" loading="lazy" decoding="async">').join('')).join('');
-  const fill = {bar: bar('home'), numLooks: String(looks.length), numMounts: String(mounts.length), numCaps: String(caps.length), price: priceText, shipsDot: ships ? '. ' + esc(ships) + '.' : '', nLooks: String(looks.length), nMounts: count(mounts.length), nCaps: count(caps.length).toLowerCase(), look0href: looks[0].href, look0img: esc(looks[0].img) + '&amp;width=1200', look0name: esc(looks[0].name),
+  const fill = {bar: bar('home'), numLooks: String(looks.length), numMounts: String(mounts.length), numCaps: String(caps.length), shipsLine: ships ? '<p class="dvh-end__price">' + esc(ships) + '.</p>' : '', nLooks: String(looks.length), nMounts: count(mounts.length), nCaps: count(caps.length).toLowerCase(), look0href: looks[0].href, look0img: esc(looks[0].img) + '&amp;width=1200', look0name: esc(looks[0].name),
     row: rowHtml,
-    looks: sw(looks, looks[0]), mounts: mounts.map(m => '<li>' + esc(m) + '</li>').join(''), capsPrice, capDots: sw(caps, cap0), cap0img: esc(cap0.img) + '&amp;width=1000', cap0name: esc(cap0.name), viewer};
+    looks: sw(looks, looks[0]), mounts: mounts.map(m => '<li>' + esc(m) + '</li>').join(''), capDots: sw(caps, cap0), cap0img: esc(cap0.img) + '&amp;width=1000', cap0name: esc(cap0.name), viewer};
   const body = fs.readFileSync(HERE + 'src/home.html', 'utf8').replace(/<!--[\s\S]*?-->\s*/, '').replace(/\{\{appstore\}\}/g, () => appBtn()).replace(/\{\{(\w+)\}\}/g, (all, k) => { need(k in fill, 'src/home.html asks for {{' + k + '}}'); return fill[k]; }).replace(/\{\{pic:([\w-]+)\}\}/g, (all, n) => pic(n));
   homePage = homePage.slice(0, top) + body + '\n</div>' + homePage.slice(fg);
   // A short code for what the home page looks like now. home.js compares it with the copy on the server, so a tab left open (or a copy the browser kept) never goes on showing an older page.
@@ -297,7 +296,7 @@ const aboutPage = written(mirror(storeAbout, {title: 'About DispoVision', canoni
       <p class="dvh-big">DispoVision is made by <a href="${STORE}/">Color Precision</a>, a small company based in Los Angeles dedicated to providing accessible filmic solutions for all kinds of photographers.</p>
       <p class="dvh-say">Community feedback and support is very important to us, so please reach out to us with any inquiry you might have.</p>
       ${MAILTO}`));
-// The software: the iPhone app or the editor, each with its picture, its price, and its own button. No lens needed.
+// The software: the iPhone app or the editor, each with its picture and its own button. No lens needed. NO PRICES HERE OR ON THE HOME PAGE (Owen, 12-30).
 const softwarePage = written(mirror(storeAbout, {title: 'DispoVision Software', canonical: 'https://dispovision.com/software/', at: 'software'}), 'software', `
   <section class="dvh-soft">
     <h1 class="dvh-vh">DispoVision software</h1>
@@ -305,14 +304,12 @@ const softwarePage = written(mirror(storeAbout, {title: 'DispoVision Software', 
       <div class="dvh-soft__art"><span class="dvh-cloud__phone"><img class="dvh-cloud__body" src="/assets/home/phone.webp?v=4" width="1800" height="1800" alt=""><img class="dvh-cloud__screen" src="/assets/home/app/camera.webp?v=4" width="1206" height="2622" alt="The DispoVision camera on an iPhone"></span></div>
       <h2 class="dvh-h"><span class="dvh-vh">Mobile app</span>${pic('pg-app')}</h2>
       <p class="dvh-say">A disposable camera for iPhone.</p>
-      <p class="dvh-soft__price"><b>$0.99</b></p>
       ${appBtn()}
     </div>
     <div class="dvh-soft__one" id="editor">
       <div class="dvh-soft__art"><img class="dvh-win" src="/assets/home/editor/mac-2.webp?v=1" width="2400" height="1500" alt="Six photos in the DispoVision editor, one with a warm film look"></div>
       <h2 class="dvh-h"><span class="dvh-vh">Desktop editor</span>${pic('pg-editor')}</h2>
       <p class="dvh-say">A film look for your photos, on desktop and tablet.</p>
-      <p class="dvh-soft__price"><b>Free to download</b><span>License: ${SOFT}, or ${SOFTADD} with a <a href="/lens/">DispoVision Lens</a></span><span class="dvh-soft__why">Needed to save, export, and log in to DispoVision&nbsp;Cloud.</span></p>
       ${soft ? '<button type="button" class="dvh-btn" data-add="' + soft.id + '"><span class="dvh-vh">Add</span>' + pic('btn-add') + '</button>\n      <p class="dvh-soft__err" role="alert" hidden>That did not work. Please try again.</p>' : '<a class="dvh-btn is-soon"><span class="dvh-vh">Coming soon</span>' + pic('app-soon') + '</a>'}
     </div>
   </section>`);

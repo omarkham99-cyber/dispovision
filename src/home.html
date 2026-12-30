@@ -1,7 +1,7 @@
 <!-- dispovision.com home: big centered sections, headlines in straight heavy condensed capitals, drawn as outlines by tools/headlines.py
      (see assets/home.css). build.mjs
      fills the {{...}} places from the live store pages, and puts the store's own camera viewer section at {{viewer}}. Every fact
-     here (price, looks, mounts, specs, caps, editor) is the lens page's. -->
+     here (looks, mounts, specs, caps, editor) is the lens page's. -->
 <div class="dvh" id="top">
   {{bar}}
 
@@ -52,7 +52,7 @@
       <div class="dvh-stage__ui">
         <p class="dvh-stage__name"><span class="dvh-vh">Color: </span><span class="dvh-stage__label">{{look0name}}</span></p>
         <div class="dvh-sw" role="group" aria-label="Look">{{looks}}</div>
-        <a class="dvh-btn" href="{{look0href}}"><span class="dvh-vh">Pre-order</span><img src="/assets/home/h/btn-pre-order.svg?v=3" width="512" height="100" alt=""> <span class="dvh-price">{{price}}</span></a>
+        <a class="dvh-btn" href="{{look0href}}"><span class="dvh-vh">Pre-order</span><img src="/assets/home/h/btn-pre-order.svg?v=3" width="512" height="100" alt=""></a>
       </div>
     </div>
   </section>
@@ -71,7 +71,7 @@
       <h2 class="dvh-h dvh-h--caps dvh-stage__head"><span class="dvh-vh">Caps to match.</span><img src="/assets/home/h/caps.svg?v=3" width="763" height="100" alt="" loading="lazy"></h2>
       <div class="dvh-stage__art"><img class="dvh-stage__img" src="{{cap0img}}" width="1000" height="1000" alt="Front and rear caps" loading="lazy"></div>
       <div class="dvh-stage__ui">
-        <p class="dvh-say">Add front and rear caps in {{nCaps}} colors for <span class="dvh-price">{{capsPrice}}</span>.</p>
+        <p class="dvh-say">Add front and rear caps in {{nCaps}} colors.</p>
         <p class="dvh-stage__name"><span class="dvh-vh">Color: </span><span class="dvh-stage__label">{{cap0name}}</span></p>
         <div class="dvh-sw" role="group" aria-label="Cap color">{{capDots}}</div>
       </div>
@@ -81,7 +81,7 @@
   <section class="dvh-end">
     <div class="dvh-end__art"><img class="dvh-end__img" src="/assets/home/hero-rest2.webp" width="1200" height="1200" alt="" loading="lazy"></div>
     <h2 class="dvh-end__logo"><img src="/assets/dv-logo.svg?v=1" alt="DispoVision Lens" width="161" height="120" loading="lazy"></h2>
-    <p class="dvh-end__price dvh-price">{{price}}{{shipsDot}}</p>
+    {{shipsLine}}
     <a class="dvh-btn" href="/lens/"><span class="dvh-vh">Pre-order</span><img src="/assets/home/h/btn-pre-order.svg?v=3" width="512" height="100" alt=""></a>
   </section>
   </div>
