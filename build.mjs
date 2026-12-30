@@ -80,6 +80,7 @@ const SAYS = {
   terms: 'The terms for buying the DispoVision Lens: pre-orders, the product, and returns.',
   privacy: 'How your personal information is collected, used, and shared when you visit or buy from DispoVision.',
   cart: HEADLINE,
+  missing: HEADLINE,
 };
 const FACTS = {
   home: () => [
@@ -101,7 +102,7 @@ function searchable(html, {title, at}) {
   const meta = (k, n, v) => '<meta ' + k + '="' + n + '" content="' + q(v) + '">', pic = SITE + 'assets/share.jpg?v=1';
   const facts = FACTS[at] ? '<script type="application/ld+json">' + JSON.stringify({'@context': 'https://schema.org', '@graph': FACTS[at]()}).replace(/</g, '\\u003c') + '</script>' : '';
   return html.replace('</head>', () => [
-    at === 'cart' ? '<meta name="robots" content="noindex">' : '',   // a visitor's own cart is nothing to search for
+    at === 'cart' || at === 'missing' ? '<meta name="robots" content="noindex">' : '',   // a visitor's own cart is nothing to search for, and neither is the page for a wrong address
     at === 'home' ? meta('name', 'google-site-verification', 'Nwphv9rJI86qctaLjA8roTlGI7qM8nqAIzuCv8yla9A') : '',   // proves to Google Search Console who owns the site: it must stay
     meta('name', 'description', say), meta('property', 'og:site_name', 'DispoVision'), meta('property', 'og:title', title), meta('property', 'og:description', say),
     meta('property', 'og:image', pic), meta('property', 'og:image:width', '1200'), meta('property', 'og:image:height', '630'), meta('property', 'og:image:alt', 'DispoVision lenses in a row: blue, white, red, yellow, black, and a white one with a green eye'),
@@ -280,6 +281,11 @@ const aboutPage = written(mirror(storeAbout, {title: 'About DispoVision', canoni
       <p class="dvh-big">DispoVision is made by <a href="${STORE}/">Color Precision</a>, a small company based in Los Angeles dedicated to providing accessible filmic solutions for all kinds of photographers.</p>
       <p class="dvh-say">Community feedback and support is very important to us, so please reach out to us with any inquiry you might have.</p>
       ${MAILTO}`));
+// A wrong address (found 12-30: GitHub showed its own "Page not found · GitHub Pages"). GitHub Pages serves /404.html for every address the
+// site does not have, at any depth: every link in it starts at the root. The button is the empty cart's. Not in sitemap.xml, marked "noindex",
+// and without a canonical address (it stands for no address of its own).
+const missingPage = written(mirror(storeAbout, {title: 'Page Not Found | DispoVision', canonical: 'https://dispovision.com/', at: 'missing'}), 'missing', section(`      ${head1('Page not found.', 'pg-missing')}
+      <a class="dvh-btn" href="/"><span class="dvh-vh">Continue Shopping</span>${pic('btn-continue')}</a>`)).replace(/<link rel="canonical"[^>]*>\s*/, '').replace(/<meta property="og:url"[^>]*>\s*/, '');
 // DispoVision's own return policy, terms, and privacy pages (Owen 12-19): words for a physical lens.
 // Return terms: 14 days unused (the EU's legal minimum for things bought online), faulty or damaged within 30 days, pre-orders canceled any time before shipping.
 const returnsPage = written(mirror(await page('/pages/return-policy'), {title: 'DispoVision Return Policy', canonical: 'https://dispovision.com/returns/', at: 'returns'}), 'returns', section(`      ${head1('Return policy.', 'pg-returns')}
@@ -398,6 +404,7 @@ fs.writeFileSync(HERE + 'about/index.html', pickable(aboutPage));
 fs.writeFileSync(HERE + 'returns/index.html', pickable(returnsPage));
 fs.writeFileSync(HERE + 'terms/index.html', pickable(termsPage));
 fs.writeFileSync(HERE + 'privacy/index.html', pickable(privacyPage));
+fs.writeFileSync(HERE + '404.html', pickable(missingPage));
 // the theme asks "/cart.js" for the store's cookie cart when a page opens; that cart does not exist on this address
 fs.writeFileSync(HERE + 'cart.js', JSON.stringify({token: '', note: null, attributes: {}, original_total_price: 0, total_price: 0, total_discount: 0, total_weight: 0, item_count: 0, items: [], requires_shipping: false, currency: 'USD', items_subtotal_price: 0, cart_level_discount_applications: []}));
 console.log('built: home', homePage.length, '| lens', lensPage.length, '| cart', cartPage.length, '| currencies', Object.keys(formats).length, '| US prices', DV.usd.lens, DV.usd.caps);
