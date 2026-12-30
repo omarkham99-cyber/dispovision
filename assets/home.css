@@ -138,7 +138,7 @@ html body .dvh .dvh-pad img { position: absolute; left: 3.3%; top: 2.55%; width:
 .dvh-ed__pin > * { visibility: visible; flex: none; }
 .dvh-ed__pin.is-off { position: absolute; top: auto; bottom: 0; left: 0; right: 0; }
 html body .dvh .dvh-ed .dvh-h { font-size: clamp(34px, min(5vw, 7.4vh), 66px); max-width: none; }
-html body .dvh .dvh-ed .dvh-say { margin: clamp(6px, 1.2vh, 14px) auto clamp(12px, 2.4vh, 26px); }
+html body .dvh .dvh-ed .dvh-say { margin: clamp(6px, 1.2vh, 14px) auto clamp(12px, 2.4vh, 26px); text-wrap: balance; }
 .dvh-ed__art { position: relative; width: min(100%, 1180px, (100vh - var(--ln) - 270px) * 1.6); width: min(100%, 1180px, (100svh - var(--ln) - 270px) * 1.6); min-width: min(100%, 420px); aspect-ratio: 1.6; margin-bottom: clamp(14px, 2.6vh, 28px); border-radius: .85% / 1.36%; box-shadow: 0 0 0 1px rgba(255, 255, 255, .16), 0 24px 60px rgba(0, 0, 0, .45); overflow: hidden; }
 .dvh-ed__art picture { position: absolute; inset: 0; opacity: .001; }   /* unseen, but kept unpacked, so the next one is there at once */
 .dvh-ed__art picture.is-on { opacity: 1; }
