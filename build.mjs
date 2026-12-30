@@ -230,7 +230,7 @@ let homePage = mirror(await page(HOME), {title: 'DispoVision | Disposable Camera
   const mounts = [...new Set([...lensPage.matchAll(/<option[^>]*>\s*[^<\/]+ \/ ([^<]+?) - \$[\d.]+ USD\s*<\/option>/g)].map(m => un(m[1]).trim()))];
   need(mounts.length >= 5, 'the mounts were not found (' + mounts.length + ')');
   const flat = lensPage.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
-  for (const words of ['28mm - f/10 - Fixed focus', 'DispoVision Editor $19.99 add-on for desktop and tablet - Coming soon'])
+  for (const words of ['28mm - f/10 - Fixed focus', 'DispoVision Editor $19.99 add-on for desktop and tablet - Coming soon', 'DispoVision App $0.99 add-on for iPhone - Coming soon'])
     need(flat.includes(words), 'the lens page no longer says "' + words + '": update src/home.html to match it');
   const capimg = lensPage.match(/data-capimg="([^"]*)"/); need(capimg, 'the cap pictures were not found');
   const pics = JSON.parse(un(capimg[1]));

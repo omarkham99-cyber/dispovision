@@ -21,7 +21,17 @@
 
   // ---------- the bar's jump links ----------
   // The theme scrolls the body and has its own handler for "#" links, which lands in the wrong place on this page; these go straight to their section.
+  // The two things to buy at the top (Lens, Software): the one picked is what the page goes on with below. The address remembers it (#lens, #software).
+  var root = $('.dvh'), picks = $$('.dvh-two__a');
+  var choose = function (name) {
+    if (!picks.length) return;
+    root.setAttribute('data-on', name);
+    picks.forEach(function (a) { var on = a.getAttribute('data-pick') === name; a.classList.toggle('is-on', on); if (on) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
+    window.dispatchEvent(new Event('resize'));   // what was out of the page is measured again, now that it has a place in it
+  };
+  if (picks.length) choose(root.getAttribute('data-on') || 'lens');
   document.addEventListener('click', function (e) {
+    var p = e.target.closest && e.target.closest('.dvh a[data-pick]'); if (p) { choose(p.getAttribute('data-pick')); try { history.replaceState(null, '', p.getAttribute('href')); } catch (x) {} }
     var a = e.target.closest && e.target.closest('.dvh a[href^="#"]'), t = a && document.querySelector(a.getAttribute('href')); if (!t) return;
     e.preventDefault(); e.stopImmediatePropagation();
     var how = still ? 'auto' : 'smooth';
@@ -99,6 +109,7 @@
       var pin = $('.dvh-in__pin', inSec), art = $('.dvh-in__art', inSec), head = $('.dvh-in__head', inSec), spec = $('.dvh-in__spec', inSec), geo = null, ios = window.CSS && CSS.supports && CSS.supports('-webkit-touch-callout', 'none');
       // As the lens comes together it grows to fill the screen and pushes the headline out at the top ("As this grows, the text should be pushed out").
       var grow = function (e) {
+        if (!art.offsetWidth) return;   // out of the page while Software is picked: nothing to measure
         if (!geo) {
           art.style.transform = head.style.transform = '';
           var H = pin.offsetHeight, ln = pinTop(), A = art.offsetWidth, t0 = art.offsetTop;
@@ -145,6 +156,7 @@
       // direction: on the way down as soon as it lets go, on the way up as soon as the lens is clear of the clock.
       var lastTop = null;
       var unpin = function () {
+        if (!inSec.offsetHeight) return;
         var r = inSec.getBoundingClientRect(), ln = pinTop(), past = (ln - r.top) - (r.height - pin.offsetHeight);   // how far the page has moved since the pin let go
         var down = lastTop === null || r.top < lastTop; if (r.top === lastTop) return; lastTop = r.top;
         if (!geo) grow(at < 0 ? 0 : at / (parts.n - 1));
@@ -175,6 +187,21 @@
       buttons.reduce(function (p, b) { return p.then(function () { return new Promise(function (ok) { var i = new Image(); i.onload = i.onerror = ok; i.src = src(b); kept[src(b)] = i; }); }); }, Promise.resolve());
     }, { rootMargin: '100% 0px' }).observe(stage);
   });
+
+  // ---------- the editor: its window stays on screen while the scroll goes through what it does. One picture takes the other's place at once, as in the editor. ----------
+  var ed = $('.dvh-ed');
+  if (ed && !still) (function () {
+    var pin = $('.dvh-ed__pin', ed), pics = $$('.dvh-ed__art picture', ed), n = 0, lastTop = null, ios = window.CSS && CSS.supports && CSS.supports('-webkit-touch-callout', 'none');
+    var tick = function () {
+      var r = ed.getBoundingClientRect(), room = r.height - pin.offsetHeight; if (room <= 0) return;
+      var ln = parseFloat(getComputedStyle(pin).getPropertyValue('--ln')) || 0, y = ln - r.top, i = Math.max(0, Math.min(pics.length - 1, Math.floor(y / room * pics.length)));
+      if (i !== n) { n = i; pics.forEach(function (e, j) { e.classList.toggle('is-on', j === i); }); }
+      // iPhone and iPad Safari: taken off its pin once it has let go, so it passes under the clock whole (see the lens above)
+      if (ios && r.top !== lastTop) { var down = lastTop === null || r.top < lastTop; lastTop = r.top; pin.classList.toggle('is-off', y - room > (down ? 1 : 4)); }
+    };
+    document.addEventListener('scroll', tick, { passive: true, capture: true }); window.addEventListener('resize', tick); tick();
+    new IntersectionObserver(function (e, io) { if (e[0].isIntersecting) { io.disconnect(); pics.forEach(function (p) { $('img', p).loading = 'eager'; }); } }, { rootMargin: '150% 0px' }).observe(ed);
+  })();
 
   // ---------- the phone app: the DispoVision logo unfolds into the app's icon as the page scrolls ----------
   // The section holds on screen like the lens above. Each letter slides into its own stretch of the icon's outline (points from tools/morph.py),
@@ -333,9 +360,9 @@
       if (r.top === lastTop) return; lastTop = r.top;
       pin.classList.toggle('is-off', past > (down ? 1 : Math.max(4, ln + (geo ? geo.top : 0) - 78)));
     };
-    var tick = function () { if (ios) unpin(); paint(); };
+    var tick = function () { if (!app.offsetHeight) return; if (ios) unpin(); paint(); };   // no height: out of the page while Lens is picked
     document.addEventListener('scroll', tick, { passive: true, capture: true });
-    window.addEventListener('resize', function () { if (!data) return; geo = null; size(); if (at >= 0) { drawn = -1; show(performance.now()); } tick(); });
+    window.addEventListener('resize', function () { if (!data || !app.offsetHeight) return; geo = null; size(); if (at >= 0) { drawn = -1; show(performance.now()); } tick(); });
     new IntersectionObserver(function (e, io) {
       if (!e[0].isIntersecting) return; io.disconnect(); [].forEach.call(phone.querySelectorAll('img'), function (i) { i.loading = 'eager'; }); var came = 0; seq.onframe = function () { if (++came > seq.n / 2) loaded = true; }; seq.fetch().then(function () { loaded = true; });   // every second picture is enough to start: the rest arrive while it plays
       Promise.all([fetch('/assets/home/morph.json?v=1').then(function (r) { return r.json(); }), load('/assets/dv-logo.svg?v=1'), load('/assets/home/app-icon-off.webp?v=1'), load('/assets/home/app-icon.webp?v=1')]).then(function (got) {

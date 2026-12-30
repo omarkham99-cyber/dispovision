@@ -103,6 +103,63 @@ html.dv-has-cart body .dvh .dvh-ln__pre:not(:last-child) { display: none; }
 /* the camera viewer's own Info button, in the same style */
 html body .dvh :is(a, button):focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
 
+/* ---- the two things to buy, side by side (one above the other on upright screens): the one picked is lit, the other is dimmed ---- */
+.dvh-two { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(20px, 4vw, 64px); align-items: center; width: min(1240px, 100% - 44px); margin-inline: auto; min-height: calc(100vh - var(--ln)); min-height: calc(100svh - var(--ln)); padding: 20px 0 clamp(24px, 6vh, 64px); }
+.dvh-two__a { display: grid; grid-template-rows: 1fr auto; justify-items: center; min-width: 0; height: 100%; max-height: 660px; color: #fff; }
+.dvh-two__art { display: grid; place-items: center; width: 100%; min-height: 0; transition: opacity .25s ease; }
+.dvh-two__a:not(.is-on) .dvh-two__art { opacity: .4; }
+.dvh-two__a:not(.is-on) .dvh-two__name { color: #8c8c8c; opacity: .55; }
+@media (hover: hover) { .dvh-two__a:hover :is(.dvh-two__art, .dvh-two__name) { opacity: 1 !important; } }
+.dvh-two__art canvas { width: min(100%, 560px, 100vh - var(--ln) - 200px); width: min(100%, 560px, 100svh - var(--ln) - 200px); height: auto; aspect-ratio: 1; }
+html body .dvh .dvh-two__name { font-size: clamp(34px, 5vw, 70px); padding-bottom: .22em; transition: opacity .25s ease; }
+.dvh-two__name::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background: var(--red); transform: scaleX(0); transition: transform .25s ease; }
+.dvh-two__a.is-on .dvh-two__name::after { transform: none; }
+@media not all and (min-width: 700px) and (min-aspect-ratio: 1/1) {
+  .dvh-two { grid-template-columns: 1fr; grid-template-rows: 1fr 1fr; gap: 18px; padding: 8px 0 26px; }
+  .dvh-two__art canvas { width: min(82vw, 50vh - var(--ln) / 2 - 80px); width: min(82vw, 50svh - var(--ln) / 2 - 80px); }
+  .dvh-two__art .dvh-win { width: min(100%, (50vh - var(--ln) / 2 - 110px) * 1.6); width: min(100%, (50svh - var(--ln) / 2 - 110px) * 1.6); }
+}
+@media (prefers-reduced-motion: reduce) { .dvh-two *, .dvh-two *::after { transition: none !important; } }
+.dvh[data-on="lens"] > [data-part="software"], .dvh[data-on="software"] > [data-part="lens"] { display: none; }
+.dvh-part { scroll-margin-top: var(--ln); }
+/* the lens's own opening: the headline, the sentence, and the button */
+.dvh-what { display: grid; justify-items: center; text-align: center; padding: clamp(64px, 11vh, 130px) 0 0; }
+html body .dvh .dvh-what .dvh-h { flex-direction: column; align-items: center; flex-wrap: nowrap; gap: .084em; font-size: clamp(34px, min(6.8vw, 9vh), 84px); max-width: none; }
+html body .dvh .dvh-what .dvh-big { width: min(25em, 100% - 44px); margin: clamp(20px, 3vh, 34px) auto clamp(26px, 4vh, 40px); }
+/* a Mac window has round corners and a thin light edge of its own */
+.dvh-win { border-radius: .85% / 1.36%; box-shadow: 0 0 0 1px rgba(255, 255, 255, .16), 0 24px 60px rgba(0, 0, 0, .45); }
+/* a tablet seen from the front: the screen in its black frame */
+.dvh-pad { display: block; aspect-ratio: 215.5 / 281.6; background: #050505; border-radius: 7.4% / 5.7%; box-shadow: inset 0 0 0 1px #55565a, inset 0 0 0 2px #1b1c1e, 0 24px 60px rgba(0, 0, 0, .5); }
+html body .dvh .dvh-pad img { position: absolute; left: 3.3%; top: 2.55%; width: 93.4%; height: 94.9%; object-fit: cover; border-radius: 4.4% / 3.3%; }
+
+/* ---- the editor: held on screen while the scroll goes through what it does (home.js) ---- */
+.dvh-ed { height: 340vh; }
+.dvh-ed__pin { position: sticky; top: var(--ln); height: calc(100vh - var(--ln)); height: calc(100svh - var(--ln)); display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 14px 22px; visibility: hidden; }
+.dvh-ed__pin > * { visibility: visible; flex: none; }
+.dvh-ed__pin.is-off { position: absolute; top: auto; bottom: 0; left: 0; right: 0; }
+html body .dvh .dvh-ed .dvh-h { font-size: clamp(34px, min(5vw, 7.4vh), 66px); max-width: none; }
+html body .dvh .dvh-ed .dvh-say { margin: clamp(6px, 1.2vh, 14px) auto clamp(12px, 2.4vh, 26px); }
+.dvh-ed__art { position: relative; width: min(100%, 1180px, (100vh - var(--ln) - 270px) * 1.6); width: min(100%, 1180px, (100svh - var(--ln) - 270px) * 1.6); min-width: min(100%, 420px); aspect-ratio: 1.6; margin-bottom: clamp(14px, 2.6vh, 28px); border-radius: .85% / 1.36%; box-shadow: 0 0 0 1px rgba(255, 255, 255, .16), 0 24px 60px rgba(0, 0, 0, .45); overflow: hidden; }
+.dvh-ed__art picture { position: absolute; inset: 0; opacity: .001; }   /* unseen, but kept unpacked, so the next one is there at once */
+.dvh-ed__art picture.is-on { opacity: 1; }
+html body .dvh .dvh-ed__art img { width: 100%; height: 100%; object-fit: cover; }
+@media (max-width: 699px) {
+  .dvh-ed__art { width: min(100%, (100vh - var(--ln) - 260px) * .765); width: min(100%, (100svh - var(--ln) - 260px) * .765); min-width: 0; aspect-ratio: 215.5 / 281.6; background: #050505; border-radius: 7.4% / 5.7%; box-shadow: inset 0 0 0 1px #55565a, 0 24px 60px rgba(0, 0, 0, .5); }
+  .dvh-ed__art picture { inset: 2.55% 3.3%; overflow: hidden; border-radius: 4.4% / 3.3%; }
+}
+@media (prefers-reduced-motion: reduce) { .dvh-ed { height: auto; padding: clamp(40px, 6vw, 90px) 0; } .dvh-ed__pin { position: static; height: auto; } }
+
+/* ---- the cloud: the same photos on a computer, a tablet, and a phone ---- */
+.dvh-cloud { padding: clamp(64px, 9vw, 130px) 0 clamp(80px, 11vw, 150px); overflow: clip; }
+.dvh-cloud .dvh-say { margin: clamp(14px, 2.4vw, 30px) auto clamp(30px, 4vw, 56px) !important; text-wrap: balance; }
+.dvh-cloud__art { position: relative; width: min(100%, 1080px, max(620px, (100vh - var(--ln) - 300px) * 1.52)); aspect-ratio: 1.52; margin-bottom: clamp(30px, 4vw, 56px); }
+.dvh-cloud__art > * { position: absolute; }
+html body .dvh .dvh-cloud__mac { left: 7%; top: 0; width: 86%; }
+.dvh-cloud__pad { left: 0; bottom: 0; width: 33%; }
+.dvh-cloud__phone { right: 3%; bottom: 0; width: 17.5%; aspect-ratio: .4781; }
+html body .dvh .dvh-cloud__body { position: absolute; left: -78.83%; top: -11.6%; width: 257.67%; height: 123.2%; max-width: none; }
+html body .dvh .dvh-cloud__screen { position: absolute; left: 2.865%; top: .98%; width: 94.29%; height: 97.79%; border-radius: 15.4% / 7.1%; }
+
 /* ---- hero: the headline, the lens, then the button under it, all on the middle line; the sentence about the lens follows on the next screen ---- */
 .dvh-hero__top { display: flex; flex-direction: column; align-items: center; text-align: center; min-height: calc(100vh - var(--ln)); min-height: calc(100svh - var(--ln)); padding: clamp(18px, 4vh, 40px) 22px 0; overflow: hidden; overflow: clip; }
 html body .dvh .dvh-hero__btn { flex: none; margin-bottom: clamp(22px, 4.5vh, 48px); }
@@ -214,7 +271,7 @@ html body .dvh .dvh-end__price { margin: 18px 0 22px; font-size: clamp(18px, 1.6
 
 /* ---- the phone app: held on screen like the pull-apart lens while the scroll unfolds the logo into the app's icon, switches the red dot on, and
         brings in the words (home.js, tools/morph.py). Hidden box with visible contents, and .is-off: the same two Safari cures as the lens. ---- */
-.dvh-app { position: relative; height: 420vh; margin-top: calc(-1 * clamp(64px, 9vw, 130px) - 8vh); text-align: center; overflow: clip; }   /* takes back the film section's bottom space: the pinned screen has its own */
+.dvh-app { position: relative; height: 420vh; text-align: center; overflow: clip; }
 .dvh-app__pin { position: sticky; top: var(--ln); height: calc(100vh - var(--ln)); height: calc(100svh - var(--ln)); display: flex; flex-direction: column; align-items: center; justify-content: center; visibility: hidden; }
 .dvh-app__pin > * { visibility: visible; will-change: transform; }
 .dvh-app__pin.is-off { position: absolute; top: auto; bottom: 0; left: 0; right: 0; }
@@ -254,7 +311,7 @@ html body .dvh .dvh-app .dvh-say { margin: clamp(14px, 2.4vw, 30px) auto 0 !impo
 .dvh-app.is-live .dvh-app__phone, .dvh-app.is-live .dvh-app__does { position: absolute; margin: 0; }
 .dvh-app.is-live .dvh-app__does { opacity: 0; transition: opacity .25s ease; }
 .dvh-app.is-live .dvh-app__does.is-on { opacity: 1; }
-html body .dvh .dvh-app .dvh-btn.is-soon { background: #2b2b2b; cursor: default; transform: none; }   /* nothing to open yet, so it does not look like the white buttons */
+html body .dvh .dvh-btn.is-soon { background: #2b2b2b; cursor: default; transform: none; }   /* nothing to open yet, so it does not look like the white buttons */
 @media (scripting: enabled) and (prefers-reduced-motion: no-preference) { .dvh-app:not(.is-live):not(.is-plain) :is(.dvh-app__phone, .dvh-app__does) { position: absolute; opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .dvh-app { height: auto; margin-top: 0; padding: clamp(40px, 6vw, 90px) 0; } .dvh-app__pin { position: static; height: auto; } }
 .dvh-app__pin.is-held { position: fixed; left: 0; right: 0; }
