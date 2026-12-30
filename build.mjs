@@ -117,11 +117,13 @@ function mirror(html, {title, canonical, at}) {
   html = before + keep.join('\n') + after;
   // 2. tracking and app scripts outside that block
   const badSrc = /affliate-by-secomapp|perf-kit|sprout-affiliate|standard-actions|shopifycloud\/shop-js|load_feature|origin_trials|product_model_events|shopify_pay|preloads\.js|trekkie|web-pixels|shop\.app\//;
-  const badText = /__TREKKIE_SHIM_QUEUE|wpmLoader|window\.ShopifyAnalytics|sprout_ref|SproutSignedIn|sf_private_access_tokens|webmcp|UpPromoteCoreSettings/;
+  // (exit-interstitial sends every click on a link that leaves the store through the store's own /url page: on this address that page
+  //  doesn't exist, so Instagram and Facebook opened "not found", found 12-30. event_observer_reporter posts to /api/event/collect, which isn't here either.)
+  const badText = /__TREKKIE_SHIM_QUEUE|wpmLoader|window\.ShopifyAnalytics|sprout_ref|SproutSignedIn|sf_private_access_tokens|webmcp|UpPromoteCoreSettings|sourceURL=exit-interstitial\.js|event_observer_reporter/;
   html = html.replace(/<script\b([^>]*)>([\s\S]*?)<\/script>/g, (all, attrs, body) => {
     const src = (attrs.match(/\bsrc="([^"]*)"/) || [])[1];
     if (src) return badSrc.test(src) ? '' : all;
-    if (/id="core-uppromote|class="analytics"/.test(attrs) || badText.test(body)) return '';
+    if (/id="core-uppromote|class="analytics"|data-source-attribution="shopify\.exit_interstitial"/.test(attrs) || badText.test(body)) return '';
     return all;
   });
   // 3. this site's own pages keep their short addresses; every other link, picture, form, and style goes to the store
