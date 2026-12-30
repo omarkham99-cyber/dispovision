@@ -58,6 +58,7 @@
     var get = box && window.createImageBitmap ? function (src) { return fetch(src).then(function (r) { if (!r.ok) throw 0; return r.blob(); }).then(function (b) { return createImageBitmap(b); }).catch(function () { return load(src); }); } : load;
     // While the pictures are still arriving, the nearest one that has arrived stands in.
     this.frame = function (i) { i = Math.max(0, Math.min(n - 1, i)); for (var d = 0, f, j; d < n; d++) { j = frames[i - d] ? i - d : i + d; f = frames[j]; if (f) { self.draw(f, box && box[j]); return true; } } return false; };
+    this.has = function (i) { return !!frames[i]; };
     this.still = function (attr) { return load(cv.getAttribute(attr)).then(function (img) { self.draw(img); return img; }); };
     this.fetch = function () {
       if (self.loading) return self.loading;
@@ -302,7 +303,7 @@
       phone.style.transform = s === 1 || !q ? 'none' : 'translate(' + v(dx) + 'px,' + v(y - mid) + 'px) scale(' + k.toFixed(4) + ')';
       phone.classList.toggle('is-moving', s < 1); if (q && i !== drew) drew = seq.frame(i) && seq.ready ? i : -1;   // the last frame stays under the still picture: Safari showed the page through for a moment while it swapped them
       dusk.style.opacity = ios ? Math.max(0, Math.min(1, over / 50)).toFixed(3) : 0; phone.style.visibility = q > 0 || p > .6 ? 'visible' : 'hidden';   // already there, unseen, while the words are up: Safari unpacks the big pictures then, and the landing only has to show them
-      stand.style.visibility = q > 0 ? '' : 'hidden';
+      stand.style.visibility = q > 0 && (s < 1 || seq.has(LOW.length - 1)) ? '' : 'hidden';   // landed before the last picture came (slow connection): the tilted one standing in for it must not show behind the phone
       var n = 0; while (n + 1 < STEPS.length && fly >= DUR + HOLD && at >= 1 + STEPS[n + 1]) n++;
       if (n !== step) { if (n < step) hold = performance.now() + 600; step = n; [].forEach.call(screens, function (e, i) { e.classList.toggle('is-on', i === n); }); }
       // the flash is down until the phone has landed, then pops up, and goes down again before the phone leaves
