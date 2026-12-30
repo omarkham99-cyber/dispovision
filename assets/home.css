@@ -151,7 +151,7 @@ html body .dvh .dvh-ed__art img { width: 100%; height: 100%; object-fit: cover; 
 
 /* ---- the cloud: the same photos on a computer, a tablet, and a phone ---- */
 .dvh-cloud { padding: clamp(64px, 9vw, 130px) 0 clamp(80px, 11vw, 150px); overflow: clip; }
-.dvh-cloud .dvh-say { margin: clamp(14px, 2.4vw, 30px) auto clamp(30px, 4vw, 56px) !important; text-wrap: balance; }
+html body .dvh .dvh-cloud .dvh-say { margin: clamp(14px, 2.4vw, 30px) auto clamp(30px, 4vw, 56px) !important; text-wrap: balance; }
 .dvh-cloud__art { position: relative; width: min(100%, 1080px, max(620px, (100vh - var(--ln) - 300px) * 1.52)); aspect-ratio: 1.52; margin-bottom: clamp(30px, 4vw, 56px); }
 .dvh-cloud__art > * { position: absolute; }
 html body .dvh .dvh-cloud__mac { left: 7%; top: 0; width: 86%; }
