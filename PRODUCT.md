@@ -13,7 +13,7 @@ Photographers who own a mirrorless camera (Sony E, Canon RF, Nikon Z, Fujifilm X
 DispoVision Lens is the lens element from a disposable film camera, rehoused in a 3D-printed housing that mounts on a mirrorless camera. The home page at dispovision.com has to make a visitor want one, let them pick a look, see it on their own camera model, and reach the pre-order page. Success is a pre-order.
 
 ## Positioning
-The look comes from a real disposable camera lens element, not from a filter or an edit. It comes in 17 looks (11 Classic colors, 5 Eyeball designs, and The Dark Lord) and ships with three film emulation profiles made by Color Precision.
+The look comes from a real disposable camera lens element, not from a filter or an edit. It comes in 17 looks (11 Classic colors, 5 Eyeball designs, and The Dark Lord).
 
 ## Operating Context
 A product of Color Precision (colorprecision.com), which sells film emulation profiles. dispovision.com is a static mirror of the store's pages with its own home page; the cart and checkout are the store's. The home page embeds the store's camera viewer (pick a camera body, see each lens on it), whose pictures have a light gray (#f4f4f4) backdrop. Product pictures are 3D renders from the print files.
@@ -22,7 +22,7 @@ A product of Color Precision (colorprecision.com), which sells film emulation pr
 - $29.99 pre-order, ships in January. Front and rear cap add-on $9.99, nine cap colors.
 - 28mm, f/10, fixed focus. Lens element is acrylic (never call it glass). Housing printed in HT-PLA, caps in TPU.
 - Seven mounts: Sony E, Canon RF, Nikon Z, Fujifilm X, L-Mount, Micro Four Thirds, Fujifilm GFX.
-- Film looks included: Kodak disposable, Fujifilm disposable, Kodak Tri-X 400 (sent when ready), for Lightroom, Capture One, and DxO PhotoLab.
+- Desktop editor for Mac: a $19.99 add-on, coming soon (since 12-30; it replaced the included film profiles for Lightroom, Capture One, and DxO).
 - Every fact on the page is read from the live store pages at build time. No invented claims, no sample photos exist yet (no pictures taken with the lens are available).
 - Prices are swapped to the visitor's currency by script.
 
