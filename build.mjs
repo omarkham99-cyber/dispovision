@@ -10,7 +10,7 @@
 // The addresses:
 //   /        the store's /pages/dispovision
 //   /lens/   the store's /products/dispovision-lens
-//   /software/  the DispoVision editor on its own, with no lens (Owen 12-30: "you need to be able to buy a software on its own if you don't want a lens")
+//   /software/  the iPhone app or the editor, side by side, with no lens (Owen 12-30: "a page where you can select, mobile app, or desktop editor"; "you need to be able to buy a software on its own if you don't want a lens")
 //   /cart/   the store's cart page, filled in by assets/cart.js from a cart kept through the store's public Storefront API
 // Shopify's own tracking, wallet, and app scripts are left out (they only work on the store's address). Prices are shown in the
 // visitor's currency by assets/site.js. Checkout is the store's checkout.
@@ -43,6 +43,13 @@ if (price(d.lens).currencyCode !== 'USD') throw new Error('the store did not ans
 // THE EDITOR (Owen 12-30: $39.99 on its own, $19.99 with a lens). The store shows it only once it is on sale there: until then the page says it is coming, and from then on it has the store's price and a button.
 const soft = d.soft && d.soft.variants.nodes[0].availableForSale ? d.soft.variants.nodes[0] : null, SOFT = soft ? usd(d.soft) : '$39.99', SOFTADD = '$19.99';
 
+// THE IPHONE APP IN THE APP STORE (Owen 12-30: "It should link to the App Store"). Apple is asked each time this runs: until the app is out there its buttons say it is coming, and from then on they go to its page.
+// No answer from Apple stops the build, so the site that is up stays as it is: a guess would take the link away.
+const APP = await (async () => { for (let i = 0; ; i++) try {
+  const r = await fetch('https://itunes.apple.com/lookup?id=6850795282&country=us&t=' + Date.now()); if (!r.ok) throw new Error('Apple answered ' + r.status);
+  return (await r.json()).resultCount ? 'https://apps.apple.com/app/id6850795282' : null;
+} catch (e) { if (i === 3) throw e; await new Promise(r => setTimeout(r, 3000)); } })();
+
 // ---- the copy ----
 const STAMP = String(Date.now()).slice(0, -3);
 const cut = (s, a, b, what) => { const i = s.indexOf(a), j = i < 0 ? -1 : s.indexOf(b, i); if (i < 0 || j < 0) throw new Error('not found: ' + what); return [s.slice(0, i), s.slice(i, j + b.length), s.slice(j + b.length)]; };
@@ -58,11 +65,13 @@ const honest = html => { html = html.replace(/<(?:meta|link)\b[^>]*\bitemprop=[^
   if (/itemscope|itemtype=|aggregateRating"[^>]*content|Verified Buyer|seamless instant/i.test(html)) throw new Error('the store\'s hidden product data is still in a page'); return html; };
 const pickable = html => honest(html).replace(/<img src="\/assets\/home\/h\/([\w-]+)\.svg[^>]*>/g, (img, n) => !PICS[n] || !PICS[n][2] ? img
   : '<span class="dvh-pic">' + img + '<span class="dvh-pick" aria-hidden="true">' + PICS[n][2].map(([ch, ls]) => '<i style="letter-spacing:' + ls + 'em">' + ch + '</i>').join('') + '</span></span>');
+const appBtn = () => APP ? '<a class="dvh-btn" href="' + APP + '"><span class="dvh-vh">DispoVision in the App Store</span>' + pic('btn-app-store') + '</a>'
+  : '<a class="dvh-btn is-soon"><span class="dvh-vh">Coming soon to the App Store</span>' + pic('app-soon') + '</a>';
 const pics = s => s.replace(/\{\{pic:([\w-]+)\}\}/g, (all, n) => pic(n));
 // The bar at the top of every page (12-20: "WHY IS COLOR PRECISION TEXT STILL ON THE TOP RIGHT??" on the lens page). at: which page it is on.
 const BAR = fs.readFileSync(HERE + 'src/bar.html', 'utf8').replace(/<!--[\s\S]*?-->\s*/, '');
 const bar = at => pics(BAR.replace('{{top}}', at === 'home' ? '#top' : '/').replace('{{aboutNow}}', at === 'about' ? ' aria-current="page"' : '').replace('{{contactNow}}', at === 'contact' ? ' aria-current="page"' : '')
-  .replace('{{pre}}', (at === 'home' ? '<a class="dvh-btn dvh-btn--s dvh-ln__soft" href="/software/"><span class="dvh-vh">Get DispoVision editor</span>' + pic('btn-editor') + '</a>' : '')
+  .replace('{{pre}}', (at === 'home' ? '<a class="dvh-btn dvh-btn--s dvh-ln__soft" href="/software/"><span class="dvh-vh">Get DispoVision software</span>' + pic('btn-software') + '</a>' : '')
     + (at === 'lens' || at === 'software' ? '' : '<a class="dvh-btn dvh-btn--s dvh-ln__pre" href="/lens/"><span class="dvh-vh">Pre-order</span>' + pic('btn-pre-order') + '</a>')
     + (at === 'cart' ? '' : '<a class="dvh-btn dvh-btn--s dvh-ln__cart" href="/cart/"><span class="dvh-vh">Cart</span>' + pic('btn-cart') + '</a>')));
 // A mirrored page's own content: everything inside <main>'s first block, up to the footer. Returns [before, content, after].
@@ -79,7 +88,7 @@ const SITE = 'https://dispovision.com/', HEADLINE = 'A disposable film camera le
 const SAYS = {
   home: HEADLINE,
   lens: '28mm, f/10, fixed focus, made from a real disposable camera lens. For Sony E, Canon RF, Nikon Z, Fujifilm X, L-Mount, Micro Four Thirds, and Fujifilm GFX.',
-  software: 'The DispoVision editor gives your photos a film look on desktop and tablet. No lens needed.',
+  software: 'The DispoVision app is a disposable camera for iPhone. The DispoVision editor gives your photos a film look on desktop and tablet.',
   about: 'DispoVision is made by Color Precision, a small company based in Los Angeles dedicated to providing accessible filmic solutions for all kinds of photographers.',
   contact: 'Questions about your DispoVision Lens or your pre-order? Email us, or upload the photos you took with it.',
   returns: 'Send your DispoVision Lens back within 14 days of delivery for a refund. Pre-orders can be canceled for a full refund any time before they ship.',
@@ -257,7 +266,7 @@ let homePage = mirror(await page(HOME), {title: 'DispoVision | Disposable Camera
   const fill = {bar: bar('home'), numLooks: String(looks.length), numMounts: String(mounts.length), numCaps: String(caps.length), price: priceText, shipsDot: ships ? '. ' + esc(ships) + '.' : '', nLooks: String(looks.length), nMounts: count(mounts.length), nCaps: count(caps.length).toLowerCase(), look0href: looks[0].href, look0img: esc(looks[0].img) + '&amp;width=1200', look0name: esc(looks[0].name),
     row: rowHtml,
     looks: sw(looks, looks[0]), mounts: mounts.map(m => '<li>' + esc(m) + '</li>').join(''), capsPrice, capDots: sw(caps, cap0), cap0img: esc(cap0.img) + '&amp;width=1000', cap0name: esc(cap0.name), viewer};
-  const body = fs.readFileSync(HERE + 'src/home.html', 'utf8').replace(/<!--[\s\S]*?-->\s*/, '').replace(/\{\{(\w+)\}\}/g, (all, k) => { need(k in fill, 'src/home.html asks for {{' + k + '}}'); return fill[k]; }).replace(/\{\{pic:([\w-]+)\}\}/g, (all, n) => pic(n));
+  const body = fs.readFileSync(HERE + 'src/home.html', 'utf8').replace(/<!--[\s\S]*?-->\s*/, '').replace(/\{\{appstore\}\}/g, () => appBtn()).replace(/\{\{(\w+)\}\}/g, (all, k) => { need(k in fill, 'src/home.html asks for {{' + k + '}}'); return fill[k]; }).replace(/\{\{pic:([\w-]+)\}\}/g, (all, n) => pic(n));
   homePage = homePage.slice(0, top) + body + '\n</div>' + homePage.slice(fg);
   // A short code for what the home page looks like now. home.js compares it with the copy on the server, so a tab left open (or a copy the browser kept) never goes on showing an older page.
   const homeVer = crypto.createHash('sha1').update(body).update(fs.readFileSync(HERE + 'assets/home.css')).update(fs.readFileSync(HERE + 'assets/home.js')).update(fs.readFileSync(HERE + 'assets/bar.js')).digest('hex').slice(0, 12);
@@ -287,12 +296,25 @@ const aboutPage = written(mirror(storeAbout, {title: 'About DispoVision', canoni
       <p class="dvh-big">DispoVision is made by <a href="${STORE}/">Color Precision</a>, a small company based in Los Angeles dedicated to providing accessible filmic solutions for all kinds of photographers.</p>
       <p class="dvh-say">Community feedback and support is very important to us, so please reach out to us with any inquiry you might have.</p>
       ${MAILTO}`));
-// The editor on its own: its name, its price, and its window (the home page's picture of it).
-const softwarePage = written(mirror(storeAbout, {title: 'DispoVision Editor', canonical: 'https://dispovision.com/software/', at: 'software'}), 'software', section(`      ${head1('DispoVision Editor.', 'pg-software')}
-      <p class="dvh-big">Give your photos a film look on desktop and tablet. No lens needed.</p>
+// The software: the iPhone app or the editor, each with its picture, its price, and its own button. No lens needed.
+const softwarePage = written(mirror(storeAbout, {title: 'DispoVision Software', canonical: 'https://dispovision.com/software/', at: 'software'}), 'software', `
+  <section class="dvh-soft">
+    <h1 class="dvh-vh">DispoVision software</h1>
+    <div class="dvh-soft__one" id="app">
+      <div class="dvh-soft__art"><span class="dvh-cloud__phone"><img class="dvh-cloud__body" src="/assets/home/phone.webp?v=4" width="1800" height="1800" alt=""><img class="dvh-cloud__screen" src="/assets/home/app/camera.webp?v=4" width="1206" height="2622" alt="The DispoVision camera on an iPhone"></span></div>
+      <h2 class="dvh-h"><span class="dvh-vh">Mobile app</span>${pic('pg-app')}</h2>
+      <p class="dvh-say">A disposable camera for iPhone.</p>
+      <p class="dvh-soft__price"><b>$0.99</b></p>
+      ${appBtn()}
+    </div>
+    <div class="dvh-soft__one" id="editor">
+      <div class="dvh-soft__art"><img class="dvh-win" src="/assets/home/editor/mac-2.webp?v=1" width="2400" height="1500" alt="Six photos in the DispoVision editor, one with a warm film look"></div>
+      <h2 class="dvh-h"><span class="dvh-vh">Desktop editor</span>${pic('pg-editor')}</h2>
+      <p class="dvh-say">A film look for your photos, on desktop and tablet.</p>
       <p class="dvh-soft__price"><b>${SOFT}</b><span>${SOFTADD} with a <a href="/lens/">DispoVision Lens</a></span></p>
       ${soft ? '<button type="button" class="dvh-btn" data-add="' + soft.id + '"><span class="dvh-vh">Add</span>' + pic('btn-add') + '</button>\n      <p class="dvh-soft__err" role="alert" hidden>That did not work. Please try again.</p>' : '<a class="dvh-btn is-soon"><span class="dvh-vh">Coming soon</span>' + pic('app-soon') + '</a>'}
-      <picture class="dvh-soft__art"><source media="(max-width: 699px)" srcset="/assets/home/editor/pad-2.webp?v=1" width="1240" height="1654"><img class="dvh-win" src="/assets/home/editor/mac-2.webp?v=1" width="2400" height="1500" alt="Six photos in the DispoVision editor, one with a warm film look"></picture>`));
+    </div>
+  </section>`);
 // A wrong address (found 12-30: GitHub showed its own "Page not found · GitHub Pages"). GitHub Pages serves /404.html for every address the
 // site does not have, at any depth: every link in it starts at the root. The button is the empty cart's. Not in sitemap.xml, marked "noindex",
 // and without a canonical address (it stands for no address of its own).

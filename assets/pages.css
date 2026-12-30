@@ -27,15 +27,24 @@ html body .dvh .dvh-prose li { list-style: disc; margin: 0 0 .4em; }
 html body .dvh .dvh-prose a { color: #fff !important; text-decoration: underline; text-underline-offset: .2em; overflow-wrap: anywhere; }
 html body .dvh .dvh-prose a:hover { color: var(--red) !important; }
 
-/* ---- the editor's page ---- */
-html body .dvh .dvh-soft__price { display: grid; gap: 4px; margin: 0; color: #f2f2f2 !important; font-size: clamp(18px, 1.6vw, 20px); line-height: 1.4; }
-html body .dvh .dvh-soft__price b { font-size: clamp(26px, 3vw, 36px); line-height: 1.2; font-weight: 600; color: #fff !important; }
+/* ---- the software page: the app and the editor side by side, one above the other on phones ---- */
+.dvh-soft { display: grid; grid-template-columns: 1fr 1.35fr; gap: clamp(28px, 5vw, 80px); width: min(1180px, 100% - 44px); margin-inline: auto; padding: clamp(36px, 6vh, 72px) 0 clamp(64px, 9vw, 130px); }
+.dvh-soft__one { display: grid; grid-template-rows: auto auto auto 1fr auto; justify-items: center; align-content: start; text-align: center; min-width: 0; scroll-margin-top: calc(var(--ln) + 16px); }
+.dvh-soft__art { --tall: clamp(300px, 100vh - var(--ln) - 420px, 480px); display: grid; place-items: center; width: 100%; height: var(--tall); }
+.dvh-soft__art .dvh-cloud__phone { position: relative; right: auto; bottom: auto; width: auto; height: var(--tall); }
+html body .dvh .dvh-soft__art .dvh-win { width: min(100%, var(--tall) * 1.6); height: auto; }
+html body .dvh.dvh-pg .dvh-soft .dvh-h { font-size: clamp(30px, 3.6vw, 48px); margin: clamp(22px, 3.4vh, 36px) 0 0; }
+html body .dvh .dvh-soft .dvh-say { margin: 12px 0 14px !important; }
+html body .dvh .dvh-soft__price { display: grid; align-content: start; gap: 2px; margin: 0 0 22px; color: #f2f2f2 !important; font-size: clamp(17px, 1.5vw, 19px); line-height: 1.4; }
+html body .dvh .dvh-soft__price b { font-size: clamp(24px, 2.4vw, 30px); line-height: 1.2; font-weight: 600; color: #fff !important; }
 html body .dvh .dvh-soft__price a { color: #fff !important; text-decoration: underline; text-underline-offset: .2em; }
 html body .dvh .dvh-soft__price a:hover { color: var(--red) !important; }
 .dvh-soft__err[hidden] { display: none; }
-.dvh-soft__art { display: block; width: min(100%, 1180px); margin-top: clamp(24px, 4vw, 52px); }
-html body .dvh .dvh-soft__art img { display: block; width: 100%; height: auto; }
-@media (max-width: 699px) { html body .dvh .dvh-soft__art img { border-radius: 4.4% / 3.3%; } }
+@media (max-width: 699px) {
+  .dvh-soft { grid-template-columns: 1fr; gap: 72px; padding-top: 28px; }
+  .dvh-soft__art { --tall: 360px; }
+  .dvh-soft__one + .dvh-soft__one .dvh-soft__art { height: auto; }
+}
 
 /* ---- the store's parts on these pages (lens, cart): their type and buttons are set for the whole site at the end of home.css ---- */
 /* the Pre-order button's word: the lettering picture while the button can be pressed (the theme's other words, "Sold Out" and "Unavailable", stay text) */

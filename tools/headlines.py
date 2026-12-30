@@ -23,10 +23,10 @@ LINES = {
     "app-1": "27 SHOTS.", "app-2": "NO FILM.", "app-soon": "COMING SOON",
     "cloud-1": "EVERY PHOTO.", "cloud-2": "EVERY DEVICE.",
     "album-1": "ONE ALBUM.", "album-2": "ALL YOUR FRIENDS.",
-    "btn-editor": "GET EDITOR", "btn-pre-order": "PRE-ORDER", "btn-cart": "CART", "btn-info": "INFO",     # the buttons' words, in black
+    "btn-editor": "GET EDITOR", "btn-software": "GET SOFTWARE", "btn-app-store": "APP STORE", "btn-pre-order": "PRE-ORDER", "btn-cart": "CART", "btn-info": "INFO",     # the buttons' words, in black
     "nav-about": "ABOUT", "nav-contact": "CONTACT",       # the bar's links, in white
     # the other pages' titles, and their buttons' words (black)
-    "pg-lens": "DISPOVISION LENS", "pg-software": "DISPOVISION EDITOR", "pg-cart": "YOUR CART.", "pg-about": "ABOUT DISPOVISION.", "pg-contact": "CONTACT US.",
+    "pg-lens": "DISPOVISION LENS", "pg-app": "MOBILE APP", "pg-editor": "DESKTOP EDITOR", "pg-cart": "YOUR CART.", "pg-about": "ABOUT DISPOVISION.", "pg-contact": "CONTACT US.",
     "pg-returns": "RETURN POLICY.", "pg-terms": "TERMS OF USE.", "pg-privacy": "PRIVACY POLICY.",
     "pg-missing": "PAGE NOT FOUND.",                       # 404.html: an address the site does not have
     "btn-upload": "UPLOAD", "btn-check-out": "CHECK OUT", "btn-shop-now": "SHOP NOW", "btn-continue": "CONTINUE SHOPPING", "btn-add": "ADD",

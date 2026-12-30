@@ -164,7 +164,7 @@ html body .dvh .dvh-cloud__screen { position: absolute; left: 2.865%; top: .98%;
 .dvh-live { padding-top: 0; }
 .dvh-live__art { display: flex; justify-content: center; gap: clamp(18px, 5vw, 72px); margin-bottom: clamp(30px, 4vw, 56px); }
 .dvh-live__art .dvh-cloud__phone { position: relative; right: auto; bottom: auto; flex: none; width: min(42vw, 300px, max(210px, (100vh - var(--ln) - 330px) * .4781)); }
-/* the bar's button on the home page goes to what is picked: the lens, or the editor */
+/* the bar's button on the home page goes to what is picked: the lens, or the software (the page where the app or the editor is chosen) */
 .dvh-ln__soft { display: none !important; }
 .dvh[data-on="software"] .dvh-ln__pre { display: none !important; }
 html:not(.dv-has-cart) .dvh[data-on="software"] .dvh-ln__soft { display: inline-flex !important; }
