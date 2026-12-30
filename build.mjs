@@ -10,6 +10,7 @@
 // The addresses:
 //   /        the store's /pages/dispovision
 //   /lens/   the store's /products/dispovision-lens
+//   /software/  the DispoVision editor on its own, with no lens (Owen 12-30: "you need to be able to buy a software on its own if you don't want a lens")
 //   /cart/   the store's cart page, filled in by assets/cart.js from a cart kept through the store's public Storefront API
 // Shopify's own tracking, wallet, and app scripts are left out (they only work on the store's address). Prices are shown in the
 // visitor's currency by assets/site.js. Checkout is the store's checkout.
@@ -24,6 +25,7 @@ const page = async (path, country = 'US') => { const r = await fetch(STORE + pat
 
 // ---- what site.js needs: the US prices as the pages print them, and how the store writes money in each currency ----
 const d = await gql(`{ lens: product(handle:"dispovision-lens"){ variants(first:1){nodes{price{amount currencyCode}}} } caps: product(handle:"dispovision-cap-set"){ variants(first:1){nodes{price{amount currencyCode}}} }
+  soft: product(handle:"dispovision-desktop-app"){ variants(first:1){nodes{id availableForSale price{amount currencyCode}}} }
   localization { availableCountries { isoCode currency { isoCode } } } }`);
 const first = {}; for (const c of d.localization.availableCountries) if (!first[c.currency.isoCode] || c.isoCode === 'US') first[c.currency.isoCode] = c.isoCode;
 const formats = {};
@@ -38,6 +40,8 @@ const price = p => p.variants.nodes[0].price;
 // A US price as the store's pages print it. (The store answers "30.0" for $30.00: compared with that, any price that ends in 0 stopped the daily build.)
 const usd = p => formats.USD.replace(/\{\{\s*\w+\s*\}\}/, Number(price(p).amount).toFixed(2));
 if (price(d.lens).currencyCode !== 'USD') throw new Error('the store did not answer in US dollars');
+// THE EDITOR (Owen 12-30: $39.99 on its own, $19.99 with a lens). The store shows it only once it is on sale there: until then the page says it is coming, and from then on it has the store's price and a button.
+const soft = d.soft && d.soft.variants.nodes[0].availableForSale ? d.soft.variants.nodes[0] : null, SOFT = soft ? usd(d.soft) : '$39.99', SOFTADD = '$19.99';
 
 // ---- the copy ----
 const STAMP = String(Date.now()).slice(0, -3);
@@ -58,7 +62,8 @@ const pics = s => s.replace(/\{\{pic:([\w-]+)\}\}/g, (all, n) => pic(n));
 // The bar at the top of every page (12-20: "WHY IS COLOR PRECISION TEXT STILL ON THE TOP RIGHT??" on the lens page). at: which page it is on.
 const BAR = fs.readFileSync(HERE + 'src/bar.html', 'utf8').replace(/<!--[\s\S]*?-->\s*/, '');
 const bar = at => pics(BAR.replace('{{top}}', at === 'home' ? '#top' : '/').replace('{{aboutNow}}', at === 'about' ? ' aria-current="page"' : '').replace('{{contactNow}}', at === 'contact' ? ' aria-current="page"' : '')
-  .replace('{{pre}}', (at === 'lens' ? '' : '<a class="dvh-btn dvh-btn--s dvh-ln__pre" href="/lens/"><span class="dvh-vh">Pre-order</span>' + pic('btn-pre-order') + '</a>')
+  .replace('{{pre}}', (at === 'home' ? '<a class="dvh-btn dvh-btn--s dvh-ln__soft" href="/software/"><span class="dvh-vh">Get DispoVision editor</span>' + pic('btn-editor') + '</a>' : '')
+    + (at === 'lens' || at === 'software' ? '' : '<a class="dvh-btn dvh-btn--s dvh-ln__pre" href="/lens/"><span class="dvh-vh">Pre-order</span>' + pic('btn-pre-order') + '</a>')
     + (at === 'cart' ? '' : '<a class="dvh-btn dvh-btn--s dvh-ln__cart" href="/cart/"><span class="dvh-vh">Cart</span>' + pic('btn-cart') + '</a>')));
 // A mirrored page's own content: everything inside <main>'s first block, up to the footer. Returns [before, content, after].
 const frame = (html, what) => { const open = '<div class="z-index-2">', m = html.indexOf('<main'), z = html.indexOf(open, m), fg = html.indexOf('<!-- BEGIN sections: footer-group -->'), end = html.lastIndexOf('</div>', fg);
@@ -74,6 +79,7 @@ const SITE = 'https://dispovision.com/', HEADLINE = 'A disposable film camera le
 const SAYS = {
   home: HEADLINE,
   lens: '28mm, f/10, fixed focus, made from a real disposable camera lens. For Sony E, Canon RF, Nikon Z, Fujifilm X, L-Mount, Micro Four Thirds, and Fujifilm GFX.',
+  software: 'The DispoVision editor gives your photos a film look on desktop and tablet. No lens needed.',
   about: 'DispoVision is made by Color Precision, a small company based in Los Angeles dedicated to providing accessible filmic solutions for all kinds of photographers.',
   contact: 'Questions about your DispoVision Lens or your pre-order? Email us, or upload the photos you took with it.',
   returns: 'Send your DispoVision Lens back within 14 days of delivery for a refund. Pre-orders can be canceled for a full refund any time before they ship.',
@@ -251,7 +257,7 @@ let homePage = mirror(await page(HOME), {title: 'DispoVision | Disposable Camera
   const fill = {bar: bar('home'), numLooks: String(looks.length), numMounts: String(mounts.length), numCaps: String(caps.length), price: priceText, shipsDot: ships ? '. ' + esc(ships) + '.' : '', nLooks: String(looks.length), nMounts: count(mounts.length), nCaps: count(caps.length).toLowerCase(), look0href: looks[0].href, look0img: esc(looks[0].img) + '&amp;width=1200', look0name: esc(looks[0].name),
     row: rowHtml,
     looks: sw(looks, looks[0]), mounts: mounts.map(m => '<li>' + esc(m) + '</li>').join(''), capsPrice, capDots: sw(caps, cap0), cap0img: esc(cap0.img) + '&amp;width=1000', cap0name: esc(cap0.name), viewer};
-  const body = fs.readFileSync(HERE + 'src/home.html', 'utf8').replace(/<!--[\s\S]*?-->\s*/, '').replace(/\{\{(\w+)\}\}/g, (all, k) => { need(k in fill, 'src/home.html asks for {{' + k + '}}'); return fill[k]; });
+  const body = fs.readFileSync(HERE + 'src/home.html', 'utf8').replace(/<!--[\s\S]*?-->\s*/, '').replace(/\{\{(\w+)\}\}/g, (all, k) => { need(k in fill, 'src/home.html asks for {{' + k + '}}'); return fill[k]; }).replace(/\{\{pic:([\w-]+)\}\}/g, (all, n) => pic(n));
   homePage = homePage.slice(0, top) + body + '\n</div>' + homePage.slice(fg);
   // A short code for what the home page looks like now. home.js compares it with the copy on the server, so a tab left open (or a copy the browser kept) never goes on showing an older page.
   const homeVer = crypto.createHash('sha1').update(body).update(fs.readFileSync(HERE + 'assets/home.css')).update(fs.readFileSync(HERE + 'assets/home.js')).update(fs.readFileSync(HERE + 'assets/bar.js')).digest('hex').slice(0, 12);
@@ -281,6 +287,12 @@ const aboutPage = written(mirror(storeAbout, {title: 'About DispoVision', canoni
       <p class="dvh-big">DispoVision is made by <a href="${STORE}/">Color Precision</a>, a small company based in Los Angeles dedicated to providing accessible filmic solutions for all kinds of photographers.</p>
       <p class="dvh-say">Community feedback and support is very important to us, so please reach out to us with any inquiry you might have.</p>
       ${MAILTO}`));
+// The editor on its own: its name, its price, and its window (the home page's picture of it).
+const softwarePage = written(mirror(storeAbout, {title: 'DispoVision Editor', canonical: 'https://dispovision.com/software/', at: 'software'}), 'software', section(`      ${head1('DispoVision Editor.', 'pg-software')}
+      <p class="dvh-big">Give your photos a film look on desktop and tablet. No lens needed.</p>
+      <p class="dvh-soft__price"><b>${SOFT}</b><span>${SOFTADD} with a <a href="/lens/">DispoVision Lens</a></span></p>
+      ${soft ? '<button type="button" class="dvh-btn" data-add="' + soft.id + '"><span class="dvh-vh">Add</span>' + pic('btn-add') + '</button>\n      <p class="dvh-soft__err" role="alert" hidden>That did not work. Please try again.</p>' : '<a class="dvh-btn is-soon"><span class="dvh-vh">Coming soon</span>' + pic('app-soon') + '</a>'}
+      <picture class="dvh-soft__art"><source media="(max-width: 699px)" srcset="/assets/home/editor/pad-2.webp?v=1" width="1240" height="1654"><img class="dvh-win" src="/assets/home/editor/mac-2.webp?v=1" width="2400" height="1500" alt="Six photos in the DispoVision editor, one with a warm film look"></picture>`));
 // A wrong address (found 12-30: GitHub showed its own "Page not found · GitHub Pages"). GitHub Pages serves /404.html for every address the
 // site does not have, at any depth: every link in it starts at the root. The button is the empty cart's. Not in sitemap.xml, marked "noindex",
 // and without a canonical address (it stands for no address of its own).
@@ -393,11 +405,12 @@ for (const [what, t, need] of [['home', homePage, 'id="dvv"'], ['lens', lensPage
 }
 cartPage = barred(cartPage, 'cart');
 
-const DV = {store: STORE, api: API, formats, usd: {lens: price(d.lens).amount, caps: price(d.caps).amount}};
+const DV = {store: STORE, api: API, formats, usd: {lens: price(d.lens).amount, caps: price(d.caps).amount, ...(soft && {soft: price(d.soft).amount})}};
 fs.writeFileSync(HERE + 'assets/data.js', '/* made by build.mjs from the live Color Precision store: do not edit */\nwindow.DV = ' + JSON.stringify(DV) + ';\n');
-for (const dir of ['lens', 'cart', 'contact', 'about', 'returns', 'terms', 'privacy']) fs.mkdirSync(HERE + dir, {recursive: true});
+for (const dir of ['lens', 'software', 'cart', 'contact', 'about', 'returns', 'terms', 'privacy']) fs.mkdirSync(HERE + dir, {recursive: true});
 fs.writeFileSync(HERE + 'index.html', pickable(homePage));
 fs.writeFileSync(HERE + 'lens/index.html', pickable(lensPage));
+fs.writeFileSync(HERE + 'software/index.html', pickable(softwarePage));
 fs.writeFileSync(HERE + 'cart/index.html', pickable(cartPage));
 fs.writeFileSync(HERE + 'contact/index.html', pickable(contactPage));
 fs.writeFileSync(HERE + 'about/index.html', pickable(aboutPage));

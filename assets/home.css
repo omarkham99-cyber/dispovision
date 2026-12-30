@@ -160,6 +160,15 @@ html body .dvh .dvh-cloud__mac { left: 7%; top: 0; width: 86%; }
 html body .dvh .dvh-cloud__body { position: absolute; left: -78.83%; top: -11.6%; width: 257.67%; height: 123.2%; max-width: none; }
 html body .dvh .dvh-cloud__screen { position: absolute; left: 2.865%; top: .98%; width: 94.29%; height: 97.79%; border-radius: 15.4% / 7.1%; }
 
+/* ---- a live album: two phones side by side ---- */
+.dvh-live { padding-top: 0; }
+.dvh-live__art { display: flex; justify-content: center; gap: clamp(18px, 5vw, 72px); margin-bottom: clamp(30px, 4vw, 56px); }
+.dvh-live__art .dvh-cloud__phone { position: relative; right: auto; bottom: auto; flex: none; width: min(42vw, 300px, max(210px, (100vh - var(--ln) - 330px) * .4781)); }
+/* the bar's button on the home page goes to what is picked: the lens, or the editor */
+.dvh-ln__soft { display: none !important; }
+.dvh[data-on="software"] .dvh-ln__pre { display: none !important; }
+html:not(.dv-has-cart) .dvh[data-on="software"] .dvh-ln__soft { display: inline-flex !important; }
+
 /* ---- hero: the headline, the lens, then the button under it, all on the middle line; the sentence about the lens follows on the next screen ---- */
 .dvh-hero__top { display: flex; flex-direction: column; align-items: center; text-align: center; min-height: calc(100vh - var(--ln)); min-height: calc(100svh - var(--ln)); padding: clamp(18px, 4vh, 40px) 22px 0; overflow: hidden; overflow: clip; }
 html body .dvh .dvh-hero__btn { flex: none; margin-bottom: clamp(22px, 4.5vh, 48px); }

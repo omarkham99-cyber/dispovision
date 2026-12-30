@@ -27,6 +27,16 @@ html body .dvh .dvh-prose li { list-style: disc; margin: 0 0 .4em; }
 html body .dvh .dvh-prose a { color: #fff !important; text-decoration: underline; text-underline-offset: .2em; overflow-wrap: anywhere; }
 html body .dvh .dvh-prose a:hover { color: var(--red) !important; }
 
+/* ---- the editor's page ---- */
+html body .dvh .dvh-soft__price { display: grid; gap: 4px; margin: 0; color: #f2f2f2 !important; font-size: clamp(18px, 1.6vw, 20px); line-height: 1.4; }
+html body .dvh .dvh-soft__price b { font-size: clamp(26px, 3vw, 36px); line-height: 1.2; font-weight: 600; color: #fff !important; }
+html body .dvh .dvh-soft__price a { color: #fff !important; text-decoration: underline; text-underline-offset: .2em; }
+html body .dvh .dvh-soft__price a:hover { color: var(--red) !important; }
+.dvh-soft__err[hidden] { display: none; }
+.dvh-soft__art { display: block; width: min(100%, 1180px); margin-top: clamp(24px, 4vw, 52px); }
+html body .dvh .dvh-soft__art img { display: block; width: 100%; height: auto; }
+@media (max-width: 699px) { html body .dvh .dvh-soft__art img { border-radius: 4.4% / 3.3%; } }
+
 /* ---- the store's parts on these pages (lens, cart): their type and buttons are set for the whole site at the end of home.css ---- */
 /* the Pre-order button's word: the lettering picture while the button can be pressed (the theme's other words, "Sold Out" and "Unavailable", stay text) */
 html body .btn-theme:not([disabled]) .dv-word { display: block; width: 84.5px; height: 16.5px; overflow: hidden; color: transparent !important; font-size: 0 !important; background: url(/assets/home/h/btn-pre-order.svg) center / 100% 100% no-repeat; }

@@ -27,7 +27,7 @@
   function row(l) {
     if (ofCloud(l)) return planRow(l);
     var v = l.merchandise, id = v.id.split('/').pop(), money = S.fmt(l.cost.totalAmount.amount, l.cost.totalAmount.currencyCode);
-    var url = v.product.handle === 'dispovision-lens' ? '/lens/?variant=' + id : D.store + '/products/' + v.product.handle + '?variant=' + id;
+    var url = v.product.handle === 'dispovision-lens' ? '/lens/?variant=' + id : v.product.handle === 'dispovision-desktop-app' ? '/software/' : D.store + '/products/' + v.product.handle + '?variant=' + id;
     var img = v.image ? v.image.url + (v.image.url.indexOf('?') < 0 ? '?' : '&') + 'width=240' : '';
     var name = esc(v.product.title), kind = v.title === 'Default Title' ? '' : '<p>' + esc(v.title) + '</p>', q = qtyBox(l.id, l.quantity);
     var remove = '<p><a class="small disabled-anchor" href="#" data-remove>Remove</a></p>';
