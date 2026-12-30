@@ -22,7 +22,7 @@ A product of Color Precision (colorprecision.com), which sells film emulation pr
 - $29.99 pre-order, ships in January. Front and rear cap add-on $9.99, nine cap colors.
 - 28mm, f/10, fixed focus. Lens element is acrylic (never call it glass). Housing printed in HT-PLA, caps in TPU.
 - Seven mounts: Sony E, Canon RF, Nikon Z, Fujifilm X, L-Mount, Micro Four Thirds, Fujifilm GFX.
-- Desktop editor for Mac: a $19.99 add-on, coming soon (since 12-30; it replaced the included film profiles for Lightroom, Capture One, and DxO).
+- DispoVision editor for Mac and iPad (never "desktop"): a $19.99 add-on, coming soon (since 12-30; it replaced the included film profiles for Lightroom, Capture One, and DxO).
 - Every fact on the page is read from the live store pages at build time. No invented claims, no sample photos exist yet (no pictures taken with the lens are available).
 - Prices are swapped to the visitor's currency by script.
 

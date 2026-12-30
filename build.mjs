@@ -206,7 +206,7 @@ let homePage = mirror(await page(HOME), {title: 'DispoVision | Disposable Camera
 //      with the 3d renders"): src/home.html inside the store's frame (top bar, footer, theme), with the store's own camera viewer section
 //      kept in the middle. Every fact on it is read from the store's two pages here, so it follows the store: the looks and their
 //      pictures and links, the price, the shipping line, the mounts, the cap colors and pictures. The words that cannot be read
-//      (lens specs, desktop editor) are checked against the lens page, and the build stops if the store changed them.
+//      (lens specs, editor) are checked against the lens page, and the build stops if the store changed them.
 {
   const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'), un = s => s.replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&');
   const need = (ok, what) => { if (!ok) throw new Error('home page: ' + what); };
@@ -230,7 +230,7 @@ let homePage = mirror(await page(HOME), {title: 'DispoVision | Disposable Camera
   const mounts = [...new Set([...lensPage.matchAll(/<option[^>]*>\s*[^<\/]+ \/ ([^<]+?) - \$[\d.]+ USD\s*<\/option>/g)].map(m => un(m[1]).trim()))];
   need(mounts.length >= 5, 'the mounts were not found (' + mounts.length + ')');
   const flat = lensPage.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
-  for (const words of ['28mm - f/10 - Fixed focus', 'Desktop Editor $19.99 add-on for Mac - Coming soon'])
+  for (const words of ['28mm - f/10 - Fixed focus', 'DispoVision Editor $19.99 add-on for Mac and iPad - Coming soon'])
     need(flat.includes(words), 'the lens page no longer says "' + words + '": update src/home.html to match it');
   const capimg = lensPage.match(/data-capimg="([^"]*)"/); need(capimg, 'the cap pictures were not found');
   const pics = JSON.parse(un(capimg[1]));
