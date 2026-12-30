@@ -20,7 +20,7 @@ LINES = {
     "caps": "CAPS TO MATCH.",
     "film-1": "FINISH IT OFF", "film-2": "IN THE EDIT.",
     "pick-1": "LENS", "pick-2": "SOFTWARE",      # the two things to buy, at the top of the home page
-    "app-1": "27 SHOTS.", "app-2": "NO FILM.", "app-soon": "COMING SOON",
+    "app-1": "DISPOSABLE.", "app-2": "ON YOUR PHONE.", "app-soon": "COMING SOON",
     "cloud-1": "EVERY PHOTO.", "cloud-2": "EVERY DEVICE.",
     "album-1": "ONE ALBUM.", "album-2": "ALL YOUR FRIENDS.",
     "btn-editor": "GET EDITOR", "btn-software": "GET SOFTWARE", "btn-app-store": "APP STORE", "btn-pre-order": "PRE-ORDER", "btn-cart": "CART", "btn-info": "INFO",     # the buttons' words, in black
