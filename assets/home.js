@@ -189,19 +189,20 @@
     }, { rootMargin: '100% 0px' }).observe(stage);
   });
 
-  // ---------- the editor: its window stays on screen while the scroll goes through what it does. One picture takes the other's place at once, as in the editor. ----------
+  // ---------- the editor: its window stays on screen while the scroll goes through what it does. Each picture fades in over the one before, and the chosen photo grows to its large place. ----------
   var ed = $('.dvh-ed');
   if (ed && !still) (function () {
-    var pin = $('.dvh-ed__pin', ed), pics = $$('.dvh-ed__art picture', ed), n = 0, lastTop = null, ios = window.CSS && CSS.supports && CSS.supports('-webkit-touch-callout', 'none');
+    var pin = $('.dvh-ed__pin', ed), pics = $$('.dvh-ed__art picture', ed), zoom = pics[2].cloneNode(true), n = 0, lastTop = null, ios = window.CSS && CSS.supports && CSS.supports('-webkit-touch-callout', 'none');
+    zoom.className = 'dvh-ed__zoom'; $('img', zoom).alt = ''; pics[2].after(zoom);
     var tick = function () {
       var r = ed.getBoundingClientRect(), room = r.height - pin.offsetHeight; if (room <= 0) return;
       var ln = parseFloat(getComputedStyle(pin).getPropertyValue('--ln')) || 0, y = ln - r.top, i = Math.max(0, Math.min(pics.length - 1, Math.floor(y / room * pics.length)));
-      if (i !== n) { n = i; pics.forEach(function (e, j) { e.classList.toggle('is-on', j === i); }); }
+      if (i !== n) { n = i; pics.forEach(function (e, j) { e.classList.toggle('is-on', j <= i); }); zoom.classList.toggle('is-on', i > 1); }
       // iPhone and iPad Safari: taken off its pin once it has let go, so it passes under the clock whole (see the lens above)
       if (ios && r.top !== lastTop) { var down = lastTop === null || r.top < lastTop; lastTop = r.top; pin.classList.toggle('is-off', y - room > (down ? 1 : 4)); }
     };
     document.addEventListener('scroll', tick, { passive: true, capture: true }); window.addEventListener('resize', tick); tick();
-    new IntersectionObserver(function (e, io) { if (e[0].isIntersecting) { io.disconnect(); pics.forEach(function (p) { $('img', p).loading = 'eager'; }); } }, { rootMargin: '150% 0px' }).observe(ed);
+    new IntersectionObserver(function (e, io) { if (e[0].isIntersecting) { io.disconnect(); pics.concat(zoom).forEach(function (p) { $('img', p).loading = 'eager'; }); } }, { rootMargin: '150% 0px' }).observe(ed);
   })();
 
   // ---------- the phone app: the DispoVision logo unfolds into the app's icon as the page scrolls ----------

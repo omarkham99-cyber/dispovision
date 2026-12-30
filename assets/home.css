@@ -133,17 +133,25 @@ html body .dvh .dvh-what .dvh-big { width: min(25em, 100% - 44px); margin: clamp
 html body .dvh .dvh-pad img { position: absolute; left: 3.3%; top: 2.55%; width: 93.4%; height: 94.9%; object-fit: cover; border-radius: 4.4% / 3.3%; }
 
 /* ---- the editor: held on screen while the scroll goes through what it does (home.js) ---- */
-.dvh-ed { height: 340vh; }
+.dvh-ed { height: 190vh; }
 .dvh-ed__pin { position: sticky; top: var(--ln); height: calc(100vh - var(--ln)); height: calc(100svh - var(--ln)); display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 14px 22px; visibility: hidden; }
 .dvh-ed__pin > * { visibility: visible; flex: none; }
 .dvh-ed__pin.is-off { position: absolute; top: auto; bottom: 0; left: 0; right: 0; }
 html body .dvh .dvh-ed .dvh-h { font-size: clamp(34px, min(5vw, 7.4vh), 66px); max-width: none; }
 html body .dvh .dvh-ed .dvh-say { margin: clamp(6px, 1.2vh, 14px) auto clamp(12px, 2.4vh, 26px); text-wrap: balance; }
 .dvh-ed__art { position: relative; width: min(100%, 1180px, (100vh - var(--ln) - 270px) * 1.6); width: min(100%, 1180px, (100svh - var(--ln) - 270px) * 1.6); min-width: min(100%, 420px); aspect-ratio: 1.6; margin-bottom: clamp(14px, 2.6vh, 28px); border-radius: .85% / 1.36%; box-shadow: 0 0 0 1px rgba(255, 255, 255, .16), 0 24px 60px rgba(0, 0, 0, .45); overflow: hidden; }
-.dvh-ed__art picture { position: absolute; inset: 0; opacity: .001; }   /* unseen, but kept unpacked, so the next one is there at once */
+.dvh-ed__art picture { position: absolute; inset: 0; opacity: .001; transition: opacity .6s ease; }   /* unseen, but kept unpacked, so the next one is there at once */
 .dvh-ed__art picture.is-on { opacity: 1; }
+/* From the second picture to the third, the chosen photo itself grows from its place among the six to its large place: a copy of the third
+   picture, cut to the photo (home.js adds it). The third picture is black where the photo lands, so the photo is never seen twice.
+   Places measured in the pictures: --cut is the large photo's edges, --from puts it over the small one. */
+.dvh-ed__art { --cut: 10.2% 28.25% 22.67% 43.79%; --from: translate(8.99%, 46.16%) scale(.3636); }
+.dvh-ed__art picture:nth-of-type(3)::after { content: ""; position: absolute; inset: var(--cut); background: #000; box-shadow: 0 0 0 2px #000; }
+.dvh-ed__art picture.dvh-ed__zoom { clip-path: inset(var(--cut)); transform: var(--from); transform-origin: 0 0; transition: transform .8s cubic-bezier(.4, 0, .15, 1), opacity 0s .8s; }
+.dvh-ed__art picture.dvh-ed__zoom.is-on { transform: none; transition: transform .8s cubic-bezier(.4, 0, .15, 1), opacity 0s; }
 html body .dvh .dvh-ed__art img { width: 100%; height: 100%; object-fit: cover; }
 @media (max-width: 699px) {
+  .dvh-ed__art { --cut: 4.96% 4.44% 21.36% 30.08%; --from: translate(62.65%, 30.17%) scale(.2845); }
   .dvh-ed__art { width: min(100%, (100vh - var(--ln) - 260px) * .765); width: min(100%, (100svh - var(--ln) - 260px) * .765); min-width: 0; aspect-ratio: 215.5 / 281.6; background: #050505; border-radius: 7.4% / 5.7%; box-shadow: inset 0 0 0 1px #55565a, 0 24px 60px rgba(0, 0, 0, .5); }
   .dvh-ed__art picture { inset: 2.55% 3.3%; overflow: hidden; border-radius: 4.4% / 3.3%; }
 }
