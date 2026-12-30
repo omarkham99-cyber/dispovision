@@ -330,7 +330,7 @@ const returnsPage = written(mirror(await page('/pages/return-policy'), {title: '
 const termsPage = written(mirror(await page('/pages/terms'), {title: 'DispoVision Terms of Use', canonical: 'https://dispovision.com/terms/', at: 'terms'}), 'terms', section(`      ${head1('Terms of use.', 'pg-terms')}
       <div class="dvh-prose">
 <p><strong>DispoVision is operated by O10 Media LLC. These Terms of Use are an agreement between you and O10 Media LLC, the company that operates DispoVision and Color Precision.</strong></p>
-<p><em>Last updated: December 27, 2026</em></p>
+<p><em>Last updated: December 30, 2026</em></p>
 <h2>Overview</h2>
 <p>These terms cover DispoVision lenses and lens caps sold on dispovision.com, and DispoVision Cloud. Lens orders are placed through the Color Precision store checkout. By purchasing our products or using DispoVision Cloud, you agree to these terms.</p>
 <h2>Pre-orders</h2>
@@ -341,7 +341,7 @@ const termsPage = written(mirror(await page('/pages/terms'), {title: 'DispoVisio
 <p>Lens returns and refunds follow our <a href="/returns/">Return Policy</a>.</p>
 <h2>DispoVision Cloud</h2>
 <p>DispoVision Cloud stores the photos in your DispoVision apps, with their edits, hearts, and albums, so they are on every device you sign in on. You sign in with your email address and a password. We email you a code to confirm your address, and again if you forget your password. Keep your password and your inbox safe.</p>
-<p><strong>Plans.</strong> A plan is 64 GB, 128 GB, or 256 GB, paid by the month or by the year. You see the price before you pay. A plan renews until you cancel it. After you cancel, it works until the end of the time you paid for. If a price goes up, we email you at least 30 days before you would pay it.</p>
+<p><strong>Plans.</strong> A plan is 64 GB, 128 GB, or 256 GB, paid by the month or by the year. You see the price before you pay. A plan renews until you cancel it. After you cancel, it works until the end of the time you paid for. In its last two weeks, Cloud Only turns off and your photos download to your devices. If a price goes up, we email you at least 30 days before you would pay it.</p>
 <p><strong>Billing.</strong> If you buy a plan in the iPhone or iPad app, Apple bills you, and you cancel or ask for a refund in your Apple account. If you buy it on our website, we bill you. We don't refund the time left on a plan, except where the law where you live says we must.</p>
 <p><strong>When a plan ends.</strong> You can still download your photos for 30 days. After that they are deleted from the cloud and can't be brought back. Photos saved on your own devices stay there. If you offloaded photos, download them before the 30 days are over.</p>
 <p><strong>When your photos don't fit.</strong> If you change to a plan that is smaller than what you have stored, new photos can't be uploaded, and we email you. After 30 days the newest photos that don't fit are deleted from the cloud. To keep them, change to a bigger plan or download them.</p>
