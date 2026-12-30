@@ -301,7 +301,7 @@ const softwarePage = written(mirror(storeAbout, {title: 'DispoVision Software', 
   <section class="dvh-soft">
     <h1 class="dvh-vh">DispoVision software</h1>
     <div class="dvh-soft__one" id="app">
-      <div class="dvh-soft__art"><span class="dvh-cloud__phone"><img class="dvh-cloud__body" src="/assets/home/phone.webp?v=4" width="1800" height="1800" alt=""><img class="dvh-cloud__screen" src="/assets/home/app/camera.webp?v=4" width="1206" height="2622" alt="The DispoVision camera on an iPhone"></span></div>
+      <div class="dvh-soft__art"><span class="dvh-cloud__phone"><img class="dvh-cloud__body" src="/assets/home/phone.webp?v=4" width="1800" height="1800" alt=""><img class="dvh-cloud__screen" src="/assets/home/app/camera.webp?v=5" width="1206" height="2622" alt="The DispoVision camera on an iPhone"></span></div>
       <h2 class="dvh-h"><span class="dvh-vh">Mobile app</span>${pic('pg-app')}</h2>
       <p class="dvh-say">A disposable camera for iPhone.</p>
       ${appBtn()}
