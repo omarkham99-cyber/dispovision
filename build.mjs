@@ -40,7 +40,8 @@ const price = p => p.variants.nodes[0].price;
 // A US price as the store's pages print it. (The store answers "30.0" for $30.00: compared with that, any price that ends in 0 stopped the daily build.)
 const usd = p => formats.USD.replace(/\{\{\s*\w+\s*\}\}/, Number(price(p).amount).toFixed(2));
 if (price(d.lens).currencyCode !== 'USD') throw new Error('the store did not answer in US dollars');
-// THE EDITOR (Owen 12-30: $39.99 on its own, $19.99 with a lens). The store shows it only once it is on sale there: until then the page says it is coming, and from then on it has the store's price and a button.
+// THE EDITOR IS FREE TO DOWNLOAD, on desktop and iPad; what is sold is its license, for saving, exporting, and logging in to the cloud (Owen 12-30: "like film effects"). So the price is never called the editor's.
+// The license: $39.99 on its own, $19.99 with a lens. The store shows it only once it is on sale there: until then the page says it is coming, and from then on it has the store's price and a button.
 const soft = d.soft && d.soft.variants.nodes[0].availableForSale ? d.soft.variants.nodes[0] : null, SOFT = soft ? usd(d.soft) : '$39.99', SOFTADD = '$19.99';
 
 // THE IPHONE APP IN THE APP STORE (Owen 12-30: "It should link to the App Store"). Apple is asked each time this runs: until the app is out there its buttons say it is coming, and from then on they go to its page.
@@ -311,7 +312,7 @@ const softwarePage = written(mirror(storeAbout, {title: 'DispoVision Software', 
       <div class="dvh-soft__art"><img class="dvh-win" src="/assets/home/editor/mac-2.webp?v=1" width="2400" height="1500" alt="Six photos in the DispoVision editor, one with a warm film look"></div>
       <h2 class="dvh-h"><span class="dvh-vh">Desktop editor</span>${pic('pg-editor')}</h2>
       <p class="dvh-say">A film look for your photos, on desktop and tablet.</p>
-      <p class="dvh-soft__price"><b>${SOFT}</b><span>${SOFTADD} with a <a href="/lens/">DispoVision Lens</a></span></p>
+      <p class="dvh-soft__price"><b>Free to download</b><span>License: ${SOFT}, or ${SOFTADD} with a <a href="/lens/">DispoVision Lens</a></span><span class="dvh-soft__why">Needed to save, export, and log in to DispoVision&nbsp;Cloud.</span></p>
       ${soft ? '<button type="button" class="dvh-btn" data-add="' + soft.id + '"><span class="dvh-vh">Add</span>' + pic('btn-add') + '</button>\n      <p class="dvh-soft__err" role="alert" hidden>That did not work. Please try again.</p>' : '<a class="dvh-btn is-soon"><span class="dvh-vh">Coming soon</span>' + pic('app-soon') + '</a>'}
     </div>
   </section>`);
