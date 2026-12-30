@@ -49,7 +49,8 @@
     this.light = !!light;
     // The canvas holds as many pixels as the picture is shown at on a sharp screen (data-px; the lighter set has its own, data-px-s).
     var px = +cv.getAttribute(light ? 'data-px-s' : 'data-px'); if (px) cv.width = cv.height = px;
-    this.n = n; this.ready = false;
+    var from = +cv.getAttribute('data-from') || 0;   // the movement starts at this picture; the ones before it are never asked for
+    this.n = n; this.from = from; this.ready = false;
     this.draw = function (img, b) { if (!img) return; var g = cv.width / 300; x.clearRect(0, 0, cv.width, cv.height); if (b) x.drawImage(img, b[0] * g, b[1] * g, b[2] * g, b[3] * g); else x.drawImage(img, 0, 0, cv.width, cv.height); cv.classList.add('is-on'); };
     // data-box: the pictures are cut to what is in them, and this says where each one goes (on a 300 x 300 grid). They are also unpacked as they arrive and
     // kept that way: unpacking one at the moment it is shown makes a movement that plays by itself stutter.
@@ -62,12 +63,12 @@
       if (self.loading) return self.loading;
       // Every 16th picture first, then the ones between, so the movement plays from the start and gets finer as more arrive. A few at a time, and a picture that fails is asked for once more.
       var order = [], seen = {}, next = 0, done = 0, good = 0; frames = new Array(n);
-      for (var step = 16; step >= 1; step >>= 1) for (var i = 0; i < n; i += step) if (!seen[i]) { seen[i] = 1; order.push(i); }
+      for (var step = 16; step >= 1; step >>= 1) for (var i = from; i < n; i += step) if (!seen[i]) { seen[i] = 1; order.push(i); }
       var one = function (i, again) { return get(dir + '/' + pad(i) + '.' + ext).then(function (img) { if (!img && !again) return one(i, true); frames[i] = img; if (img) good++; }); };
       return (self.loading = new Promise(function (ok) {
         var run = function () {
           if (next >= order.length) return;
-          one(order[next++]).then(function () { done++; if (self.onframe) self.onframe(); if (done === n) { self.ready = good === n; ok(self.ready); } else run(); });
+          one(order[next++]).then(function () { done++; if (self.onframe) self.onframe(); if (done === n - from) { self.ready = good === n - from; ok(self.ready); } else run(); });
         };
         for (var k = 0; k < 10; k++) run();
       }));
@@ -75,7 +76,7 @@
     this.drop = function () { frames = []; self.ready = false; };
   }
 
-  // ---------- hero: the lens turns to face the camera, once ----------
+  // ---------- hero: the lens turns to face the camera, once. It starts with its front in view, never its rear (Owen, 12-30). ----------
   var heroCv = $('#dvh-hero-seq');
   if (heroCv) {
     var hero = new Seq(heroCv);
@@ -89,7 +90,7 @@
         var t0 = null, fps = +heroCv.getAttribute(hero.light ? 'data-fps-s' : 'data-fps') || 30;
         (function tick(now) {
           if (t0 === null) t0 = now;
-          var i = Math.floor((now - t0) / 1000 * fps);
+          var u = Math.min(1, (now - t0) / 1000 * fps / ((hero.n - hero.from) * 1.3)), i = hero.from + Math.floor(u * u * (2 - u) * (hero.n - 1 - hero.from));   // from a standstill; the pictures slow down by themselves at the end
           if (i < hero.n - 1) { hero.frame(i); requestAnimationFrame(tick); }
           else rest.then(function (img) { if (img) hero.draw(img); else hero.frame(hero.n - 1); hero.drop(); });
         })(performance.now());
