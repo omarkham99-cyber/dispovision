@@ -25,8 +25,9 @@ DispoVision Cloud's own server, run on this Mac alone, with 13 of Owen's own pho
 Owen (December 31): "The software icon should also have the cloud and tables next to them ... What about rendering a MacBook Pro for it". Five were wrong. A leaning iPad with a
 lamp in its frame and Owen's cloud above: "horrible", "Why is there a cloud", "Where is the iPhone". The iPad and iPhone straight from the front: "SO FLAT". All three turned one way, close up, with the
 grid of small photos on each: "looks so bad too". iPad left, iPhone in the middle, MacBook Pro behind: "looks bad", its "angle and layout". All three turned as the lens is: "None of these".
-Then Owen said the layout: "Mac centers looking straight, iPhone on left looking right, iPad on right looking left". ONE LARGE PHOTO on each screen, NO cloud, the MacBook Pro exactly over the word (the picture is cut
-to the same width on both sides of it).
+Then Owen said the layout: "Mac centers looking straight, iPhone on left looking right, iPad on right looking left". ONE LARGE PHOTO on each screen, NO cloud. Next Owen drew the iPhone further right ("Move it to right"): it stands in front of the MacBook Pro, whose corner shows at its left.
+The light (Owen, of a flat gray one with white lines around the edges: "The lighting looks bad") is the lens's: one large soft light from the upper right, no lamp shapes. The screens shine on the
+MacBook Pro's metal (`glow`), and the rims are darker metal (`edge`), never white outlines.
 The photo is in the MIDDLE of each screen (Owen: "Why on the iPad does it go to the right"): the photo list is closed (`desk.panel = false`). The MacBook Pro shows a wide photo, Owen's palazzo, which fills its window;
 the iPad shows the portrait. Both screens are taken as the editor's pictures above are, on All photos, and are kept with the models as macw5.png (2400 x 1500) and pad5.png (1240 x 1653).
 `tools/software_phone.py` saves the site's own iPhone with the app's camera on its screen; `tools/software_pick.py` renders all three (2600 wide, 200 samples, some seconds). Saved at 1600 wide.
