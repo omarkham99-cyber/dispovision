@@ -27,8 +27,8 @@ lamp in its frame and Owen's cloud above: "horrible", "Why is there a cloud", "W
 grid of small photos on each: "looks so bad too". iPad left, iPhone in the middle, MacBook Pro behind: "looks bad", its "angle and layout". All three turned as the lens is: "None of these".
 Then Owen said the layout: "Mac centers looking straight, iPhone on left looking right, iPad on right looking left". ONE LARGE PHOTO on each screen, NO cloud. Next Owen drew the iPhone further right ("Move it to right"): it stood in front of the MacBook Pro's photo then: "Moved iPhone too much". Now it overlaps the MacBook Pro
 about as much as the iPad does, and the photo is all there.
-The light (Owen, of a flat gray one with white lines around the edges: "The lighting looks bad") is the lens's: one large soft light from the upper right, no lamp shapes. The screens shine on the
-MacBook Pro's metal (`glow`), and the rims are darker metal (`edge`), never white outlines.
+The light (Owen, of a flat gray one with white lines around the edges: "The lighting looks bad") is the lens's: one large soft light from the upper right, no lamp shapes. The rims are darker metal (`edge`), never white outlines.
+The MacBook Pro is the dark gray one (`macmetal`; Owen, of the silver one with the screen shining on it: "make it the dark grey MacBook Pro so it's not a bright and reflective here").
 The photo is in the MIDDLE of each screen (Owen: "Why on the iPad does it go to the right"): the photo list is closed (`desk.panel = false`). The MacBook Pro shows a wide photo, Owen's palazzo, which fills its window;
 the iPad shows the portrait. Both screens are taken as the editor's pictures above are, on All photos, and are kept with the models as macw5.png (2400 x 1500) and pad5.png (1240 x 1653).
 `tools/software_phone.py` saves the site's own iPhone with the app's camera on its screen; `tools/software_pick.py` renders all three (2600 wide, 200 samples, some seconds). Saved at 1600 wide.

@@ -2,7 +2,7 @@
 # The folder holds the two models (not in this repository; tools/editor-shots.md says whose they are), phone_ready.blend (tools/software_phone.py makes it), and the two screens, macw5.png and pad5.png (tools/editor-shots.md says how).
 import bpy,sys,math,os,json
 from mathutils import Matrix,Vector
-a=sys.argv[sys.argv.index('--')+1:];src,out,W,samples=a[0],a[1],int(a[2]),int(a[3]);L=json.loads(a[4] if len(a)>4 else '{"macimg":"macw5.png","padimg":"pad5.png","light":[[45,-20,75,0,0,5,60,60,80000]],"mac":[0,0,0,0,0,0],"phone":[-14.4,-20,0,28,4,0],"pad":[16.4,-19,0,-28,4,0],"cam":[12,0,190,18.4],"aim":[0,0,9],"padsize":76,"phonesize":109,"sky":[[0.8,-0.3,0.7,4,0.8],[-0.8,-0.2,0.5,6,0.8],[0,1,0.6,5,1]],"room":0.08,"glow":6,"edge":[0.6,0.5],"macmetal":[0.8,0.45]}')   # each: x, y, z, turn, lean back, roll
+a=sys.argv[sys.argv.index('--')+1:];src,out,W,samples=a[0],a[1],int(a[2]),int(a[3]);L=json.loads(a[4] if len(a)>4 else '{"macimg":"macw5.png","padimg":"pad5.png","light":[[45,-20,75,0,0,5,60,60,80000]],"mac":[0,0,0,0,0,0],"phone":[-14.4,-20,0,28,4,0],"pad":[16.4,-19,0,-28,4,0],"cam":[12,0,190,18.4],"aim":[0,0,9],"padsize":76,"phonesize":109,"sky":[[0.8,-0.3,0.7,4,0.8],[-0.8,-0.2,0.5,6,0.8],[0,1,0.6,5,1]],"room":0.08,"glow":2,"edge":[0.6,0.5],"macmetal":[0.1,0.5]}')   # each: x, y, z, turn, lean back, roll
 bpy.ops.wm.read_factory_settings(use_empty=True);D=bpy.data;S=bpy.context.scene;rad=math.radians
 def bring(f):
     was=set(D.objects);bpy.ops.import_scene.gltf(filepath=os.path.join(src,f));bpy.context.view_layer.update();return [o for o in D.objects if o not in was]
