@@ -111,13 +111,14 @@ html body .dvh :is(a, button):focus-visible { outline: 2px solid #fff; outline-o
 .dvh-two__a:not(.is-on) .dvh-two__name { color: #8c8c8c; opacity: .55; }
 @media (hover: hover) { .dvh-two__a:hover :is(.dvh-two__art, .dvh-two__name) { opacity: 1 !important; } }
 .dvh-two__art canvas { width: min(100%, 560px, 100vh - var(--ln) - 200px); width: min(100%, 560px, 100svh - var(--ln) - 200px); height: auto; aspect-ratio: 1; }
+.dvh-two__art .dvh-two__kit { width: min(100%, 590px, (100vh - var(--ln) - 210px) * 1.228); width: min(100%, 590px, (100svh - var(--ln) - 210px) * 1.228); }
 html body .dvh .dvh-two__name { font-size: clamp(34px, 5vw, 70px); padding-bottom: .22em; transition: opacity .25s ease; }
 .dvh-two__name::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background: var(--red); transform: scaleX(0); transition: transform .25s ease; }
 .dvh-two__a.is-on .dvh-two__name::after { transform: none; }
 @media not all and (min-width: 700px) and (min-aspect-ratio: 1/1) {
   .dvh-two { grid-template-columns: 1fr; grid-template-rows: 1fr 1fr; gap: 18px; padding: 8px 0 26px; }
   .dvh-two__art canvas { width: min(82vw, 50vh - var(--ln) / 2 - 80px); width: min(82vw, 50svh - var(--ln) / 2 - 80px); }
-  .dvh-two__art .dvh-win { width: min(100%, (50vh - var(--ln) / 2 - 110px) * 1.6); width: min(100%, (50svh - var(--ln) / 2 - 110px) * 1.6); }
+  .dvh-two__art .dvh-two__kit { width: min(86vw, (50vh - var(--ln) / 2 - 92px) * 1.228); width: min(86vw, (50svh - var(--ln) / 2 - 92px) * 1.228); }
 }
 @media (prefers-reduced-motion: reduce) { .dvh-two *, .dvh-two *::after { transition: none !important; } }
 .dvh[data-on="lens"] > [data-part="software"], .dvh[data-on="software"] > [data-part="lens"] { display: none; }

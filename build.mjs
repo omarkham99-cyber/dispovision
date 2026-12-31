@@ -354,7 +354,9 @@ const termsPage = written(mirror(await page('/pages/terms'), {title: 'DispoVisio
 <p>Our products are provided "as is". To the maximum extent permitted by law, DispoVision is not liable for indirect or consequential damages arising from their use. Nothing in these terms limits rights you have under the consumer law of your place of residence.</p>
 <h2>Contact</h2>
 <p><a href="mailto:dispo@colorprecision.com">dispo@colorprecision.com</a></p>
+<p style="margin-top:48px!important;font-size:13px;opacity:.6"><a href="https://sketchfab.com/3d-models/macbook-pro-m3-16-inch-2024-8e34fc2b303144f78490007d91ff57c4" rel="noopener">MacBook Pro model</a> by jackbaeten and <a href="https://sketchfab.com/3d-models/apple-pencil-ipad-pro-405089fc7b7d4509a6e1d35b185db384" rel="noopener">iPad Pro model</a> by eltayerkebulan, <a href="https://creativecommons.org/licenses/by/4.0/" rel="noopener">CC Attribution</a>, edited.</p>
       </div>`));
+// (The last line is what the license of the two models in the home page's SOFTWARE picture asks for: tools/editor-shots.md. Owen 12-31: at the bottom of Terms.)
 // Privacy: the app's part (Apple asks for it), DispoVision Cloud's (Owen 12-25: "Why wouldn't it mention the cloud?"), then the store's own policy
 // text (orders and checkout are the store's), under this site's headline. What they say is what the app, dispovision-cloud, and
 // dispovision-albums do: change both together.

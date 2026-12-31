@@ -19,3 +19,13 @@ DispoVision Cloud's own server, run on this Mac alone, with 13 of Owen's own pho
 - Mac: a check in a scratch copy signs in, waits for the photos, and calls `Sync.shared?.fetchAll()` (a cloud with an arrow is a photo that is not on this device yet).
 - iPad: the same, in an iPad Pro 13-inch simulator, with the iPhone's albums handed over by `-dvHands=FILE`.
 - iPhone: Gallery, then the cloud at the bottom, "Shared albums" folded. The simulator build must be signed for this Mac (`CODE_SIGN_IDENTITY=-`), or it has no keychain and the live album stays empty.
+
+## The SOFTWARE pick (`assets/home/software.webp`)
+
+Owen (December 31): "The software icon should also have the cloud and tables next to them ... What about rendering a MacBook Pro for it". `tools/software_pick.py` renders the
+Cloud section's own two windows on a MacBook Pro and an iPad Pro in Blender; Owen's traced cloud (the app's HandCloudFill.png) is laid over it, never redrawn.
+Final: 1600 wide, 96 samples, `10 17.2 80 -8`, cut to its edges, the cloud 27% as wide above it, saved at 1400 wide.
+
+The models are free, CC Attribution, and not in this repository (they are in Documents/Color Precision/3D models/DispoVision site):
+- "MacBook Pro M3 16 inch 2024" by jackbaeten, sketchfab.com/3d-models/macbook-pro-m3-16-inch-2024-8e34fc2b303144f78490007d91ff57c4
+- "Apple Pencil & iPad Pro" by eltayerkebulan, sketchfab.com/3d-models/apple-pencil-ipad-pro-405089fc7b7d4509a6e1d35b185db384 (the Pencil is left out)
