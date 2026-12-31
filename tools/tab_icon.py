@@ -1,4 +1,5 @@
-# The browser tab icon: the logo (assets/dv-logo.svg) in white on a black circle, clear outside it.
+# The browser tab icon: the logo (assets/dv-logo.svg) in black on a white circle, clear outside it.
+# White, because Safari's dark tabs put a light SQUARE behind a black circle, and none behind a white one (Owen 12-31: "Why is it square, it should be round like google").
 # Usage: python tools/tab_icon.py   (needs Pillow and numpy) -> assets/dv-icon-32.png, assets/dv-icon-192.png, favicon.ico
 # After a change raise the icons' ?v= in build.mjs, or browsers keep the stored one.
 import re, os
@@ -22,7 +23,7 @@ y, x = np.mgrid[:N, :N] + .5
 disk = np.hypot(x - N/2, y - N/2) <= N/2
 def icon(n):
     s = lambda a: np.array(Image.fromarray((a * 255).astype('uint8')).resize((n, n), Image.BOX))
-    g = s(ink)
+    g = s(disk & ~ink)
     return Image.fromarray(np.dstack([g, g, g, s(disk)]), 'RGBA')
 icon(192).save(os.path.join(ROOT, 'assets/dv-icon-192.png'), optimize=True)
 icon(32).save(os.path.join(ROOT, 'assets/dv-icon-32.png'), optimize=True)
