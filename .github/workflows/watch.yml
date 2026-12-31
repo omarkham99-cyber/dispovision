@@ -1,9 +1,9 @@
-# Are DispoVision Cloud and the shared albums well? Asked every half hour from outside, at the addresses the apps use, because a server that is down can't write to anybody about it. When one isn't, this run fails, and GitHub writes to
+# Are DispoVision Cloud and the shared albums well? Asked every 5 minutes from outside, or as often as GitHub gets to it (asked for every half hour, it came 3 or 4 times a day), at the addresses the apps use, because a server that is down can't write to anybody about it. When one isn't, this run fails, and GitHub writes to
 # whoever changed this file last. (Settings, Notifications, Actions at github.com: "Only notify for failed workflows".)
 name: watch
 on:
   schedule:
-    - cron: '7,37 * * * *'
+    - cron: '*/5 * * * *'
   workflow_dispatch:
 permissions: {}
 jobs:
