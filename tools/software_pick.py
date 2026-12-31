@@ -1,8 +1,8 @@
 # The SOFTWARE picture on the home page: a MacBook Pro, an iPad Pro, and an iPhone in one room, under one light. blender -b --python tools/software_pick.py -- <folder> </full/path/out.png> <width> <samples> ['<layout json>']
-# The folder holds the two models (not in this repository; tools/editor-shots.md says whose they are), phone_ready.blend (tools/software_phone.py makes it), and mac.png, pad.png, the editor's own windows.
+# The folder holds the two models (not in this repository; tools/editor-shots.md says whose they are), phone_ready.blend (tools/software_phone.py makes it), and mac3.png, pad3.png: assets/home/editor/mac-3.webp and pad-3.webp.
 import bpy,sys,math,os,json
 from mathutils import Matrix,Vector
-a=sys.argv[sys.argv.index('--')+1:];src,out,W,samples=a[0],a[1],int(a[2]),int(a[3]);L=json.loads(a[4] if len(a)>4 else '{"mac":[-5,5,0,26,0,0],"pad":[8.5,-10,0,28,6,0],"phone":[15.5,-18.5,0,30,6,0],"cam":[16,0,84,38],"aim":[1,0,8.5],"light":[[0,20,70,0,0,5,90,30,46000],[-70,-14,12,0,0,8,30,70,85000],[80,-20,35,0,0,8,16,70,30000],[0,-90,45,0,0,5,80,20,14000]]}')   # each: x, y, z, turn, lean back, roll
+a=sys.argv[sys.argv.index('--')+1:];src,out,W,samples=a[0],a[1],int(a[2]),int(a[3]);L=json.loads(a[4] if len(a)>4 else '{"macimg":"mac3.png","padimg":"pad3.png","light":[[0,20,70,0,0,5,90,30,46000],[-70,-14,12,0,0,8,30,70,85000],[80,-20,35,0,0,8,16,70,40000],[0,-90,45,0,0,5,80,20,14000]],"mac":[1,8,0,-22,0,0],"pad":[-10.5,-8,0,20,4,0],"phone":[4,-16,0,20,4,0],"cam":[13,0,240,13.5],"aim":[0,0,9]}')   # each: x, y, z, turn, lean back, roll
 bpy.ops.wm.read_factory_settings(use_empty=True);D=bpy.data;S=bpy.context.scene;rad=math.radians
 def bring(f):
     was=set(D.objects);bpy.ops.import_scene.gltf(filepath=os.path.join(src,f));bpy.context.view_layer.update();return [o for o in D.objects if o not in was]
@@ -31,10 +31,11 @@ for o in mb:
 dis=next(o for o in mb if o.name.startswith('Object_123'));V=[dis.matrix_world@v.co for v in dis.data.vertices]
 lo=min(V,key=lambda p:p.z);hi=max(V,key=lambda p:p.z);up=(Vector((0,hi.y-lo.y,hi.z-lo.z))).normalized();nor=Vector((0,-up.z,up.y));x0=min(p.x for p in V);x1=max(p.x for p in V);h=(hi-lo).dot(up);w=x1-x0
 base=Vector((0,lo.y,lo.z))+nor*.03;tall=min(h,w/1.6)
-c=lambda x,k:tuple(base+up*k+Vector((x,0,0)));ms=screen('mac.png',[c(x0,0),c(x1,0),c(x1,tall),c(x0,tall)],'mac window')
+c=lambda x,k:tuple(base+up*k+Vector((x,0,0)));ms=screen(L.get('macimg','mac.png'),[c(x0,0),c(x1,0),c(x1,tall),c(x0,tall)],'mac window')
 bk=D.meshes.new('strip');b2=lambda x,k:tuple(base-nor*.005+up*k+Vector((x,0,0)));bk.from_pydata([b2(x0,0),b2(x1,0),b2(x1,h),b2(x0,h)],[],[(0,1,2,3)]);bk.materials.append(black('strip'));bo=D.objects.new('strip',bk);S.collection.objects.link(bo)
 B=[o.matrix_world@Vector(v) for o in mb if o.type=='MESH' for v in o.bound_box];mz=min(p.z for p in B);print('MAC',[(round(min(p[i] for p in B),2),round(max(p[i] for p in B),2)) for i in range(3)])
-mac=under(mb+[ms,bo],'mac');place(mac,L.get('mac',[0,0,0,0,0,0]),Vector((0,0,mz)))
+mac=under(mb+[ms,bo],'mac');off=L.get('off',[])
+place(mac,L.get('mac',[0,0,0,0,0,0]),Vector((0,0,mz)))
 # ---- iPad Pro (meters), without its Pencil
 ip=bring('apple_pencil__ipad_pro.glb');n=lambda o:int(o.name.split('_')[1]) if o.type=='MESH' and '_' in o.name and o.name.split('_')[1].isdigit() else 0
 glass,al=black('pad glass'),metal('pad metal',SILVER,.28)
@@ -46,7 +47,7 @@ for o in ip:
     elif k in (14,120,6,1,7,8,9,10,114): 
         for q in o.material_slots: q.material=al
 g=next(o for o in ip if n(o)==13);P=[g.matrix_world@v.co for v in g.data.vertices];px0,px1=min(p.x for p in P),max(p.x for p in P);py0,py1=min(p.y for p in P),max(p.y for p in P);pz=max(p.z for p in P)+.0002
-ps=screen('pad.png',[(px0,py0,pz),(px1,py0,pz),(px1,py1,pz),(px0,py1,pz)],'pad window')
+ps=screen(L.get('padimg','pad.png'),[(px0,py0,pz),(px1,py0,pz),(px1,py1,pz),(px0,py1,pz)],'pad window')
 pad=under(ip+[ps],'pad');place(pad,L.get('pad',[17,-15,0,0,0,0]),Vector(((.4289+.6428)/2,-.3188,-.1155)),L.get('padsize',84),True)
 # ---- iPhone (meters): the site's own (tools/iphone.py), with the camera on its screen
 with D.libraries.load(os.path.join(src,'phone_ready.blend')) as (f,t): t.objects=f.objects
@@ -71,4 +72,5 @@ try:
 except Exception as e: print('CPU',e)
 S.cycles.samples=samples;S.cycles.use_adaptive_sampling=True;S.cycles.adaptive_threshold=.02;S.cycles.use_denoising=True;S.cycles.max_bounces=8;S.cycles.transparent_max_bounces=16
 R.resolution_x=W;R.resolution_y=round(W*.72);R.resolution_percentage=100;R.film_transparent=True;R.image_settings.file_format='PNG';R.image_settings.color_mode='RGBA';S.view_settings.view_transform='Standard';S.view_settings.look='None';R.filepath=out
+[setattr(o,'hide_render',True) for k,h in (('mac',mac),('pad',pad),('phone',hd)) if k in off for o in h.children_recursive]
 bpy.ops.render.render(write_still=True);print('DONE')

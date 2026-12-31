@@ -22,10 +22,11 @@ DispoVision Cloud's own server, run on this Mac alone, with 13 of Owen's own pho
 
 ## The SOFTWARE pick (`assets/home/software.webp`)
 
-Owen (December 31): "The software icon should also have the cloud and tables next to them ... What about rendering a MacBook Pro for it". Two were wrong. A leaning iPad with a lamp in
-its frame and Owen's cloud above: "horrible", "Why is there a cloud", "Where is the iPhone". Then the iPad and iPhone straight from the front: "SO FLAT". So: a MacBook Pro, an iPad, and an iPhone, NO cloud,
-all in one 3D scene, turned the way the lens beside them is turned, their metal sides showing.
-`tools/software_phone.py` saves the site's own iPhone with the app's camera on its screen; `tools/software_pick.py` renders all three (2400 wide, 160 samples, ten seconds). Cut to its edges, saved at 1600 wide.
+Owen (December 31): "The software icon should also have the cloud and tables next to them ... What about rendering a MacBook Pro for it". Three were wrong. A leaning iPad with a
+lamp in its frame and Owen's cloud above: "horrible", "Why is there a cloud", "Where is the iPhone". The iPad and iPhone straight from the front: "SO FLAT". All three turned one way, close up, with the
+grid of small photos on each: "looks so bad too". Owen then picked from four next to the lens: iPad left, iPhone in the middle, MacBook Pro behind, turned toward each other, ONE LARGE PHOTO on each screen,
+seen from far away (a 13.5 degree lens, nothing bends), NO cloud.
+`tools/software_phone.py` saves the site's own iPhone with the app's camera on its screen; `tools/software_pick.py` renders all three (2600 wide, 200 samples, some seconds). Cut to its edges, saved at 1600 wide.
 
 The models are free, CC Attribution, and not in this repository (they are in Documents/Color Precision/3D models/DispoVision site):
 - "MacBook Pro M3 16 inch 2024" by jackbaeten, sketchfab.com/3d-models/macbook-pro-m3-16-inch-2024-8e34fc2b303144f78490007d91ff57c4
