@@ -22,9 +22,10 @@ DispoVision Cloud's own server, run on this Mac alone, with 13 of Owen's own pho
 
 ## The SOFTWARE pick (`assets/home/software.webp`)
 
-Owen (December 31): "The software icon should also have the cloud and tables next to them ... What about rendering a MacBook Pro for it". `tools/software_pick.py` renders the
-Cloud section's own two windows on a MacBook Pro and an iPad Pro in Blender; Owen's traced cloud (the app's HandCloudFill.png) is laid over it, never redrawn.
-Final: 1600 wide, 96 samples, `10 17.2 80 -8`, cut to its edges, the cloud 27% as wide above it, saved at 1400 wide.
+Owen (December 31): "The software icon should also have the cloud and tables next to them ... What about rendering a MacBook Pro for it". The first one, with a leaning iPad and Owen's cloud
+above, was "horrible": "Why is there a cloud", "Where is the iPhone". So: a MacBook Pro, an iPad, an iPhone, NO cloud, and the iPad straight from the front with even black glass (no lamp in it).
+`tools/software_pick.py` renders the Cloud section's own two windows on the MacBook Pro (2400 wide, 64 samples, `mac`) and the iPad Pro (1500 wide, 32 samples, `pad`) in Blender;
+`tools/software_join.py mac.png pad.png assets/home out.png C 1700` stands them together with the site's own iPhone (phone.webp, app/camera.webp). Saved at 1600 wide.
 
 The models are free, CC Attribution, and not in this repository (they are in Documents/Color Precision/3D models/DispoVision site):
 - "MacBook Pro M3 16 inch 2024" by jackbaeten, sketchfab.com/3d-models/macbook-pro-m3-16-inch-2024-8e34fc2b303144f78490007d91ff57c4
