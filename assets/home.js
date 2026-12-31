@@ -247,7 +247,7 @@
   var app = $('.dvh-app');
   if (app && !still && window.fetch) (function () {
     var pin = $('.dvh-app__pin', app), art = $('.dvh-app__art', app), words = $('.dvh-app__words', app), cv = $('.dvh-app__cv', app), x = cv.getContext('2d');
-    var head = $('.dvh-h', words), say = $('.dvh-say', words), does = $('.dvh-app__does', app), phone = $('.dvh-app__phone', app), screens = app.querySelectorAll('.dvh-app__screen > img');
+    var head = $('.dvh-h', words), say = $('.dvh-say', words), does = $('.dvh-app__does', app), note = $('.dvh-app__note', app), phone = $('.dvh-app__phone', app), screens = app.querySelectorAll('.dvh-app__screen > img');
     // `at` runs 0 to 1 while the logo becomes the icon, then on to 2 while the phone is there. TAIL: the second part's share of the section's height (home.css: 170 of 420vh).
     var TAIL = 170 / 420, IN = .12, STEPS = [0, .6], step = -1;   // IN: where in the second part the phone's entrance starts; STEPS: where each of the app's screens comes up
     // The entrance runs on the clock. fly: how many milliseconds of it have played; HOLD: how long the first screen stays before the next may come; BACK: the way out is this much faster
@@ -295,14 +295,14 @@
       [art, words, head, say].forEach(function (e) { e.style.transform = ''; });
       var P = pin.getBoundingClientRect(), box = function (e) { var r = e.getBoundingClientRect(); return { l: r.left - P.left, t: r.top - P.top, w: r.width, h: r.height }; };
       var pics = head.querySelectorAll('img'), one = box(pics[0]), two = box(pics[pics.length - 1]), ink = { l: Math.min(one.l, two.l), r: Math.max(one.l + one.w, two.l + two.w) }, a = box(art), h = box(head), t = box(say);
-      var g = { dy: P.height / 2 - (a.t + a.h / 2), W: P.width }, wide = P.width >= 700 && window.innerWidth >= window.innerHeight, w = ink.r - ink.l, ph, pw, k, top;
+      var g = { dy: P.height / 2 - (a.t + a.h / 2), W: P.width }, wide = P.width >= 700 && window.innerWidth >= window.innerHeight, w = ink.r - ink.l, ph, pw, k, top, under = note.offsetHeight + 12;   // under: the small line below the phone, and the space over it
       if (wide) {
         var room = Math.min(1180, P.width - 44), col = room / 2 - 24, dx = -room / 4;
         k = Math.min(1, col / w); var lost = h.h * (1 - k) / 2;
         g.art = [dx, lost, 1]; g.head = [dx, lost, k]; g.say = [dx, -lost];
         g.does = { l: P.width / 2 + dx - col / 2, t: t.t - lost, w: col };
-        ph = Math.min(P.height - 48, 760); pw = ph * 1266 / 2682;
-        g.phone = { l: P.width / 2 + room / 4 - pw / 2, t: (P.height - ph) / 2 }; top = Math.min(g.phone.t, a.t);
+        ph = Math.min(P.height - 48 - under, 760); pw = ph * 1266 / 2682;
+        g.phone = { l: P.width / 2 + room / 4 - pw / 2, t: (P.height - ph - under) / 2 }; top = Math.min(g.phone.t, a.t);
       } else {
         var s = Math.max(52, Math.min(92, P.width * .14)), gap = s * .26, y = 15; k = Math.min(1, (P.width - 44 - s - gap) / w);
         var left = (P.width - s - gap - w * k) / 2, row = Math.max(s, h.h * k);
@@ -310,11 +310,12 @@
         g.head = [left + s + gap + w * k / 2 - (ink.l + ink.r) / 2, y + row / 2 - h.h * k / 2 - h.t, k];
         g.does = { l: 22, t: y + row + 14, w: P.width - 44 }; g.say = [0, g.does.t - t.t];
         does.style.width = g.does.w + 'px'; var th = does.offsetHeight;
-        ph = P.height - g.does.t - th - 14 - 15; pw = ph * 1266 / 2682;
+        ph = P.height - g.does.t - th - 14 - 15 - under; pw = ph * 1266 / 2682;
         g.phone = { l: (P.width - pw) / 2, t: g.does.t + th + 14 }; top = y;
       }
       does.style.left = g.does.l + 'px'; does.style.top = g.does.t + 'px'; does.style.width = g.does.w + 'px';
       phone.style.height = ph + 'px'; phone.style.left = g.phone.l + 'px'; phone.style.top = g.phone.t + 'px';
+      note.style.left = g.phone.l + pw / 2 + 'px'; note.style.top = g.phone.t + ph + 12 + 'px';
       g.phone.w = pw; g.phone.h = ph; g.H = P.height; climb(g, wide); head.style.transformOrigin = (ink.l + ink.r) / 2 - h.l + 'px 0'; g.top = top; g.wide = wide; return g;
     };
     // The logo starts in the middle of the screen; as the words come in below it, the icon rises to make room for them. p: the scroll, q: the phone's entrance, both 0 to 1.
@@ -341,7 +342,7 @@
       // the flash is down until the phone has landed, then pops up, and goes down again before the phone leaves
       n = want && fly >= DUR; if (n !== popped) { popped = n; phone.classList.toggle('is-lit', n); if (!n) hold = Math.max(hold, performance.now() + 220); }
       does.style.transform = m === 1 ? 'none' : 'translate(' + v(geo.head[0] * (m - 1)) + 'px,' + v(geo.head[1] * (my - 1)) + 'px)';   // rides in under the headline
-      does.classList.toggle('is-on', up ? u >= .92 : q >= .66);   // upright: only as everything settles; before that the phone's top edge is where the button goes
+      n = up ? u >= .92 : q >= .66; does.classList.toggle('is-on', n); note.classList.toggle('is-on', u >= .92);   // upright: only as everything settles; before that the phone's top edge is where the button goes
     };
     var bar = function () { return parseFloat(getComputedStyle(pin).getPropertyValue('--ln')) || 0; };
     var where = function () { var r = app.getBoundingClientRect(), room = r.height - pin.offsetHeight; if (room <= 0) return 0; var tail = r.height * TAIL, y = bar() - r.top, p = y / (room - tail); return p <= 1 ? Math.max(0, p) : 1 + Math.min(1, (y - room + tail) / tail); };
@@ -403,7 +404,7 @@
       Promise.all([fetch('/assets/home/morph.json?v=1').then(function (r) { return r.json(); }), load('/assets/dv-logo.svg?v=1'), load('/assets/home/app-icon-off.webp?v=1'), load('/assets/home/app-icon.webp?v=1')]).then(function (got) {
         if (!got[1] || !got[2] || !got[3]) throw 0;
         pics = got.slice(1); size(); data = got[0]; tick(); app.classList.add('is-live');
-      }).catch(function () { data = null; app.classList.remove('is-live'); app.classList.add('is-plain'); [art, words, head, say, phone, stand].forEach(function (e) { e.style.cssText = ''; }); phone.classList.remove('is-moving'); });
+      }).catch(function () { data = null; app.classList.remove('is-live'); app.classList.add('is-plain'); [art, words, head, say, phone, stand, note].forEach(function (e) { e.style.cssText = ''; }); phone.classList.remove('is-moving'); });
     }, { rootMargin: '350% 0px' }).observe(app);
   })();
 })();
