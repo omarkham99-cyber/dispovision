@@ -53,14 +53,14 @@ window.DVsite = (function () {
       .catch(function () { return soon('/assets/zones.json?v=1', {}, 5000).then(function (r) { return r.json(); }).then(function (z) { return keep(z[Intl.DateTimeFormat().resolvedOptions().timeZone]); }); })
       .catch(function () { return 'US'; });
   }
-  var usd = { lens: fmt(D.usd.lens, 'USD'), caps: fmt(D.usd.caps, 'USD'), soft: D.usd.soft && fmt(D.usd.soft, 'USD') };   // (soft: the editor, once the store sells it)
+  var usd = { lens: fmt(D.usd.lens, 'USD'), caps: fmt(D.usd.caps, 'USD'), soft: D.usd.soft && fmt(D.usd.soft, 'USD'), lic: D.usd.lic && fmt(D.usd.lic, 'USD') };   // (soft: the editor's license, once the store sells it; lic: the same with a lens)
   var local = store('dv-prices');   // { country, currency, lens, caps, at }: what the last visit showed, so this page starts right
   if (local && !(local.at > Date.now() - 36e5)) local = null;
   function swap(node) {
     if (!local || local.lens === usd.lens && local.caps === usd.caps) return;   // (in dollars too: the price may have changed since this copy was made)
     var v = node.nodeValue; if (!v || v.indexOf('$') < 0) return;
     var p = node.parentNode; if (!p || /^(SCRIPT|STYLE|OPTION|TEXTAREA)$/.test(p.nodeName)) return;
-    var w = v.split(usd.lens).join(local.lens).split(usd.caps).join(local.caps); if (usd.soft && local.soft) w = w.split(usd.soft).join(local.soft);
+    var w = v.split(usd.lens).join(local.lens).split(usd.caps).join(local.caps); if (usd.soft && local.soft) w = w.split(usd.soft).join(local.soft); if (usd.lic && local.lic) w = w.split(usd.lic).join(local.lic);
     if (w !== v) node.nodeValue = w;
   }
   function sweep(el) {
@@ -75,12 +75,12 @@ window.DVsite = (function () {
   if (!local) root.classList.add('dv-wait');   // first visit: the price stays blank for a moment instead of showing dollars and then changing
   var shown = function () { root.classList.remove('dv-wait'); };
   setTimeout(shown, 2500);
-  var Q = 'query($c: CountryCode!) @inContext(country: $c) { lens: product(handle: "dispovision-lens") { variants(first: 1) { nodes { price { amount currencyCode } } } } caps: product(handle: "dispovision-cap-set") { variants(first: 1) { nodes { price { amount currencyCode } } } } soft: product(handle: "dispovision-desktop-app") { variants(first: 1) { nodes { price { amount currencyCode } } } } }';
+  var Q = 'query($c: CountryCode!) @inContext(country: $c) { lens: product(handle: "dispovision-lens") { variants(first: 1) { nodes { price { amount currencyCode } } } } caps: product(handle: "dispovision-cap-set") { variants(first: 1) { nodes { price { amount currencyCode } } } } soft: product(handle: "dispovision-desktop-app") { variants(first: 1) { nodes { price { amount currencyCode } } } } lic: product(handle: "dispovision-editor-license") { variants(first: 1) { nodes { price { amount currencyCode } } } } }';
   var where = country().then(function (c) {
     if (local && local.country === c) return c;
     return ask(Q, { c: c }).then(function (d) {
-      var l = d.lens.variants.nodes[0].price, k = d.caps.variants.nodes[0].price, s = d.soft && d.soft.variants.nodes[0].price;
-      local = { country: c, currency: l.currencyCode, lens: fmt(l.amount, l.currencyCode), caps: fmt(k.amount, k.currencyCode), soft: s && fmt(s.amount, s.currencyCode), at: Date.now() };
+      var l = d.lens.variants.nodes[0].price, k = d.caps.variants.nodes[0].price, s = d.soft && d.soft.variants.nodes[0].price, e = d.lic && d.lic.variants.nodes[0].price;
+      local = { country: c, currency: l.currencyCode, lens: fmt(l.amount, l.currencyCode), caps: fmt(k.amount, k.currencyCode), soft: s && fmt(s.amount, s.currencyCode), lic: e && fmt(e.amount, e.currencyCode), at: Date.now() };
       store('dv-prices', local);
       if (document.body) sweep(document.body);
       return c;
@@ -189,6 +189,9 @@ window.DVsite = (function () {
       if (!capId) return fail();
       lines.unshift({ merchandiseId: gid(capId), quantity: n });
     }
+    // The editor's license: one, however many lenses (a key is for three computers).
+    var lic = form.querySelector('.dv-lic__in');
+    if (lic && lic.checked) lines.unshift({ merchandiseId: gid(lic.value), quantity: 1 });
     busy = true; if (err) err.hidden = true; if (btn) btn.classList.add('is-loading');
     add(lines).then(open).catch(fail);
   }

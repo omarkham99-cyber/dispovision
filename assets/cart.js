@@ -10,6 +10,13 @@
     // (The box itself has no name in the theme: a screen reader read a bare number.)
     return t.replace('<input ', '<input aria-label="Quantity" ').replace('{{ value }}', n).replace('{{ key }}', 'Updates_' + esc(line)).replace('{{ name }}', 'updates[]').replace('{{ line }}', esc(line));
   }
+  var ofLens = function (l) { return l.merchandise.product.handle === 'dispovision-lens'; }, ofLic = function (l) { return l.merchandise.product.handle === 'dispovision-editor-license'; };
+  // THE LICENSE AT ITS PRICE WITH A LENS NEEDS A LENS: never more of them than lenses, and none once the last lens is gone.
+  function fair(c) {
+    var lic = c && c.lines.nodes.filter(ofLic)[0]; if (!lic) return c;
+    var lenses = c.lines.nodes.filter(ofLens).reduce(function (n, l) { return n + l.quantity; }, 0);
+    return lic.quantity > lenses ? S.cart.setQty(lic.id, lenses) : c;
+  }
   var ofCloud = function (l) { return l.merchandise.product.handle === 'dispovision-cloud'; };
   // A DispoVision Cloud plan: one of it, for one account, and there is no page of it to open.
   function planRow(l) {
@@ -28,12 +35,12 @@
   function row(l) {
     if (ofCloud(l)) return planRow(l);
     var v = l.merchandise, id = v.id.split('/').pop(), money = S.fmt(l.cost.totalAmount.amount, l.cost.totalAmount.currencyCode);
-    var url = v.product.handle === 'dispovision-lens' ? '/lens/?variant=' + id : v.product.handle === 'dispovision-desktop-app' ? '/software/' : D.store + '/products/' + v.product.handle + '?variant=' + id;
+    var url = ofLens(l) ? '/lens/?variant=' + id : ofLic(l) ? '/lens/' : v.product.handle === 'dispovision-desktop-app' ? '/software/' : D.store + '/products/' + v.product.handle + '?variant=' + id;
     var img = v.image ? v.image.url + (v.image.url.indexOf('?') < 0 ? '?' : '&') + 'width=240' : '';
-    var name = esc(v.product.title), kind = v.title === 'Default Title' ? '' : '<p>' + esc(v.title) + '</p>', q = qtyBox(l.id, l.quantity);
+    var name = esc(v.product.title), kind = ofLic(l) ? '<p class="dv-lic__note">License key by email when the editor is released.</p>' : v.title === 'Default Title' ? '' : '<p>' + esc(v.title) + '</p>', q = qtyBox(l.id, l.quantity);
     var remove = '<p><a class="small disabled-anchor" href="#" data-remove>Remove</a></p>';
     return '<tr class="cart__row responsive-table__row" data-line="' + esc(l.id) + '">' +
-      '<td class="cart__cell--image"><div class="d-flex"><a href="' + url + '" class="cart__image "><img src="' + esc(img) + '" alt="' + name + ' - ' + esc(v.title) + '" loading="lazy" width="" height=""></a>' +
+      '<td class="cart__cell--image"><div class="d-flex"><a href="' + url + '" class="cart__image "><img src="' + esc(img) + '" alt="' + name + (v.title === 'Default Title' ? '' : ' - ' + esc(v.title)) + '" loading="lazy" width="" height=""></a>' +
       '<div class="d-flex d-lg-none pl-4 flex-column text-left"><a href="' + url + '" class="h6 text-body">' + name + '</a>' + kind + '<div><span class="cart__item-total text-body">' + money + '</span></div><div class="qty-mobile">' + q + '</div>' + remove + '</div></div></td>' +
       '<td class="d-none d-lg-table-cell"><a href="' + url + '" class="h6 text-body">' + name + '</a>' + kind + remove + '</td>' +
       '<td class="cart__cell--quantity d-none d-lg-table-cell">' + q + '</td>' +
@@ -78,7 +85,7 @@
   var working = false;
   function run(job) {
     if (working) return Promise.resolve(); working = true; err.hidden = true; full.style.opacity = '.6';
-    return job().then(show, function () { err.hidden = false; }).then(function () { working = false; full.style.opacity = ''; });
+    return job().then(fair).then(show, function () { err.hidden = false; }).then(function () { working = false; full.style.opacity = ''; });
   }
   var lineOf = function (el) { var r = el.closest('tr[data-line]'); return r && cart.lines.nodes.filter(function (l) { return l.id === r.getAttribute('data-line'); })[0]; };
   full.addEventListener('click', function (e) {
@@ -107,7 +114,7 @@
   // THE STORE DIDN'T ANSWER: "No products in the cart." stood here with a lens in the cart. It is asked again by itself until it does, and that is said.
   var words = empty.querySelector('.cart--empty-message'), none = words.textContent, tries = 0;
   (function load() {
-    S.cart.get().then(function (c) { words.textContent = none; empty.classList.remove('is-lost'); show(c); }, function () {
+    S.cart.get().then(fair).then(function (c) { words.textContent = none; empty.classList.remove('is-lost'); show(c); }, function () {
       if (++tries > 1) { words.textContent = "Your cart couldn't be loaded. Trying again."; empty.classList.add('is-lost'); empty.hidden = false; }
       setTimeout(load, tries < 2 ? 800 : 5000);
     });

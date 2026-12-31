@@ -26,6 +26,7 @@ const page = async (path, country = 'US') => { const r = await fetch(STORE + pat
 // ---- what site.js needs: the US prices as the pages print them, and how the store writes money in each currency ----
 const d = await gql(`{ lens: product(handle:"dispovision-lens"){ variants(first:1){nodes{price{amount currencyCode}}} } caps: product(handle:"dispovision-cap-set"){ variants(first:1){nodes{price{amount currencyCode}}} }
   soft: product(handle:"dispovision-desktop-app"){ variants(first:1){nodes{id availableForSale price{amount currencyCode}}} }
+  lic: product(handle:"dispovision-editor-license"){ variants(first:1){nodes{id availableForSale price{amount currencyCode}}} }
   localization { availableCountries { isoCode currency { isoCode } } } }`);
 const first = {}; for (const c of d.localization.availableCountries) if (!first[c.currency.isoCode] || c.isoCode === 'US') first[c.currency.isoCode] = c.isoCode;
 const formats = {};
@@ -43,6 +44,12 @@ if (price(d.lens).currencyCode !== 'USD') throw new Error('the store did not ans
 // THE EDITOR IS FREE TO DOWNLOAD, on desktop and iPad; what is sold is its license, for saving, exporting, and logging in to the cloud (Owen 12-30: "like film effects"). So the price is never called the editor's.
 // The license: $39.99 on its own, $19.99 with a lens. The store shows it only once it is on sale there: until then the page says it is coming, and from then on it has the store's price and a button.
 const soft = d.soft && d.soft.variants.nodes[0].availableForSale ? d.soft.variants.nodes[0] : null;
+
+// THE LICENSE WITH A LENS, A PRE-ORDER (Owen, 12-31: "Where is the option to get any of the software add ons?", then "Pre-order with lens"): a product of its own at $19.99, so its
+// price is a round one in every currency, and the key service (which knows the other product) sends no key before the editor is out. Its box is on the lens page while the store sells it.
+// LICENSE_PREVIEW=19.99 shows the box without the product, to look at it; never set it for a build that goes online.
+const lic = d.lic && d.lic.variants.nodes[0].availableForSale ? d.lic.variants.nodes[0]
+  : process.env.LICENSE_PREVIEW ? {id: 'gid://shopify/ProductVariant/0', price: {amount: process.env.LICENSE_PREVIEW, currencyCode: 'USD'}} : null;
 
 // THE IPHONE APP IN THE APP STORE (Owen 12-30: "It should link to the App Store"). Apple is asked each time this runs: until the app is out there its buttons say it is coming, and from then on they go to its page.
 // No answer from Apple stops the build, so the site that is up stays as it is: a guess would take the link away.
@@ -332,9 +339,9 @@ const termsPage = written(mirror(await page('/pages/terms'), {title: 'DispoVisio
 <p><strong>DispoVision is operated by O10 Media LLC. These Terms of Use are an agreement between you and O10 Media LLC, the company that operates DispoVision and Color Precision.</strong></p>
 <p><em>Last updated: December 31, 2026</em></p>
 <h2>Overview</h2>
-<p>These terms cover DispoVision lenses and lens caps sold on dispovision.com, and DispoVision Cloud. Lens orders are placed through the Color Precision store checkout. By purchasing our products or using DispoVision Cloud, you agree to these terms. These terms, Fair use included, also cover the DispoVision apps and shared albums.</p>
+<p>These terms cover DispoVision lenses${lic ? ', lens caps, and editor licenses' : ' and lens caps'} sold on dispovision.com, and DispoVision Cloud. Lens orders are placed through the Color Precision store checkout. By purchasing our products or using DispoVision Cloud, you agree to these terms. These terms, Fair use included, also cover the DispoVision apps and shared albums.</p>
 <h2>Pre-orders</h2>
-<p>The expected shipping time is shown on the product page. You can cancel a pre-order for a full refund any time before it ships.</p>
+<p>The expected shipping time is shown on the product page. You can cancel a pre-order for a full refund any time before it ships.${lic ? ' An editor license key is sent by email when the editor is released. You can cancel the license for a full refund any time before the key is sent.' : ''}</p>
 <h2>The Product</h2>
 <p>Each lens is 3D printed, so small variations in surface finish are normal. Please choose the mount that matches your camera.</p>
 <h2>Returns</h2>
@@ -410,6 +417,10 @@ let cartPage = mirror(await page('/cart'), {title: 'Your Cart', canonical: 'http
   { const col = /(<label[^>]*for="SingleOptionSelector-[^"]*-0"[^>]*>)\s*Color\s*:\s*(<span class="js-swatch-display--1)/;
     if (!col.test(lensPage)) throw new Error('the lens page changed shape: its Color label');
     lensPage = lensPage.replace(col, '$1<span class="dvh-vh">Color: </span>$2'); }
+  if (lic) {   // under the caps, made like their box
+    const end = '<p class="dv-cap__err"'; if (lensPage.split(end).length !== 2) throw new Error('the lens page changed shape: the end of its caps box');
+    lensPage = lensPage.replace(end, '<label class="dv-cap"><input type="checkbox" class="dv-cap__in dv-lic__in" value="' + lic.id.split('/').pop() + '" aria-describedby="dv-lic-note"><span class="dv-cap__box" aria-hidden="true"></span><span>Add editor license</span><span class="dv-cap__price">'
+      + formats.USD.replace(/\{\{\s*\w+\s*\}\}/, Number(lic.price.amount).toFixed(2)) + '</span></label><p class="dv-lic__note" id="dv-lic-note">License key by email when the editor is released.</p>' + end); }
   lensPage = barred(lensPage.replace(h1, '$1 dv-h1$2<span class="dvh-vh">DispoVision Lens</span>' + pic('pg-lens') + '$3').replace(word, '$1 class="dv-word" data-word="Pre-order"$2 Pre-order $3'), 'lens'); }
 for (const [what, t, need] of [['home', homePage, 'id="dvv"'], ['lens', lensPage, 'class="dv-cap__in"'], ['lens', lensPage, 'data-caps='], ['cart', cartPage, 'class="page-empty'], ['home', homePage, '/lens/?variant=']])
   if (!t.includes(need)) throw new Error('the ' + what + ' page is missing ' + need);
@@ -427,7 +438,7 @@ for (const [what, t, need] of [['home', homePage, 'id="dvv"'], ['lens', lensPage
 }
 cartPage = barred(cartPage, 'cart');
 
-const DV = {store: STORE, api: API, formats, usd: {lens: price(d.lens).amount, caps: price(d.caps).amount, ...(soft && {soft: price(d.soft).amount})}};
+const DV = {store: STORE, api: API, formats, usd: {lens: price(d.lens).amount, caps: price(d.caps).amount, ...(soft && {soft: price(d.soft).amount}), ...(lic && {lic: lic.price.amount})}};
 fs.writeFileSync(HERE + 'assets/data.js', '/* made by build.mjs from the live Color Precision store: do not edit */\nwindow.DV = ' + JSON.stringify(DV) + ';\n');
 for (const dir of ['lens', 'software', 'cart', 'contact', 'about', 'returns', 'terms', 'privacy']) fs.mkdirSync(HERE + dir, {recursive: true});
 fs.writeFileSync(HERE + 'index.html', pickable(homePage));
