@@ -24,9 +24,8 @@
   <script>(function (d) {   // which part the page starts with, known before anything is drawn (the rest of it is in home.js)
     var h = location.hash.slice(1), s = history.state || {}, nav = window.performance && performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
     var named = /^(software|editor|app|cloud|live-album)$/.test(h) ? 'software' : /^(lens|inside|looks|camera)$/.test(h) ? 'lens' : '', back = s.keep || nav && nav.type === 'back_forward';
-    var open = named || back && s.dv || '';
-    d.setAttribute('data-on', named || s.dv || 'lens'); if (open) d.setAttribute('data-open', open);
-    try { history.scrollRestoration = 'manual'; history.replaceState({ dv: open || s.dv, open: !!open }, '', named ? location.pathname + location.search : undefined); } catch (e) {}
+    d.setAttribute('data-on', named || s.dv || 'lens');
+    try { history.scrollRestoration = 'manual'; history.replaceState({ dv: named || s.dv }, '', named ? location.pathname + location.search : undefined); } catch (e) {}
     window.DVopen = { to: named && h, y: !named && back ? s.y : 0 };
   })(document.currentScript.parentNode);</script>
 

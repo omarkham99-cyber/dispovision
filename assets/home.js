@@ -92,10 +92,9 @@
   // The theme scrolls the body and has its own handler for "#" links, which lands in the wrong place on this page; these go straight to their section.
   // The two things to buy at the top (Lens, Software): the one picked is what the page goes on with below. The browser remembers it for this visit (history.state),
   // never in the address: with #lens there, a reload opened the page in the middle (Owen 12-31: "when I reload it why does it jump right to the 2nd section?").
-  // The one that is clicked slides in from the right, at its top, and the browser's Back or the bar's logo slides it out again: nothing scrolls by on the way
-  // (Owen 12-31: "Clicking lens or software should not scroll, auto to page 2"). On screens where the two stand one above the other, they are a page of their
-  // own; on wide ones the picked part is also there below them, for whoever scrolls. A reload starts at the top, with the two.
-  var root = $('.dvh'), picks = $$('.dvh-two__a'), html = document.documentElement, stacked = window.matchMedia('not all and (min-width: 700px) and (min-aspect-ratio: 1/1)');
+  // A click on one of the two only picks it: it lights up, the part below becomes that one's, and the page stays where it is (Owen, asked on 12-31 what a click
+  // should do: "Stay on page 1"; "should not scroll, auto to page 2" had been read as "go to page 2 by itself"). A reload starts at the top.
+  var root = $('.dvh'), picks = $$('.dvh-two__a');
   var choose = function (name) {
     if (!picks.length) return;
     root.setAttribute('data-on', name);
@@ -103,40 +102,20 @@
     window.dispatchEvent(new Event('resize'));   // what was out of the page is measured again, now that it has a place in it
   };
   var top = function (y) { [window, document.body].forEach(function (e) { e.scrollTo({ top: y || 0, behavior: 'instant' }); }); };   // on wide screens the theme scrolls the body
-  var open = function (name) { if (name) root.setAttribute('data-open', name); else root.removeAttribute('data-open'); choose(name || root.getAttribute('data-on')); if (name) document.getElementById(name).scrollIntoView({ behavior: 'instant', block: 'start' }); else top(); };
-  // way: 'in' from the right, 'out' to the right (home.css). A browser without view transitions, or a visitor who wants less motion, gets the other page at once.
-  var slide = function (way, name) {
-    if (still || !document.startViewTransition || document.hidden) return open(name);
-    html.setAttribute('data-slide', way);
-    var t = document.startViewTransition(function () { open(name); }), done = function () { if (sliding === t) { sliding = null; html.removeAttribute('data-slide'); } };
-    sliding = t; t.finished.then(done, done);
-  }, sliding = null;
   if (picks.length) {
     choose(root.getAttribute('data-on') || 'lens');
     var go = window.DVopen || {}, to = go.to && document.getElementById(go.to), land = function () { to.scrollIntoView({ behavior: 'instant', block: 'start' }); };
-    if (to && !(stacked.matches && to.classList.contains('dvh-part'))) {   // a link to one of the sections: there at once, and once more when everything has its size, unless the visitor has moved on
+    if (to) {   // a link to one of the sections: there at once, and once more when everything has its size, unless the visitor has moved on
       land(); var moved = false; ['wheel', 'touchstart', 'keydown', 'pointerdown'].forEach(function (n) { window.addEventListener(n, function () { moved = true; }, { passive: true, once: true }); });
       window.addEventListener('load', function () { if (!moved) land(); });
     } else if (go.y) top(go.y);
     window.addEventListener('pagehide', function () { try { history.replaceState(Object.assign({}, history.state, { y: Math.round(window.scrollY || document.body.scrollTop) }), ''); } catch (e) {} });
-    window.addEventListener('popstate', function (e) {
-      var s = e.state || {}, name = s.open && s.dv || '';
-      if (name === (root.getAttribute('data-open') || '')) return;
-      if (e.hasUAVisualTransition) open(name); else slide(name ? 'in' : 'out', name);   // (a swipe from the screen's edge has moved the page already)
-    });
   }
   document.addEventListener('click', function (e) {
     var p = e.target.closest && e.target.closest('.dvh a[data-pick]'), a = e.target.closest && e.target.closest('.dvh a[href^="#"]'), t = a && document.querySelector(a.getAttribute('href')); if (!t) return;
     if (e.metaKey || e.ctrlKey || e.shiftKey) return;
     e.preventDefault(); e.stopImmediatePropagation();
-    if (t.id === 'top' && !stacked.matches && document.body.scrollTop < 10) return root.removeAttribute('data-open');   // there already
-    if (p || t.id === 'top' && root.hasAttribute('data-open')) {
-      var n = p && p.getAttribute('data-pick'), s = history.state || {};
-      if (p) { try { history[s.open && s.dv === n ? 'replaceState' : 'pushState']({ dv: n, open: true, on: true }, ''); } catch (x) {} slide('in', n); }
-      else if ((history.state || {}).on) history.back();   // the bar's logo leads back to the two
-      else { try { history.replaceState({ dv: root.getAttribute('data-on') }, ''); } catch (x) {} slide('out', ''); }
-      return;
-    }
+    if (p) { choose(p.getAttribute('data-pick')); try { history.replaceState(Object.assign({}, history.state, { dv: p.getAttribute('data-pick') }), ''); } catch (x) {} return; }
     var how = still ? 'auto' : 'smooth';
     if (t.id === 'top') { document.body.scrollTo({ top: 0, behavior: how }); window.scrollTo({ top: 0, behavior: how }); } else t.scrollIntoView({ behavior: how, block: 'start' });
   }, true);
