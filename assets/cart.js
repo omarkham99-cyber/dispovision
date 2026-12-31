@@ -37,7 +37,7 @@
     var v = l.merchandise, id = v.id.split('/').pop(), money = S.fmt(l.cost.totalAmount.amount, l.cost.totalAmount.currencyCode);
     var url = ofLens(l) ? '/lens/?variant=' + id : ofLic(l) ? '/lens/' : v.product.handle === 'dispovision-desktop-app' ? '/software/' : D.store + '/products/' + v.product.handle + '?variant=' + id;
     var img = v.image ? v.image.url + (v.image.url.indexOf('?') < 0 ? '?' : '&') + 'width=240' : '';
-    var name = esc(v.product.title), kind = ofLic(l) ? '<p class="dv-lic__note">License key by email when the editor is released.</p>' : v.title === 'Default Title' ? '' : '<p>' + esc(v.title) + '</p>', q = qtyBox(l.id, l.quantity);
+    var name = esc(v.product.title), kind = ofLic(l) ? '<p class="dv-lic__note">For Mac (macOS 14 or later), iPad (iPadOS 17 or later), and Windows. License key by email when the editor is released.</p>' : v.title === 'Default Title' ? '' : '<p>' + esc(v.title) + '</p>', q = qtyBox(l.id, l.quantity);
     var remove = '<p><a class="small disabled-anchor" href="#" data-remove>Remove</a></p>';
     return '<tr class="cart__row responsive-table__row" data-line="' + esc(l.id) + '">' +
       '<td class="cart__cell--image"><div class="d-flex"><a href="' + url + '" class="cart__image "><img src="' + esc(img) + '" alt="' + name + (v.title === 'Default Title' ? '' : ' - ' + esc(v.title)) + '" loading="lazy" width="" height=""></a>' +

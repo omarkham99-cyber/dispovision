@@ -420,7 +420,7 @@ let cartPage = mirror(await page('/cart'), {title: 'Your Cart', canonical: 'http
   if (lic) {   // under the caps, made like their box
     const end = '<p class="dv-cap__err"'; if (lensPage.split(end).length !== 2) throw new Error('the lens page changed shape: the end of its caps box');
     lensPage = lensPage.replace(end, '<label class="dv-cap"><input type="checkbox" class="dv-cap__in dv-lic__in" value="' + lic.id.split('/').pop() + '" aria-describedby="dv-lic-note"><span class="dv-cap__box" aria-hidden="true"></span><span>Add editor license</span><span class="dv-cap__price">'
-      + formats.USD.replace(/\{\{\s*\w+\s*\}\}/, Number(lic.price.amount).toFixed(2)) + '</span></label><p class="dv-lic__note" id="dv-lic-note">License key by email when the editor is released.</p>' + end); }
+      + formats.USD.replace(/\{\{\s*\w+\s*\}\}/, Number(lic.price.amount).toFixed(2)) + '</span></label><p class="dv-lic__note" id="dv-lic-note">For Mac (macOS 14 or later), iPad (iPadOS 17 or later), and Windows. License key by email when the editor is released.</p>' + end); }
   lensPage = barred(lensPage.replace(h1, '$1 dv-h1$2<span class="dvh-vh">DispoVision Lens</span>' + pic('pg-lens') + '$3').replace(word, '$1 class="dv-word" data-word="Pre-order"$2 Pre-order $3'), 'lens'); }
 for (const [what, t, need] of [['home', homePage, 'id="dvv"'], ['lens', lensPage, 'class="dv-cap__in"'], ['lens', lensPage, 'data-caps='], ['cart', cartPage, 'class="page-empty'], ['home', homePage, '/lens/?variant=']])
   if (!t.includes(need)) throw new Error('the ' + what + ' page is missing ' + need);
@@ -440,6 +440,10 @@ cartPage = barred(cartPage, 'cart');
 
 const DV = {store: STORE, api: API, formats, usd: {lens: price(d.lens).amount, caps: price(d.caps).amount, ...(soft && {soft: price(d.soft).amount}), ...(lic && {lic: lic.price.amount})}};
 fs.writeFileSync(HERE + 'assets/data.js', '/* made by build.mjs from the live Color Precision store: do not edit */\nwindow.DV = ' + JSON.stringify(DV) + ';\n');
+// THE LENS PAGE HAS BOTH SCRIPTS INSIDE IT. When one of the two files didn't load, Pre-order sent the form it is made of to the Color Precision store: its cart came up, with no caps and no license.
+{ const tags = '<script src="/assets/data.js?v=' + STAMP + '"></script><script src="/assets/site.js?v=' + STAMP + '"></script>', own = ['data', 'site'].map(n => fs.readFileSync(HERE + 'assets/' + n + '.js', 'utf8'));
+  if (lensPage.split(tags).length !== 2 || own.some(s => /<\/script|<!--/i.test(s))) throw new Error('the lens page: its two scripts could not be put inside it');
+  lensPage = lensPage.replace(tags, () => own.map(s => '<script>' + s + '</script>').join('')); }
 for (const dir of ['lens', 'software', 'cart', 'contact', 'about', 'returns', 'terms', 'privacy']) fs.mkdirSync(HERE + dir, {recursive: true});
 fs.writeFileSync(HERE + 'index.html', pickable(homePage));
 fs.writeFileSync(HERE + 'lens/index.html', pickable(lensPage));

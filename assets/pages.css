@@ -64,7 +64,7 @@ html body .product-form__quantity-submit .dv-qty:not(#_) { height: 52px; }
 html body .dv-cap__box:not(#_) { border-radius: 2px; }
 /* the editor's license, under the caps (build.mjs), and its line in the cart */
 html body .dv-lic__note:not(#_) { font-size: 15px; line-height: 1.4; color: #a6a6a6 !important; }
-html body .product-form__quantity-submit .dv-lic__note:not(#_) { margin: -10px 0 20px; }
+html body .product-form__quantity-submit .dv-lic__note:not(#_) { max-width: 360px; margin: -10px 0 20px; }
 /* the four blocks under the button keep their boxes and icons; only their words change */
 html body .product-block-banner h5 { font-size: 17px !important; font-weight: 600 !important; letter-spacing: 0 !important; text-transform: none !important; color: #fff !important; }
 html body .product-block-banner .media-body > div { font-size: 17px; line-height: 1.55; color: #a6a6a6 !important; }
