@@ -10,3 +10,12 @@
   `window.contentView.superview` with `cacheDisplay` (the superview has the window's buttons). Saved at 2400 x 1500.
 - iPad: the debug build in an iPad Pro 13-inch simulator, `-dv_look none -dvFresh -dvAdd <photos>`, the same edit, `simctl io screenshot`. Saved at 1240 wide.
 Take them again when the editor's look changes, and raise the ?v= numbers in src/home.html.
+
+## The Cloud section (`cloud-mac.webp`, `cloud-pad.webp`, and the iPhone's `app/cloud.webp`)
+
+Owen (December 31): "the cloud page doesn't even have the cloud icons, or the cloud folder on the iPhone page". All three are signed in to one made-up account on
+DispoVision Cloud's own server, run on this Mac alone, with 13 of Owen's own photos (phone-photos.md) in Road trip, Italy, and December: every photo and album has its cloud.
+
+- Mac: a check in a scratch copy signs in, waits for the photos, and calls `Sync.shared?.fetchAll()` (a cloud with an arrow is a photo that is not on this device yet).
+- iPad: the same, in an iPad Pro 13-inch simulator, with the iPhone's albums handed over by `-dvHands=FILE`.
+- iPhone: Gallery, then the cloud at the bottom, "Shared albums" folded. The simulator build must be signed for this Mac (`CODE_SIGN_IDENTITY=-`), or it has no keychain and the live album stays empty.

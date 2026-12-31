@@ -188,7 +188,13 @@ html body .dvh .dvh-cloud .dvh-say + .dvh-say { margin-top: clamp(6px, 1vw, 12px
 .dvh-cloud__art > * { position: absolute; }
 html body .dvh .dvh-cloud__mac { left: 7%; top: 0; width: 86%; }
 .dvh-cloud__pad { left: 0; bottom: 0; width: 33%; }
-.dvh-cloud__phone { right: 3%; bottom: 0; width: 17.5%; aspect-ratio: .4781; }
+.dvh-cloud__phone { right: 1%; bottom: 0; width: 20.5%; aspect-ratio: .4781; }
+@media not all and (min-width: 700px) and (min-aspect-ratio: 1/1) {   /* upright screens: the tablet and the phone are larger, so their cloud marks can be seen */
+  .dvh-cloud__art { aspect-ratio: 1.12; }
+  html body .dvh .dvh-cloud__mac { left: 0; width: 100%; }
+  .dvh-cloud__pad { width: 43%; }
+  .dvh-cloud__phone { width: 27%; }
+}
 html body .dvh .dvh-cloud__body { position: absolute; left: -78.83%; top: -11.6%; width: 257.67%; height: 123.2%; max-width: none; }
 html body .dvh .dvh-cloud__screen { position: absolute; left: 2.865%; top: .98%; width: 94.29%; height: 97.79%; border-radius: 15.4% / 7.1%; }
 
