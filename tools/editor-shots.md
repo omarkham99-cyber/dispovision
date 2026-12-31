@@ -22,11 +22,14 @@ DispoVision Cloud's own server, run on this Mac alone, with 13 of Owen's own pho
 
 ## The SOFTWARE pick (`assets/home/software.webp`)
 
-Owen (December 31): "The software icon should also have the cloud and tables next to them ... What about rendering a MacBook Pro for it". Three were wrong. A leaning iPad with a
+Owen (December 31): "The software icon should also have the cloud and tables next to them ... What about rendering a MacBook Pro for it". Five were wrong. A leaning iPad with a
 lamp in its frame and Owen's cloud above: "horrible", "Why is there a cloud", "Where is the iPhone". The iPad and iPhone straight from the front: "SO FLAT". All three turned one way, close up, with the
-grid of small photos on each: "looks so bad too". Owen then picked from four next to the lens: iPad left, iPhone in the middle, MacBook Pro behind, turned toward each other, ONE LARGE PHOTO on each screen,
-seen from far away (a 13.5 degree lens, nothing bends), NO cloud.
-`tools/software_phone.py` saves the site's own iPhone with the app's camera on its screen; `tools/software_pick.py` renders all three (2600 wide, 200 samples, some seconds). Cut to its edges, saved at 1600 wide.
+grid of small photos on each: "looks so bad too". iPad left, iPhone in the middle, MacBook Pro behind: "looks bad", its "angle and layout". All three turned as the lens is: "None of these".
+Then Owen said the layout: "Mac centers looking straight, iPhone on left looking right, iPad on right looking left". ONE LARGE PHOTO on each screen, NO cloud, the MacBook Pro exactly over the word (the picture is cut
+to the same width on both sides of it).
+The photo is in the MIDDLE of each screen (Owen: "Why on the iPad does it go to the right"): the photo list is closed (`desk.panel = false`). The MacBook Pro shows a wide photo, Owen's palazzo, which fills its window;
+the iPad shows the portrait. Both screens are taken as the editor's pictures above are, on All photos, and are kept with the models as macw5.png (2400 x 1500) and pad5.png (1240 x 1653).
+`tools/software_phone.py` saves the site's own iPhone with the app's camera on its screen; `tools/software_pick.py` renders all three (2600 wide, 200 samples, some seconds). Saved at 1600 wide.
 
 The models are free, CC Attribution, and not in this repository (they are in Documents/Color Precision/3D models/DispoVision site):
 - "MacBook Pro M3 16 inch 2024" by jackbaeten, sketchfab.com/3d-models/macbook-pro-m3-16-inch-2024-8e34fc2b303144f78490007d91ff57c4

@@ -1,8 +1,8 @@
 # The SOFTWARE picture on the home page: a MacBook Pro, an iPad Pro, and an iPhone in one room, under one light. blender -b --python tools/software_pick.py -- <folder> </full/path/out.png> <width> <samples> ['<layout json>']
-# The folder holds the two models (not in this repository; tools/editor-shots.md says whose they are), phone_ready.blend (tools/software_phone.py makes it), and mac3.png, pad3.png: assets/home/editor/mac-3.webp and pad-3.webp.
+# The folder holds the two models (not in this repository; tools/editor-shots.md says whose they are), phone_ready.blend (tools/software_phone.py makes it), and the two screens, macw5.png and pad5.png (tools/editor-shots.md says how).
 import bpy,sys,math,os,json
 from mathutils import Matrix,Vector
-a=sys.argv[sys.argv.index('--')+1:];src,out,W,samples=a[0],a[1],int(a[2]),int(a[3]);L=json.loads(a[4] if len(a)>4 else '{"macimg":"mac3.png","padimg":"pad3.png","light":[[0,20,70,0,0,5,90,30,46000],[-70,-14,12,0,0,8,30,70,85000],[80,-20,35,0,0,8,16,70,40000],[0,-90,45,0,0,5,80,20,14000]],"mac":[1,8,0,-22,0,0],"pad":[-10.5,-8,0,20,4,0],"phone":[4,-16,0,20,4,0],"cam":[13,0,240,13.5],"aim":[0,0,9]}')   # each: x, y, z, turn, lean back, roll
+a=sys.argv[sys.argv.index('--')+1:];src,out,W,samples=a[0],a[1],int(a[2]),int(a[3]);L=json.loads(a[4] if len(a)>4 else '{"macimg":"macw5.png","padimg":"pad5.png","light":[[0,20,70,0,0,5,90,30,46000],[-70,-14,12,0,0,8,30,70,85000],[80,-20,35,0,0,8,16,70,40000],[0,-90,45,0,0,5,80,20,14000]],"mac":[0,0,0,0,0,0],"phone":[-19,-20,0,28,4,0],"pad":[16.4,-19,0,-28,4,0],"cam":[12,0,190,18.4],"aim":[0,0,9],"padsize":76,"phonesize":109}')   # each: x, y, z, turn, lean back, roll
 bpy.ops.wm.read_factory_settings(use_empty=True);D=bpy.data;S=bpy.context.scene;rad=math.radians
 def bring(f):
     was=set(D.objects);bpy.ops.import_scene.gltf(filepath=os.path.join(src,f));bpy.context.view_layer.update();return [o for o in D.objects if o not in was]
@@ -35,7 +35,7 @@ c=lambda x,k:tuple(base+up*k+Vector((x,0,0)));ms=screen(L.get('macimg','mac.png'
 bk=D.meshes.new('strip');b2=lambda x,k:tuple(base-nor*.005+up*k+Vector((x,0,0)));bk.from_pydata([b2(x0,0),b2(x1,0),b2(x1,h),b2(x0,h)],[],[(0,1,2,3)]);bk.materials.append(black('strip'));bo=D.objects.new('strip',bk);S.collection.objects.link(bo)
 B=[o.matrix_world@Vector(v) for o in mb if o.type=='MESH' for v in o.bound_box];mz=min(p.z for p in B);print('MAC',[(round(min(p[i] for p in B),2),round(max(p[i] for p in B),2)) for i in range(3)])
 mac=under(mb+[ms,bo],'mac');off=L.get('off',[])
-place(mac,L.get('mac',[0,0,0,0,0,0]),Vector((0,0,mz)))
+place(mac,L.get('mac',[0,0,0,0,0,0]),Vector((0,0,mz)),L.get('macsize',1))
 # ---- iPad Pro (meters), without its Pencil
 ip=bring('apple_pencil__ipad_pro.glb');n=lambda o:int(o.name.split('_')[1]) if o.type=='MESH' and '_' in o.name and o.name.split('_')[1].isdigit() else 0
 glass,al=black('pad glass'),metal('pad metal',SILVER,.28)
