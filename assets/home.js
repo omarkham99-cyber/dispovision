@@ -19,6 +19,75 @@
   };
   fresh(); window.addEventListener('pageshow', function (e) { if (e.persisted) { asked = 0; fresh(); } }); document.addEventListener('visibilitychange', function () { if (!document.hidden) fresh(); });
 
+  // ---------- the Cloud's iPhone zooms in, and the live album's two phones fly out from behind it ----------
+  // Both sections hold on one screen (home.css: .dvh-duo). A little into it the move starts and plays by itself, like the app's phone: the view closes in on
+  // the iPhone, the computer and the tablet pass out of it, the words change, and the other two phones fly out to the left and the right. Scrolling back up
+  // plays it backward. (This stands before the jump links: they need the page at its full length.)
+  var duo = $('.dvh-duo');
+  if (duo && !still) (function () {
+    var pin = $('.dvh-duo__pin', duo), A = $('.dvh-cloud', duo), B = $('.dvh-live', duo), to = $('.dvh-duo__to', duo), wrap = [$('.dvh-wrap', A), $('.dvh-wrap', B)];
+    var artA = $('.dvh-cloud__art', A), artB = $('.dvh-live__art', B), mac = $('.dvh-cloud__mac', A), tab = $('.dvh-cloud__pad', A), own = $('.dvh-cloud__phone', artA), side = $$('.dvh-cloud__phone', artB);
+    var hero = own.cloneNode(true); hero.classList.add('dvh-duo__hero'); hero.setAttribute('aria-hidden', 'true'); artB.insertBefore(hero, side[1]);
+    var rest = function (w) { return [].filter.call(w.children, function (e) { return e !== artA && e !== artB; }); }, saysA = rest(wrap[0]), saysB = rest(wrap[1]), last = saysB[saysB.length - 1];
+    // ZOOM, FLY: how many milliseconds each takes; WAIT: when the two fly out; GO, BACK: how far into the pin it starts, and how far back up it turns around; SIDE: their size next to the middle one's
+    var ZOOM = 950, WAIT = 800, FLY = 800, END = WAIT + FLY, GO = .2, BACK = .1, SIDE = .88, RATIO = .4781, t = -1, want = false, running = false, geo = null, was = '', lastTop = null;
+    var part = function (a, b, p) { return Math.max(0, Math.min(1, (p - a) / (b - a))); }, soft = function (p) { return p * p * (3 - 2 * p); }, px = function (n) { return n.toFixed(2) + 'px'; };
+    var glide = function (p) { return p < .5 ? 8 * p * p * p * p : 1 - Math.pow(-2 * p + 2, 4) / 2; }, spring = function (p) { return 1 + 2.1 * Math.pow(p - 1, 3) + 1.1 * Math.pow(p - 1, 2); };
+    var bar = function () { return parseFloat(getComputedStyle(pin).getPropertyValue('--ln')) || 0; };
+    var box = function (e) { var x = 0, y = 0, w = e.offsetWidth, h = e.offsetHeight; for (var n = e; n && n !== pin; n = n.offsetParent) { x += n.offsetLeft; y += n.offsetTop; } return { x: x + w / 2, y: y + h / 2, w: w, h: h }; };   // the middle and the size, as laid out: what moves it does not count
+    var plain = function () {
+      geo = null; t = -1; duo.classList.remove('is-live'); pin.classList.remove('is-off'); duo.style.height = to.style.top = ''; pin.insertBefore(to, B);
+      [artA, artB, A, B, mac, tab, hero].concat(side, saysA, saysB).forEach(function (e) { e.style.cssText = ''; });
+    };
+    var size = function () {
+      var now = window.innerWidth + ' ' + document.documentElement.clientHeight; if (!duo.offsetWidth || now === was) return; was = now;
+      if (window.innerHeight < 480) return geo ? plain() : undefined;   // a phone on its side
+      duo.classList.add('is-live'); artB.style.height = ''; artA.style.width = '1px'; var H = A.offsetHeight; artA.style.width = '';   // H: the screen under the bar
+      var W = pin.offsetWidth, shape = artA.offsetWidth / artA.offsetHeight, high = Math.min(artA.offsetHeight, H - (wrap[0].offsetHeight - artA.offsetHeight) - 28);
+      if (high < 150) return plain();
+      artA.style.width = px(high * shape);
+      // the middle phone: as high as the screen has room for. With no room for the button as well, that comes after it, and shows as the page goes on.
+      var words = wrap[1].offsetHeight - artB.offsetHeight, foot = last.offsetHeight + parseFloat(getComputedStyle(artB).marginBottom), tall = H - words - 40; if (tall < 380) tall = H - words + foot - 20;
+      var c = Math.min(tall, 640) * RATIO, gap = Math.min(56, W * .035); if (c * (1 + 2 * SIDE) + 2 * gap > W - 24) c = Math.min(c, Math.max(W < 600 ? .385 * W : 0, (W - 24 - 2 * gap) / (1 + 2 * SIDE)));   // on a phone there is no room for three in a row: the two look out from behind the one in the middle
+      c = Math.round(Math.max(c, 130)); var s = Math.round(c * SIDE);
+      artB.style.height = px(c / RATIO); hero.style.width = px(c); hero.style.marginLeft = px(-c / 2);
+      side.forEach(function (e) { e.style.width = px(s); e.style.marginLeft = px(-s / 2); e.style.top = px((c - s) / RATIO / 2); });
+      var far = Math.round(H * .8), all = Math.max(H, B.offsetHeight); duo.style.height = px(all + far); duo.appendChild(to); to.style.top = px(far);
+      geo = { far: far, from: box(own), at: box(hero), mac: box(mac), tab: box(tab), out: Math.min((c + s) / 2 + gap, (W - s) / 2 - 7) };
+      if (t >= 0) draw();
+    };
+    var draw = function () {
+      var z = glide(part(0, ZOOM, t)), k0 = geo.from.w / geo.at.w, k = Math.pow(k0, 1 - z), far = 1 - z, x = (geo.from.x - geo.at.x) * far, y = (geo.from.y - geo.at.y) * far, big = k / k0, gone = 1 - part(.06, .5, z);
+      hero.style.transform = 'translate(' + px(x) + ',' + px(y) + ') scale(' + k.toFixed(4) + ')';
+      [[mac, geo.mac, 1.12], [tab, geo.tab, 1.3]].forEach(function (m) {   // the same closing in, seen from the iPhone: what stands around it moves out of the picture
+        var b = m[1], f = big * (1 + (m[2] - 1) * z);
+        m[0].style.transform = z ? 'translate(' + px(geo.at.x + x + (b.x - geo.from.x) * f - b.x) + ',' + px(geo.at.y + y + (b.y - geo.from.y) * f - b.y) + ') scale(' + big.toFixed(4) + ')' : ''; m[0].style.opacity = gone.toFixed(3);
+      });
+      var off = part(0, .3 * ZOOM, t), on = soft(part(.5 * ZOOM, 1.05 * ZOOM, t)), end = soft(part(WAIT + .45 * FLY, END, t));
+      saysA.forEach(function (e) { e.style.opacity = (1 - off).toFixed(3); e.style.transform = off ? 'translateY(' + px(-26 * off) + ')' : ''; });
+      saysB.forEach(function (e) { var p = e === last ? end : on; e.style.opacity = p.toFixed(3); e.style.transform = p < 1 ? 'translateY(' + px(26 * (1 - p)) + ')' : ''; });
+      var u = part(WAIT, END, t), o = u ? spring(u) : 0, turn = 1 - soft(part(0, .8, u));
+      side.forEach(function (e, i) { var w = i ? 1 : -1; e.style.transform = 'translateX(' + px(w * geo.out * o) + ') rotate(' + (w * 7 * turn).toFixed(2) + 'deg) scale(' + (.8 + .2 * o).toFixed(4) + ')'; e.style.visibility = u ? 'visible' : 'hidden'; });
+      A.style.visibility = t >= ZOOM ? 'hidden' : ''; B.style.pointerEvents = t >= ZOOM ? '' : 'none';
+    };
+    var tick = function () {
+      if (!duo.offsetWidth) return; size(); if (!geo) return;
+      var r = duo.getBoundingClientRect(), y = bar() - r.top, p = y / geo.far;
+      if (ios && r.top !== lastTop) { var down = lastTop === null || r.top < lastTop; lastTop = r.top; pin.classList.toggle('is-off', y - (r.height - pin.offsetHeight) > (down ? 1 : 4)); }
+      if (t < 0) { want = p >= GO; t = want ? END : 0; return draw(); }   // opened below this point: it has played
+      if (p >= GO) want = true; else if (p < BACK) want = false;
+      if (r.top > window.innerHeight || r.bottom < 0) { if (t !== (want ? END : 0)) { t = want ? END : 0; draw(); } return; }   // out of sight: nothing to play
+      if (running || t === (want ? END : 0)) return; running = true; var then = performance.now();
+      requestAnimationFrame(function step(now) {
+        var d = Math.max(0, Math.min(50, now - then)); then = now; if (!geo) { running = false; return; }
+        t = want ? Math.min(END, t + d) : Math.max(0, t - d * 1.7); draw(); if (t !== (want ? END : 0)) requestAnimationFrame(step); else running = false;
+      });
+    };
+    var ios = window.CSS && CSS.supports && CSS.supports('-webkit-touch-callout', 'none');
+    document.addEventListener('scroll', tick, { passive: true, capture: true }); window.addEventListener('resize', tick); tick();
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { was = ''; tick(); });
+  })();
+
   // ---------- the bar's jump links ----------
   // The theme scrolls the body and has its own handler for "#" links, which lands in the wrong place on this page; these go straight to their section.
   // The two things to buy at the top (Lens, Software): the one picked is what the page goes on with below. The browser remembers it for this visit (history.state),

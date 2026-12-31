@@ -129,7 +129,9 @@
     </div>
   </section>
 
-  <section class="dvh-cloud" id="cloud">
+  <!-- home.js pins these two on one screen: the first one's iPhone zooms in, and the second one's two phones fly out from behind it. Without it they are two plain sections. -->
+  <div class="dvh-duo" id="cloud"><div class="dvh-duo__pin">
+  <section class="dvh-cloud">
     <div class="dvh-wrap dvh-mid">
       <h2 class="dvh-h"><span class="dvh-vh">Every photo. Every device.</span><img src="/assets/home/h/cloud-1.svg?v=1" width="661" height="100" alt="" loading="lazy"><img src="/assets/home/h/cloud-2.svg?v=1" width="674" height="100" alt="" loading="lazy"></h2>
       <p class="dvh-say">DispoVision Cloud keeps your photos and edits on all your devices.</p>
@@ -143,7 +145,8 @@
   </section>
 
   <!-- a live album in the app itself: what a friend sees on joining, and the album with everyone's photos in it (tools/album-shots.md) -->
-  <section class="dvh-cloud dvh-live" id="live-album">
+  <span class="dvh-duo__to" id="live-album"></span>
+  <section class="dvh-cloud dvh-live">
     <div class="dvh-wrap dvh-mid">
       <h2 class="dvh-h"><span class="dvh-vh">One album. All your friends.</span>{{pic:album-1}}{{pic:album-2}}</h2>
       <p class="dvh-say">Start a live album in the DispoVision app, and every photo you and your friends take goes in it.</p>
@@ -155,5 +158,6 @@
       {{appstore}}
     </div>
   </section>
+  </div></div>
   </div>
 </div>

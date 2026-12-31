@@ -201,7 +201,28 @@ html body .dvh .dvh-cloud__screen { position: absolute; left: 2.865%; top: .98%;
 /* ---- a live album: two phones side by side ---- */
 .dvh-live { padding-top: 0; }
 .dvh-live__art { display: flex; justify-content: center; gap: clamp(18px, 5vw, 72px); margin-bottom: clamp(30px, 4vw, 56px); }
+.dvh-duo, .dvh-duo__to { scroll-margin-top: var(--ln); }
+.dvh-duo__to { display: block; }
 .dvh-live__art .dvh-cloud__phone { position: relative; right: auto; bottom: auto; flex: none; width: min(42vw, 300px, max(210px, (100vh - var(--ln) - 330px) * .4781)); }
+/* The Cloud's iPhone becomes the live album's (Owen 12-31: "the phone from the previous section should just zoom in and then the other two fly out"). Both
+   sections share one pinned screen, and home.js gives the phones their places and sizes. Hidden box with visible contents, and .is-off: the two Safari
+   cures of the lens. Without the script, with reduced motion, or on a screen too low for it, they are the two plain sections above. */
+.dvh-duo.is-live { position: relative; }
+.dvh-duo.is-live .dvh-duo__pin { position: sticky; top: var(--ln); visibility: hidden; }
+.dvh-duo.is-live .dvh-duo__pin.is-off { position: absolute; top: auto; bottom: 0; left: 0; right: 0; }
+.dvh-duo.is-live .dvh-duo__to { position: absolute; left: 0; }
+.dvh-duo.is-live .dvh-cloud { display: flex; flex-direction: column; justify-content: center; overflow: visible; padding: 0; visibility: visible; min-height: calc(100vh - var(--ln)); min-height: calc(100svh - var(--ln)); }
+.dvh-duo.is-live .dvh-cloud:not(.dvh-live) { position: absolute; top: 0; left: 0; right: 0; z-index: 0; }
+.dvh-duo.is-live .dvh-live { position: relative; z-index: 1; padding: 12px 0 34px; }
+.dvh-duo.is-live :is(.dvh-cloud__art, .dvh-live__art) { margin-bottom: clamp(18px, 3vh, 40px); }
+.dvh-duo.is-live .dvh-live__art { position: relative; width: 100%; }
+html body .dvh .dvh-duo.is-live .dvh-say:not(:has(+ .dvh-say)) { margin-bottom: clamp(18px, 3.2vh, 36px) !important; }
+.dvh-duo.is-live .dvh-live__art .dvh-cloud__phone { position: absolute; left: 50%; top: 0; will-change: transform; backface-visibility: hidden; }
+.dvh-duo.is-live .dvh-live__art .dvh-duo__hero { z-index: 2; }
+.dvh-duo.is-live :is(.dvh-cloud__mac, .dvh-cloud__pad) { will-change: transform, opacity; }
+.dvh-duo.is-live .dvh-cloud__art .dvh-cloud__phone { visibility: hidden; }
+.dvh-duo:not(.is-live) .dvh-duo__hero { display: none; }
+
 /* the bar's button on the home page goes to what is picked: the lens, or the software (the page where the app or the editor is chosen) */
 .dvh-ln__soft { display: none !important; }
 .dvh[data-on="software"] .dvh-ln__pre { display: none !important; }
