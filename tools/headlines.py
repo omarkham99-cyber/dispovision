@@ -18,7 +18,7 @@ LINES = {
     "in-1": "REAL DISPOSABLE", "in-2": "LENS INSIDE.",
     "mount-1": "MADE FOR", "mount-2": "YOUR MOUNT.",
     "caps": "CAPS TO MATCH.",
-    "film-1": "FINISH IT OFF", "film-2": "IN THE EDIT.",
+    "film-1": "FILM LOOK.", "film-2": "ANY PHOTO.",
     "pick-1": "LENS", "pick-2": "SOFTWARE",      # the two things to buy, at the top of the home page
     "app-1": "DISPOSABLE.", "app-2": "ON YOUR PHONE.", "app-soon": "COMING SOON",
     "cloud-1": "EVERY PHOTO.", "cloud-2": "EVERY DEVICE.",

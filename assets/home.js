@@ -13,7 +13,7 @@
     if (!ver || !window.fetch || Date.now() - asked < 60000) return; asked = Date.now();
     fetch('/assets/home.ver?t=' + asked, { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (live) {
       live = live.trim(); if (!/^[0-9a-f]{12}$/.test(live) || live === ver) return;
-      try { if (sessionStorage.getItem('dv-home-tried') === live) return; sessionStorage.setItem('dv-home-tried', live); } catch (e) { return; }
+      try { if (sessionStorage.getItem('dv-home-tried') === live) return; sessionStorage.setItem('dv-home-tried', live); history.replaceState(Object.assign({}, history.state, { keep: true }), ''); } catch (e) { return; }   // (keep: the visitor stays where they are)
       location.reload();
     }).catch(function () {});
   };
@@ -21,19 +21,51 @@
 
   // ---------- the bar's jump links ----------
   // The theme scrolls the body and has its own handler for "#" links, which lands in the wrong place on this page; these go straight to their section.
-  // The two things to buy at the top (Lens, Software): the one picked is what the page goes on with below. The address remembers it (#lens, #software).
-  var root = $('.dvh'), picks = $$('.dvh-two__a');
+  // The two things to buy at the top (Lens, Software): the one picked is what the page goes on with below. The browser remembers it for this visit (history.state),
+  // never in the address: with #lens there, a reload opened the page in the middle (Owen 12-31: "when I reload it why does it jump right to the 2nd section?").
+  // On screens where the two stand one above the other, they are a page of their own: the one tapped slides in from the right in their place, and the
+  // browser's Back slides it out again. A reload starts at the top, with the two.
+  var root = $('.dvh'), picks = $$('.dvh-two__a'), html = document.documentElement, stacked = window.matchMedia('not all and (min-width: 700px) and (min-aspect-ratio: 1/1)');
   var choose = function (name) {
     if (!picks.length) return;
     root.setAttribute('data-on', name);
     picks.forEach(function (a) { var on = a.getAttribute('data-pick') === name; a.classList.toggle('is-on', on); if (on) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
     window.dispatchEvent(new Event('resize'));   // what was out of the page is measured again, now that it has a place in it
   };
-  if (picks.length) choose(root.getAttribute('data-on') || 'lens');
+  var top = function (y) { window.scrollTo({ top: y || 0, behavior: 'instant' }); };
+  var open = function (name) { if (name) root.setAttribute('data-open', name); else root.removeAttribute('data-open'); choose(name || root.getAttribute('data-on')); top(); };
+  // way: 'in' from the right, 'out' to the right (home.css). A browser without view transitions, or a visitor who wants less motion, gets the other page at once.
+  var slide = function (way, name) {
+    if (still || !document.startViewTransition || document.hidden) return open(name);
+    html.setAttribute('data-slide', way);
+    var t = document.startViewTransition(function () { open(name); }), done = function () { if (sliding === t) { sliding = null; html.removeAttribute('data-slide'); } };
+    sliding = t; t.finished.then(done, done);
+  }, sliding = null;
+  if (picks.length) {
+    choose(root.getAttribute('data-on') || 'lens');
+    var go = window.DVopen || {}, to = go.to && document.getElementById(go.to), land = function () { to.scrollIntoView({ behavior: 'instant', block: 'start' }); };
+    if (to && !(stacked.matches && to.classList.contains('dvh-part'))) {   // a link to one of the sections: there at once, and once more when everything has its size, unless the visitor has moved on
+      land(); var moved = false; ['wheel', 'touchstart', 'keydown', 'pointerdown'].forEach(function (n) { window.addEventListener(n, function () { moved = true; }, { passive: true, once: true }); });
+      window.addEventListener('load', function () { if (!moved) land(); });
+    } else if (go.y) top(go.y);
+    window.addEventListener('pagehide', function () { try { history.replaceState(Object.assign({}, history.state, { y: Math.round(window.scrollY) }), ''); } catch (e) {} });
+    window.addEventListener('popstate', function (e) {
+      var s = e.state || {}, name = s.open && s.dv || ''; if (!stacked.matches) return void (s.dv && choose(s.dv));
+      if (name === (root.getAttribute('data-open') || '')) return;
+      if (e.hasUAVisualTransition) open(name); else slide(name ? 'in' : 'out', name);   // (a swipe from the screen's edge has moved the page already)
+    });
+  }
   document.addEventListener('click', function (e) {
-    var p = e.target.closest && e.target.closest('.dvh a[data-pick]'); if (p) { choose(p.getAttribute('data-pick')); try { history.replaceState(null, '', p.getAttribute('href')); } catch (x) {} }
-    var a = e.target.closest && e.target.closest('.dvh a[href^="#"]'), t = a && document.querySelector(a.getAttribute('href')); if (!t) return;
+    var p = e.target.closest && e.target.closest('.dvh a[data-pick]'), a = e.target.closest && e.target.closest('.dvh a[href^="#"]'), t = a && document.querySelector(a.getAttribute('href')); if (!t) return;
+    if (e.metaKey || e.ctrlKey || e.shiftKey) return;
     e.preventDefault(); e.stopImmediatePropagation();
+    if (stacked.matches && (p || t.id === 'top' && root.hasAttribute('data-open'))) {
+      if (p) { try { history.pushState({ dv: p.getAttribute('data-pick'), open: true, on: true }, ''); } catch (x) {} slide('in', p.getAttribute('data-pick')); }
+      else if ((history.state || {}).on) history.back();   // the bar's logo leads back to the two
+      else { try { history.replaceState({ dv: root.getAttribute('data-on') }, ''); } catch (x) {} slide('out', ''); }
+      return;
+    }
+    if (p) { choose(p.getAttribute('data-pick')); try { history.replaceState({ dv: p.getAttribute('data-pick') }, ''); } catch (x) {} }
     var how = still ? 'auto' : 'smooth';
     if (t.id === 'top') { document.body.scrollTo({ top: 0, behavior: how }); window.scrollTo({ top: 0, behavior: how }); } else t.scrollIntoView({ behavior: how, block: 'start' });
   }, true);
