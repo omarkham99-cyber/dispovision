@@ -99,7 +99,7 @@ window.DVsite = (function () {
   function create(lines) {
     return where.then(function (c) {
       return ask('mutation($i: CartInput!) { cartCreate(input: $i) { cart { ' + CART + ' } userErrors { message } } }', { i: { lines: lines, buyerIdentity: { countryCode: c } } });
-    }).then(function (d) { if (!d.cartCreate.cart) throw new Error('cart'); return remember(d.cartCreate.cart); });
+    }).then(function (d) { if (!d.cartCreate.cart) throw new Error('cart'); return whole(remember(d.cartCreate.cart), lines); });
   }
   // THE CART IS FOR THE COUNTRY THE VISITOR IS IN. Asked to add to a cart that is gone (paid for, or expired), the store answers with a new one of its own
   // making, for the United States: the second order from abroad was in dollars, with US shipping.
@@ -108,15 +108,26 @@ window.DVsite = (function () {
       return !c || c.buyerIdentity.countryCode === code ? c : change('cartBuyerIdentityUpdate(cartId: $id, buyerIdentity: $b)', '$id: ID!, $b: CartBuyerIdentityInput!', { id: c.id, b: { countryCode: code } }).catch(function () { return c; });
     });
   }
+  // WHAT IS SOLD OUT IS LEFT OUT BY THE STORE, and its answer is a cart like any other: the cart page came up without the lens, or with nothing in it. It is a
+  // failure like any other, and what did go in with it (the lens, when its caps were gone) comes out again, so the next try doesn't make two of it.
+  function whole(c, lines) {
+    var at = function (l) { return c.lines.nodes.filter(function (x) { return x.merchandise.id === l.merchandiseId; })[0]; };
+    if (lines.every(at)) return c;
+    return lines.filter(at).reduce(function (p, l) { return p.then(function () { return cart.setQty(at(l).id, at(l).quantity - l.quantity); }); }, Promise.resolve())
+      .then(function () { throw new Error('missing'); });
+  }
+  // The cart page finds the cart by the id that was written down. A browser that lets no site write anything down opened it empty, with a lens just added: there
+  // it goes on to the checkout itself, which the store gave its address of.
+  function open(c) { location.href = cartId() === c.id ? '/cart/' : c.checkoutUrl; }
   // lines: [{ merchandiseId: 'gid://shopify/ProductVariant/…', quantity }]
   function add(lines) {
     var id = cartId(); if (!id) return create(lines);
     var n = lines.reduce(function (a, l) { return a + l.quantity; }, store('dv-cart-n') || 0);
     return ask('mutation($id: ID!, $l: [CartLineInput!]!) { cartLinesAdd(cartId: $id, lines: $l) { cart { ' + CART + ' } userErrors { message } } }', { id: id, l: lines })
-      .then(function (d) { if (!d.cartLinesAdd.cart) throw new Error('gone'); return here(remember(d.cartLinesAdd.cart)); })
+      .then(function (d) { if (!d.cartLinesAdd.cart) throw new Error('gone'); return whole(remember(d.cartLinesAdd.cart), lines); }).then(here)
       // ONE FAILED ANSWER IS NO REASON FOR A NEW CART: the lens that was in the old one was gone. The store is asked if it still has it, and what went in, with
       // only the answer lost, isn't put in twice.
-      .catch(function (e) { return cart.get().then(function (c) { if (!c) return create(lines); if (c.totalQuantity >= n) return c; throw e; }); });
+      .catch(function (e) { if (e.message === 'missing') throw e; return cart.get().then(function (c) { if (!c) return create(lines); if (c.totalQuantity >= n) return c; throw e; }); });
   }
   function change(name, args, vars) {
     return ask('mutation(' + args + ') { ' + name + ' { cart { ' + CART + ' } userErrors { message } } }', vars)
@@ -179,13 +190,13 @@ window.DVsite = (function () {
       lines.unshift({ merchandiseId: gid(capId), quantity: n });
     }
     busy = true; if (err) err.hidden = true; if (btn) btn.classList.add('is-loading');
-    add(lines).then(function () { location.href = '/cart/'; }).catch(fail);
+    add(lines).then(open).catch(fail);
   }
   // The editor's own page: its button puts the editor in the cart, with no lens.
   document.addEventListener('click', function (e) {
     var b = e.target.closest && e.target.closest('button[data-add]'); if (!b || busy) return;
     var err = b.parentNode.querySelector('.dvh-soft__err'); busy = true; err.hidden = true; b.classList.add('is-loading');
-    add([{ merchandiseId: b.getAttribute('data-add'), quantity: 1 }]).then(function () { location.href = '/cart/'; }).catch(function () { busy = false; b.classList.remove('is-loading'); err.hidden = false; });
+    add([{ merchandiseId: b.getAttribute('data-add'), quantity: 1 }]).then(open).catch(function () { busy = false; b.classList.remove('is-loading'); err.hidden = false; });
   });
   document.addEventListener('click', preorder, true);
   document.addEventListener('submit', preorder, true);

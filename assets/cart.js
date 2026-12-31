@@ -6,8 +6,9 @@
   var esc = function (t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
   var QTY = document.getElementById('QuantityTemplate');   // the theme's own − 1 + box
   function qtyBox(line, n) {
-    var t = QTY ? QTY.innerHTML : '<div class="js-qty"><input type="text" value="{{ value }}" class="js-qty__input"><button type="button" class="js-qty__adjust js-qty__adjust--minus">−</button><button type="button" class="js-qty__adjust js-qty__adjust--plus">+</button></div>';
-    return t.replace('{{ value }}', n).replace('{{ key }}', 'Updates_' + esc(line)).replace('{{ name }}', 'updates[]').replace('{{ line }}', esc(line));
+    var t = QTY ? QTY.innerHTML : '<div class="js-qty"><input type="text" value="{{ value }}" class="js-qty__input"><button type="button" class="js-qty__adjust js-qty__adjust--minus" aria-label="One fewer">−</button><button type="button" class="js-qty__adjust js-qty__adjust--plus" aria-label="One more">+</button></div>';
+    // (The box itself has no name in the theme: a screen reader read a bare number.)
+    return t.replace('<input ', '<input aria-label="Quantity" ').replace('{{ value }}', n).replace('{{ key }}', 'Updates_' + esc(line)).replace('{{ name }}', 'updates[]').replace('{{ line }}', esc(line));
   }
   var ofCloud = function (l) { return l.merchandise.product.handle === 'dispovision-cloud'; };
   // A DispoVision Cloud plan: one of it, for one account, and there is no page of it to open.

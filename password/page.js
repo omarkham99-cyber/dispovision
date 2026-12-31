@@ -50,5 +50,6 @@ $("form").addEventListener("submit", async (e) => {
     if (r.status !== 200) throw r;
     email = r.email; $("email").value = email; $("ask").hidden = false; off(); $("password").focus();
   };
-  try { await look(); } catch { try { await new Promise((r) => setTimeout(r, 1500)); await look(); } catch { show("Couldn't connect", "Check your internet connection and open the link again."); } }
+  // (A server that answered with a problem isn't this person's internet connection.)
+  try { await look(); } catch { try { await new Promise((r) => setTimeout(r, 1500)); await look(); } catch (e) { if (e && e.status) show("Couldn't open this link", "DispoVision Cloud had a problem. Open the link again in a few minutes."); else show("Couldn't connect", "Check your internet connection and open the link again."); } }
 })();
