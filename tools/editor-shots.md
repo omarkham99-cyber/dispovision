@@ -25,7 +25,8 @@ DispoVision Cloud's own server, run on this Mac alone, with 13 of Owen's own pho
 Owen (December 31): "The software icon should also have the cloud and tables next to them ... What about rendering a MacBook Pro for it". Five were wrong. A leaning iPad with a
 lamp in its frame and Owen's cloud above: "horrible", "Why is there a cloud", "Where is the iPhone". The iPad and iPhone straight from the front: "SO FLAT". All three turned one way, close up, with the
 grid of small photos on each: "looks so bad too". iPad left, iPhone in the middle, MacBook Pro behind: "looks bad", its "angle and layout". All three turned as the lens is: "None of these".
-Then Owen said the layout: "Mac centers looking straight, iPhone on left looking right, iPad on right looking left". ONE LARGE PHOTO on each screen, NO cloud. Next Owen drew the iPhone further right ("Move it to right"): it stands in front of the MacBook Pro, whose corner shows at its left.
+Then Owen said the layout: "Mac centers looking straight, iPhone on left looking right, iPad on right looking left". ONE LARGE PHOTO on each screen, NO cloud. Next Owen drew the iPhone further right ("Move it to right"): it stood in front of the MacBook Pro's photo then: "Moved iPhone too much". Now it overlaps the MacBook Pro
+about as much as the iPad does, and the photo is all there.
 The light (Owen, of a flat gray one with white lines around the edges: "The lighting looks bad") is the lens's: one large soft light from the upper right, no lamp shapes. The screens shine on the
 MacBook Pro's metal (`glow`), and the rims are darker metal (`edge`), never white outlines.
 The photo is in the MIDDLE of each screen (Owen: "Why on the iPad does it go to the right"): the photo list is closed (`desk.panel = false`). The MacBook Pro shows a wide photo, Owen's palazzo, which fills its window;
