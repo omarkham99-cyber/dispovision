@@ -19,6 +19,12 @@
   };
   fresh(); window.addEventListener('pageshow', function (e) { if (e.persisted) { asked = 0; fresh(); } }); document.addEventListener('visibilitychange', function () { if (!document.hidden) fresh(); });
 
+  // the style that lays a flat picture, w by t pixels, on four corners (left top, right top, right bottom, left bottom): a page on a display that is turned
+  var lay = function (c, w, t) {
+    var x1 = c[1][0] - c[2][0], x2 = c[3][0] - c[2][0], sx = c[0][0] - c[1][0] + c[2][0] - c[3][0], y1 = c[1][1] - c[2][1], y2 = c[3][1] - c[2][1], sy = c[0][1] - c[1][1] + c[2][1] - c[3][1], det = x1 * y2 - x2 * y1, g = (sx * y2 - x2 * sy) / det, k = (x1 * sy - sx * y1) / det;
+    return 'matrix3d(' + [(c[1][0] - c[0][0] + g * c[1][0]) / w, (c[1][1] - c[0][1] + g * c[1][1]) / w, 0, g / w, (c[3][0] - c[0][0] + k * c[3][0]) / t, (c[3][1] - c[0][1] + k * c[3][1]) / t, 0, k / t, 0, 0, 1, 0, c[0][0], c[0][1], 0, 1].map(function (v) { return v.toFixed(9); }).join(',') + ')';
+  };
+
   // ---------- one iPhone through three scenes: the app's moves to its place in the Cloud while the computer and the tablet fly out from behind it; then it zooms in, and the live album's two phones fly out ----------
   // (Owen, 1-1: "Why are these two separate section? I told you the iPhone from the first should become one of the iPhones in the second".)
   // The Cloud and the live album hold on one screen (home.css: .dvh-duo), and that screen lies over the end of the app's, which is still held there: for
@@ -27,12 +33,22 @@
   var duo = $('.dvh-duo');
   if (duo && !still) (function () {
     var pin = $('.dvh-duo__pin', duo), A = $('.dvh-cloud', duo), B = $('.dvh-live', duo), here = $('#cloud'), to = $('#live-album'), wrap = [$('.dvh-wrap', A), $('.dvh-wrap', B)];
-    var artA = $('.dvh-cloud__art', A), artB = $('.dvh-live__art', B), mac = $('.dvh-cloud__mac', A), tab = $('.dvh-cloud__pad', A), own = $('.dvh-cloud__phone', artA), side = $$('.dvh-cloud__phone', artB);
+    var artA = $('.dvh-cloud__art', A), artB = $('.dvh-live__art', B), mac = $('.dvh-cloud__mac', A), tab = $('.dvh-cloud__pad', A), own = $('.dvh-cloud__phone', artA), side = $$('.dvh-live__side', artB);
     var app = $('.dvh-app'), stage = app && $('.dvh-app__pin', app), phone = app && $('.dvh-app__phone', app), roll = phone && $('.dvh-app__screen > img:last-child', phone);
-    // the iPhone of all three: the app's page it comes with lies under the Cloud's page, which slides in over it as pages do in the app
-    var hero = own.cloneNode(true), page = $('.dvh-cloud__screen', hero), screen = document.createElement('span');
-    hero.classList.add('dvh-duo__hero'); hero.setAttribute('aria-hidden', 'true'); screen.className = 'dvh-app__screen'; page.className = 'is-on'; page.replaceWith(screen);
-    if (roll) { var under = roll.cloneNode(true); under.alt = ''; under.className = 'is-on'; screen.appendChild(under); } screen.appendChild(page); artB.insertBefore(hero, side[1]);
+    // The iPhone of all three: the app's page it comes with lies under the Cloud's page, which slides in over it as pages do in the app, and both lie under the
+    // phone (its display is see-through but for the light on it). On the way to the Cloud it turns in toward the computer, on the way to the live album back to
+    // the front: `cv` plays that, one still picture each stands at the two ends, and `quads` says where the corners of the display are (tools/phones.py).
+    var hero = $('.dvh-duo__hero', artB), screen = $('.dvh-app__screen', hero), page = screen.lastElementChild, cv = $('.dvh-duo__turn', hero), ends = $$('img.dvh-cloud__body', hero), turn = new Seq(cv), turned = false, seen = -1;
+    var quads = cv.getAttribute('data-quads').split(';').map(function (q) { return q.split(',').map(Number); }), LAST = quads.length - 1;
+    var fit = function (q, W) {   // lays the flat page on the display: the four corners, in a phone W wide
+      var H = W / RATIO; return lay([0, 2, 4, 6].map(function (i) { return [(q[i] * 2.5767 - .7883 - .02865) * W, (q[i + 1] * 1.232 - .116 - .0098) * H]; }), .9429 * W, .9779 * H);
+    };
+    var face = function (v) {   // v: how far it is turned, 0 (front) to 1 (in toward the computer)
+      var i = Math.round(v * LAST), key = i + ' ' + base; if (key === seen) return; seen = key;
+      if (i && i < LAST) turn.frame(i);
+      screen.style.transform = i ? fit(quads[i], base) : ''; ends[0].style.opacity = i ? .001 : 1; ends[1].style.opacity = i === LAST ? 1 : .001; cv.style.opacity = i && i < LAST ? 1 : .001;   // the two not shown stay unpacked
+    };
+    new IntersectionObserver(function (e, io) { if (e[0].isIntersecting) { io.disconnect(); turn.fetch().then(function () { turned = true; }); } }, { rootMargin: '350% 0px' }).observe(app || duo);
     var rest = function (w) { return [].filter.call(w.children, function (e) { return e !== artA && e !== artB; }); }, saysA = rest(wrap[0]), saysB = rest(wrap[1]), last = saysB[saysB.length - 1];
     // a: milliseconds of the way in that have played, MOVE: the iPhone's, OUT: when the computer and the tablet start, SPREAD: how long each takes
     var MOVE = 950, OUT = [240, 380], SPREAD = 850, IN = OUT[1] + SPREAD, GOA = .42, BACKA = .34, a = 0, wantA = false, over = 0, low = 0, slip = 0;   // low: how far this screen hangs below its pin while the way back still plays; slip: how far the app's had gone up when the way in began
@@ -45,7 +61,7 @@
     var joined = function () { return !!phone && !app.classList.contains('is-plain'); };
     var clear = function () { if (stage) { stage.style.opacity = stage.style.transform = ''; app.classList.remove('is-handed'); } };
     var plain = function () {
-      geo = null; t = -1; over = 0; duo.classList.remove('is-live'); pin.classList.remove('is-off'); duo.style.height = duo.style.marginTop = to.style.top = here.style.top = ''; pin.insertBefore(to, B); clear();
+      geo = null; t = -1; over = 0; seen = -1; screen.style.transform = ''; duo.classList.remove('is-live'); pin.classList.remove('is-off'); duo.style.height = duo.style.marginTop = to.style.top = here.style.top = ''; pin.insertBefore(to, B); clear();
       [artA, artB, A, B, mac, tab, hero].concat(side, saysA, saysB).forEach(function (e) { e.style.cssText = ''; });
     };
     // The iPhone is laid out as large as it ever gets, and only ever made smaller from there: made larger, it would be blurred.
@@ -77,7 +93,7 @@
       if (away) { w = F.w * Math.pow(T.w / F.w, z); x = F.x + (T.x - F.x) * z; y = F.y + (T.y - F.y) * z; }
       else { w = geo.app.w * Math.pow(F.w / geo.app.w, e); x = geo.app.x + (F.x - geo.app.x) * e; y = geo.app.y + slip + (F.y - geo.app.y - slip) * e + low * (1 - e); }
       hero.style.transform = 'translate(' + px(x - T.x) + ',' + px(y - T.y) + ') scale(' + (w / base).toFixed(5) + ')'; hero.style.opacity = away || a > 0 ? 1 : .001;   // not seen yet, but kept unpacked
-      page.classList.toggle('is-on', away || a > .3 * MOVE);
+      page.classList.toggle('is-on', away || a > .3 * MOVE); face(away ? 1 - z : e);
       var big = w / F.w, gone = 1 - part(.06, .5, z);
       [[mac, geo.mac, 1.12], [tab, geo.tab, 1.3]].forEach(function (m, i) {
         var b = m[1], s = m[0].style, f = big * (1 + (m[2] - 1) * z), u = part(OUT[i], OUT[i] + SPREAD, a), o = spring(u);
@@ -91,8 +107,8 @@
       saysA.forEach(function (n) { n.style.opacity = (on * (1 - off)).toFixed(3); n.style.transform = on < 1 ? 'translateY(' + px(26 * (1 - on)) + ')' : off ? 'translateY(' + px(-26 * off) + ')' : ''; });
       on = soft(part(.5 * ZOOM, 1.05 * ZOOM, t)); end = soft(part(WAIT + .45 * FLY, END, t));
       saysB.forEach(function (n) { var p = n === last ? end : on; n.style.opacity = p.toFixed(3); n.style.transform = p < 1 ? 'translateY(' + px(26 * (1 - p)) + ')' : ''; });
-      var u = part(WAIT, END, t), o = u ? spring(u) : 0, turn = 1 - soft(part(0, .8, u));
-      side.forEach(function (n, i) { var d = i ? 1 : -1; n.style.transform = 'translateX(' + px(d * geo.out * o) + ') rotate(' + (d * 7 * turn).toFixed(2) + 'deg) scale(' + (.8 + .2 * o).toFixed(4) + ')'; n.style.visibility = u ? 'visible' : 'hidden'; });
+      var u = part(WAIT, END, t), o = u ? spring(u) : 0;   // like the side panels of a three-part mirror, they unfold to the left and the right of the middle one
+      side.forEach(function (n, i) { var d = i ? 1 : -1; n.style.transform = 'translateX(' + px(d * geo.out * o) + ') scale(' + ((.8 + .2 * o) * (.62 + .38 * o)).toFixed(4) + ',' + (.8 + .2 * o).toFixed(4) + ')'; n.style.visibility = u ? 'visible' : 'hidden'; });
       A.style.visibility = t >= ZOOM ? 'hidden' : ''; A.style.pointerEvents = away ? '' : 'none'; B.style.pointerEvents = t >= ZOOM ? '' : 'none';
       hero.style.willChange = running ? '' : 'auto';   // at rest it is drawn anew at the size it has
       hold();
@@ -103,7 +119,7 @@
     var still2 = function () { return (!over || a === (wantA ? IN : 0)) && t === (want ? END : 0); };
     // The app's iPhone has landed, and its second page has slid in and been seen: only then is it the same picture as this one. And every screen of the scene is here, unpacked: none flies out black.
     var shots = $$('img', duo), asked = false, here2 = false;
-    var come = function () { if (!asked && shots.every(function (i) { return i.complete && i.naturalWidth; })) { asked = true; Promise.all(shots.map(function (i) { return i.decode ? i.decode().catch(function () {}) : 0; })).then(function () { here2 = true; }); } return here2; };
+    var come = function () { if (!asked && shots.every(function (i) { return i.complete && i.naturalWidth; })) { asked = true; Promise.all(shots.map(function (i) { return i.decode ? i.decode().catch(function () {}) : 0; })).then(function () { here2 = true; }); } return here2 && turned; };
     var ready = function (y) { return y > over || phone.classList.contains('is-lit') && roll.classList.contains('is-on') && performance.now() - (phone.dvTurned || 0) > 1300 && come(); };
     var tick = function () {
       if (!duo.offsetWidth) return hold(); size(); if (!geo) return hold();
@@ -332,29 +348,36 @@
     }
   }
 
-  // ---------- the end of the lens part: the lens turns around once when it is reached, and goes through three colors on the way (Owen, 1-1) ----------
-  // Every time it is reached, not only the first. Its pictures (evenly spaced in time) come as it gets near. The footer waits for it: until it has played, the page ends here (home.css: html.dvh-spin).
-  var endCv = $('.dvh-end__spin'), endArt = $('.dvh-end__art');
-  if (endCv && endArt && !still && window.IntersectionObserver) {
-    var TURN = 2000, turn = null, seen = false, played = false, late = 0;
-    var wait2 = function (on) { document.documentElement.classList.toggle('dvh-spin', on); };
-    var over2 = function () { played = true; clearTimeout(late); endArt.classList.remove('is-turning'); wait2(false); if (turn) turn.drop(); };
+  // ---------- the last scene of each part: the lens turns around once and goes through three colors on the way (Owen, 1-1); a roll of film is loaded on the iPhone ----------
+  // Each plays every time it is reached, not only the first. Its pictures (evenly spaced in time) come as it gets near. The footer waits for it: until it has played,
+  // the page ends there (`wait`: a class on <html>, see home.css). cv: the canvas; art: what has to be in view; MS: how long it takes; near: what brings the pictures in, when that is not `art`.
+  var finale = function (cv, art, MS, wait, near) {
+    if (!cv || still || !window.IntersectionObserver) return;
+    var run = null, seen = false, played = false, late = 0, hold = function (on) { document.documentElement.classList.toggle(wait, on); };
+    var over = function () { played = true; clearTimeout(late); art.classList.remove('is-turning'); hold(false); if (run) run.drop(); };
     var go = function () {
-      if (!seen || played || !turn || !turn.ready || turn.on) return; turn.on = true; clearTimeout(late); var t0 = null, me = turn;
+      if (!seen || played || !run || !run.ready || run.on) return; run.on = true; clearTimeout(late); var t0 = null, me = run;
       requestAnimationFrame(function tick(now) {
-        if (turn !== me) return; if (t0 === null) t0 = now; var u = (now - t0) / TURN;
-        if (u >= 1) return over2(); me.frame(Math.round(u * (me.n - 1))); requestAnimationFrame(tick);
+        if (run !== me) return; if (t0 === null) t0 = now; var u = (now - t0) / MS;
+        if (u >= 1) return over(); me.frame(Math.round(u * (me.n - 1))); requestAnimationFrame(tick);
       });
     };
-    wait2(true);
+    hold(true);
     new IntersectionObserver(function (e) {   // near: a screen and a half away
       e = e[e.length - 1];
-      if (!e.isIntersecting) { if (turn) { turn.drop(); turn = null; } played = seen = false; clearTimeout(late); endArt.classList.remove('is-turning'); wait2(true); return; }
-      if (turn) return; var me = turn = new Seq(endCv);
-      me.onframe = function () { if (!me.up && me.has(0) && turn === me && !played) { me.up = true; me.frame(0); endArt.classList.add('is-turning'); } };
-      me.fetch().then(function (ok) { if (turn !== me || played) return; if (ok) go(); else over2(); });
-    }, { rootMargin: '150% 0px' }).observe(endArt);
-    new IntersectionObserver(function (e) { seen = e[e.length - 1].isIntersecting; if (seen && !played && turn && !turn.on) { clearTimeout(late); late = setTimeout(over2, 5000); go(); } }, { threshold: .55 }).observe(endArt);   // a slow line: after five seconds the lens simply stands there
+      if (!e.isIntersecting) { if (run) { run.drop(); run = null; } played = seen = false; clearTimeout(late); art.classList.remove('is-turning'); hold(true); return; }
+      if (run) return; var me = run = new Seq(cv);
+      me.onframe = function () { if (!me.up && me.has(0) && run === me && !played) { me.up = true; me.frame(0); art.classList.add('is-turning'); } };
+      me.fetch().then(function (ok) { if (run !== me || played) return; if (ok) go(); else over(); });
+    }, { rootMargin: '150% 0px' }).observe(near || art);
+    new IntersectionObserver(function (e) { seen = e[e.length - 1].isIntersecting; if (seen && !played && run && !run.on) { clearTimeout(late); late = setTimeout(over, 5000); go(); } }, { threshold: .55 }).observe(art);   // a slow line: after five seconds the last picture simply stands there
+  };
+  finale($('.dvh-end__spin'), $('.dvh-end__art'), 2000, 'dvh-spin');
+  var film = $('.dvh-lock__film'), lockArt = $('.dvh-lock__art');
+  if (film) {   // the drawing lies on the display, which is turned: 30 drawings a second, twice as fast as in the app
+    var flat = function () { var w = lockArt.offsetWidth, c = film.getAttribute('data-quad').split(',').map(function (v) { return v * w; }); if (w) film.style.transform = lay([[c[0], c[1]], [c[2], c[3]], [c[4], c[5]], [c[6], c[7]]], film.offsetWidth, film.offsetHeight); };
+    if (window.ResizeObserver) new ResizeObserver(flat).observe(lockArt); flat();
+    finale(film, lockArt, 3400, 'dvh-load', $('.dvh-lock'));
   }
 
   // ---------- color pickers: the picture changes at once (every picture is fetched ahead, as the section comes near) ----------
@@ -510,6 +533,7 @@
       phone.classList.toggle('is-moving', s < 1); if (q && i !== drew) drew = seq.frame(i) && seq.ready ? i : -1;   // the last frame stays under the still picture: Safari showed the page through for a moment while it swapped them
       dusk.style.opacity = ios ? Math.max(0, Math.min(1, over / 50)).toFixed(3) : 0; phone.style.visibility = q > 0 || p > .6 ? 'visible' : 'hidden';   // already there, unseen, while the words are up: Safari unpacks the big pictures then, and the landing only has to show them
       stand.style.visibility = q > 0 && (s < 1 || seq.has(LOW.length - 1)) ? '' : 'hidden';   // landed before the last picture came (slow connection): the tilted one standing in for it must not show behind the phone
+      stand.style.opacity = fly >= DUR + HOLD ? .001 : '';   // the still one has been seen: from now on the last picture, with the camera on its display, must not show through along the edge of the next page
       var n = 0; while (n + 1 < STEPS.length && fly >= DUR + HOLD && at >= 1 + STEPS[n + 1]) n++;
       if (n !== step) { if (n < step) hold = performance.now() + 600; step = n; phone.dvTurned = performance.now(); [].forEach.call(screens, function (e, i) { e.classList.toggle('is-on', i === n); }); }
       // the flash is down until the phone has landed, then pops up, and goes down again before the phone leaves

@@ -2,7 +2,7 @@
 # The folder holds the two models (not in this repository; tools/editor-shots.md says whose they are), phone_ready.blend (tools/software_phone.py makes it), and the two screens, macw5.png and pad5.png (tools/editor-shots.md says how).
 import bpy,sys,math,os,json
 from mathutils import Matrix,Vector
-a=sys.argv[sys.argv.index('--')+1:];src,out,W,samples=a[0],a[1],int(a[2]),int(a[3]);L=json.loads(a[4] if len(a)>4 else '{"macimg":"macw5.png","padimg":"pad5.png","light":[[45,-20,75,0,0,5,60,60,80000]],"mac":[0,0,0,0,0,0],"phone":[-14.5,-15.5,0,26.73,4.683,0.02],"pad":[16.4,-19,0,-28,4,0],"cam":[12,0,190,18.4],"aim":[0,0,9],"padsize":76,"phonesize":88,"sky":[[0.8,-0.3,0.7,4,0.8],[-0.8,-0.2,0.5,6,0.8],[0,1,0.6,5,1]],"room":0.08,"glow":2,"edge":[0.6,0.5],"macmetal":[0.1,0.5],"phonemetal":[0.15,0.043,0.077,0.4],"phonespin":8}')   # each: x, y, z, turn, lean back, roll
+a=sys.argv[sys.argv.index('--')+1:];src,out,W,samples=a[0],a[1],int(a[2]),int(a[3]);L=json.loads(a[4] if len(a)>4 else '{"macimg":"macw5.png","padimg":"pad5.png","light":[[45,-20,75,0,0,5,60,60,80000]],"mac":[0,0,0,0,0,0],"phone":[-14.5,-15.5,0,26.73,4.683,0.02],"pad":[16.4,-19,0,-28,4,0],"cam":[12,0,190,18.4],"aim":[0,0,9],"padsize":76,"phonesize":88,"sky":[[0.8,-0.3,0.7,4,0.8],[-0.8,-0.2,0.5,6,0.8],[0,1,0.6,5,1],[0.8,0.56,0.35,7,1.6],[-0.8,0.56,0.35,7,1.6]],"room":0.08,"glow":2,"edge":[0.6,0.5],"macmetal":[0.1,0.5],"phonemetal":[0.15,0.043,0.077,0.4],"phonespin":8,"glass":0.02,"shine":{"mac":[62,0.75,0.15,1.0,0.4],"pad":[62,0.5,0.15,1.6,0.4],"phone":[62,0.18,0.15,1.9,0.38]}}')   # each: x, y, z, turn, lean back, roll
 bpy.ops.wm.read_factory_settings(use_empty=True);D=bpy.data;S=bpy.context.scene;rad=math.radians
 def bring(f):
     was=set(D.objects);bpy.ops.import_scene.gltf(filepath=os.path.join(src,f));bpy.context.view_layer.update();return [o for o in D.objects if o not in was]
@@ -121,6 +121,11 @@ B=[o.matrix_world@v.co for o in mac.children_recursive if o.type=='MESH' and not
 try:
     pr=bpy.context.preferences.addons['cycles'].preferences;pr.compute_device_type='METAL';pr.get_devices();[setattr(d,'use',d.type=='METAL') for d in pr.devices];S.cycles.device='GPU'
 except Exception as e: print('CPU',e)
+if L.get('shine'):   # every display mirrors a lamp of its own, all in this one room (tools/shine.py); each: which way, where its edge crosses, how soft, how bright, how much is left at the corner
+    sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)));from shine import lamp,glass_on
+    glass_on(lambda k:next(o for o in t.objects if o and o.name.split('.0')[0]==k.split('.0')[0] and o.name==k));bpy.context.view_layer.update();eye=cam.location.copy();sc=next(o for o in t.objects if o and o.name=='Screen')
+    for who,cs in (('mac',[ms.matrix_world@ms.data.vertices[i].co for i in (3,2,0)]),('pad',[ps.matrix_world@ps.data.vertices[i].co for i in (3,2,0)]),('phone',[hd.matrix_world@Vector(v) for v in ((-.0359,-.00589,.0798),(.0359,-.00589,.0798),(-.0359,-.00589,-.0798))])):
+        if who in L['shine'] and who not in L.get('off',[]): lamp(*cs,eye,60,**dict(zip(('ang','at','soft','power','far'),L['shine'][who])),size=45)
 S.cycles.samples=samples;S.cycles.use_adaptive_sampling=True;S.cycles.adaptive_threshold=.02;S.cycles.use_denoising=True;S.cycles.max_bounces=8;S.cycles.transparent_max_bounces=16
 R.resolution_x=W;R.resolution_y=round(W*.72);R.resolution_percentage=100;R.film_transparent=True;R.image_settings.file_format='PNG';R.image_settings.color_mode='RGBA';S.view_settings.view_transform='Standard';S.view_settings.look='None';R.filepath=out
 [setattr(o,'hide_render',True) for k,h in (('mac',mac),('pad',pad),('phone',hd)) if k in off for o in h.children_recursive]

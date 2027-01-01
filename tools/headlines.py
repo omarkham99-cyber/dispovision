@@ -23,6 +23,7 @@ LINES = {
     "app-1": "DISPOSABLE.", "app-2": "ON YOUR PHONE.", "app-soon": "COMING SOON",
     "cloud-1": "EVERY PHOTO.", "cloud-2": "EVERY DEVICE.",
     "album-1": "ONE ALBUM.", "album-2": "ALL YOUR FRIENDS.",
+    "lock-1": "FILM LOCK.", "lock-2": "EVERY SHOT COUNTS.",
     "btn-editor": "GET EDITOR", "btn-software": "GET SOFTWARE", "btn-app-store": "APP STORE", "btn-pre-order": "PRE-ORDER", "btn-cart": "CART", "btn-info": "INFO",     # the buttons' words, in black
     "nav-about": "ABOUT", "nav-contact": "CONTACT",       # the bar's links, in white
     # the other pages' titles, and their buttons' words (black)
