@@ -23,6 +23,8 @@ jobs:
         with:
           node-version: 22
       - run: node build.mjs
+      # The moving pictures in bundles (see the tool). The list in the repository must fit the pictures: the store's host has the bundles under these names.
+      - run: python3 tools/pack_pictures.py && git diff --exit-code assets/home/packs.json
       - run: mkdir _site && cp -R index.html 404.html lens software cart contact about returns terms privacy password cart.js robots.txt sitemap.xml favicon.ico apple-touch-icon.png assets .well-known _site/ && touch _site/.nojekyll
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
