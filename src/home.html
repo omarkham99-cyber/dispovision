@@ -97,16 +97,17 @@
   </div>
 
   <div class="dvh-part" id="software" data-part="software">
-  <!-- the editor's own window, photographed by the editor itself (tools/editor-shots.md). Scrolling on changes what it shows. -->
+  <!-- the editor's own window, photographed by the editor itself (tools/editor-shots.md). In the small view the edit plays by itself; the first swipe makes the photo large, the next one black and white. -->
   <section class="dvh-ed" id="editor">
     <div class="dvh-ed__pin">
       <h2 class="dvh-h dvh-h--film"><span class="dvh-vh">Film look. Any photo.</span>{{pic:film-1}}{{pic:film-2}}</h2>
       <p class="dvh-say">Feel like you're in the lab with one-click film looks and adjustable settings to tune your images.</p>
       <div class="dvh-ed__art">
-        <picture class="is-on"><source media="(max-width: 480px)" srcset="/assets/home/editor/mac-1-s.webp?v=1" width="1280" height="800"><img src="/assets/home/editor/mac-1.webp?v=1" width="2400" height="1500" alt="Six photos open in the DispoVision editor" loading="lazy"></picture>
-        <picture><source media="(max-width: 480px)" srcset="/assets/home/editor/mac-2-s.webp?v=1" width="1280" height="800"><img src="/assets/home/editor/mac-2.webp?v=1" width="2400" height="1500" alt="One photo gets a warm film look, more light, and more contrast" loading="lazy"></picture>
-        <picture><source media="(max-width: 480px)" srcset="/assets/home/editor/mac-3-s.webp?v=1" width="1280" height="800"><img src="/assets/home/editor/mac-3.webp?v=1" width="2400" height="1500" alt="The same photo, large" loading="lazy"></picture>
-        <picture><source media="(max-width: 480px)" srcset="/assets/home/editor/mac-4-s.webp?v=1" width="1280" height="800"><img src="/assets/home/editor/mac-4.webp?v=1" width="2400" height="1500" alt="The same photo in black and white" loading="lazy"></picture>
+        <picture class="is-on"><source media="(max-width: 480px)" srcset="/assets/home/editor/mac-1-s.webp?v=2" width="1280" height="800"><img src="/assets/home/editor/mac-1.webp?v=2" width="2400" height="1500" alt="Six photos open in the DispoVision editor. One gets more exposure, then more contrast" loading="lazy"></picture>
+        <!-- the edit plays by itself (home.js): exposure, then contrast. Each picture is the part of the window that changes -->
+        <span class="dvh-ed__steps" aria-hidden="true"><img src="/assets/home/editor/step-1-s.webp?v=1" srcset="/assets/home/editor/step-1-s.webp?v=1 240w, /assets/home/editor/step-1.webp?v=1 450w" sizes="(max-width: 480px) 80px, 222px" width="450" height="555" alt="" loading="lazy"><img src="/assets/home/editor/step-2-s.webp?v=1" srcset="/assets/home/editor/step-2-s.webp?v=1 240w, /assets/home/editor/step-2.webp?v=1 450w" sizes="(max-width: 480px) 80px, 222px" width="450" height="555" alt="" loading="lazy"><img src="/assets/home/editor/step-3-s.webp?v=1" srcset="/assets/home/editor/step-3-s.webp?v=1 240w, /assets/home/editor/step-3.webp?v=1 450w" sizes="(max-width: 480px) 80px, 222px" width="450" height="555" alt="" loading="lazy"><img src="/assets/home/editor/step-4-s.webp?v=1" srcset="/assets/home/editor/step-4-s.webp?v=1 240w, /assets/home/editor/step-4.webp?v=1 450w" sizes="(max-width: 480px) 80px, 222px" width="450" height="555" alt="" loading="lazy"><img src="/assets/home/editor/step-5-s.webp?v=1" srcset="/assets/home/editor/step-5-s.webp?v=1 240w, /assets/home/editor/step-5.webp?v=1 450w" sizes="(max-width: 480px) 80px, 222px" width="450" height="555" alt="" loading="lazy"></span>
+        <picture><source media="(max-width: 480px)" srcset="/assets/home/editor/mac-3-s.webp?v=2" width="1280" height="800"><img src="/assets/home/editor/mac-3.webp?v=2" width="2400" height="1500" alt="The same photo, large" loading="lazy"></picture>
+        <picture><source media="(max-width: 480px)" srcset="/assets/home/editor/mac-4-s.webp?v=2" width="1280" height="800"><img src="/assets/home/editor/mac-4.webp?v=2" width="2400" height="1500" alt="The same photo in black and white" loading="lazy"></picture>
       </div>
       <a class="dvh-btn" href="/software/#editor"><span class="dvh-vh">Get DispoVision editor</span>{{pic:btn-editor}}</a>
     </div>

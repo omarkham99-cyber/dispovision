@@ -1,7 +1,9 @@
 # The editor's pictures (assets/home/editor)
 
 `mac-1..4.webp` and `pad-1..4.webp` are the DispoVision editor's own window, photographed by the editor (DispoVisionMac), never drawn by hand:
-1 six photos, 2 the fourth with the yellow look, exposure +2, white balance +3, contrast +2, 3 the same photo large, 4 in black and white.
+1 six photos, the fourth with the yellow look and white balance +3, exposure marked; 2 the same with exposure +2 and contrast +2, contrast marked (the software page's picture); 3 the same photo large, 4 in black and white.
+`step-1..5.webp` are the part of the window that changes on the way from 1 to 2: exposure +1, +2, then contrast 0, +1, +2 (cut at 405,735 to 855,1290 of 2400 x 1500; `-s` at 1280 x 800). home.js plays them.
+Owen, January 1: "The desktop editor should go from exp to contrast in the small screen. The first swipe should animate the image getting bigger in screen." The file dates set the order of the photos; photos 3, 5, and 6 have the yellow look, and 6 exposure +2, contrast +2, highlights -19, shadows +5.
 
 - Photos: the gallery ones the iPhone's screens use (dv-viewer/tools/app-screens/seed27), in this order: 27 26 25 24 23 20 22 18 17 14 13 09 16 12 21 19 15 11,
   with three of Owen's own from Italy, picked by Owen, in place of the third, fifth, and sixth: boats, palazzo, river (December 24 and 28, with the edits they have in Owen's library; saved without location).

@@ -316,7 +316,7 @@ const softwarePage = written(mirror(storeAbout, {title: 'DispoVision Software', 
       ${appBtn()}
     </div>
     <div class="dvh-soft__one" id="editor">
-      <div class="dvh-soft__art"><img class="dvh-win" src="/assets/home/editor/mac-2.webp?v=1" width="2400" height="1500" alt="Six photos in the DispoVision editor, one with a warm film look"></div>
+      <div class="dvh-soft__art"><img class="dvh-win" src="/assets/home/editor/mac-2.webp?v=2" width="2400" height="1500" alt="Six photos in the DispoVision editor, one with a warm film look"></div>
       <h2 class="dvh-h"><span class="dvh-vh">Desktop editor</span>${pic('pg-editor')}</h2>
       <p class="dvh-say">A film look for your photos, on desktop and tablet.</p>
       ${soft ? '<button type="button" class="dvh-btn" data-add="' + soft.id + '"><span class="dvh-vh">Add</span>' + pic('btn-add') + '</button>\n      <p class="dvh-soft__err" role="alert" hidden>That did not work. Please try again.</p>' : '<a class="dvh-btn is-soon"><span class="dvh-vh">Coming soon</span>' + pic('app-soon') + '</a>'}

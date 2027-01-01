@@ -309,20 +309,37 @@
     }, { rootMargin: '100% 0px' }).observe(stage);
   });
 
-  // ---------- the editor: its window stays on screen while the scroll goes through what it does. Each picture fades in over the one before, and the chosen photo grows to its large place. ----------
+  // ---------- the editor: its window stays on screen. In the small view the edit plays by itself: exposure, then contrast. The first swipe makes the photo grow to its large place, the next one turns it black and white ----------
+  // (Owen, 1-1: "The desktop editor should go from exp to contrast in the small screen. The first swipe should animate the image getting bigger".)
   var ed = $('.dvh-ed');
   if (ed && !still) (function () {
-    var pin = $('.dvh-ed__pin', ed), pics = $$('.dvh-ed__art picture', ed), zoom = pics[2].cloneNode(true), n = 0, lastTop = null, ios = window.CSS && CSS.supports && CSS.supports('-webkit-touch-callout', 'none');
-    zoom.className = 'dvh-ed__zoom'; $('img', zoom).alt = ''; pics[2].after(zoom);
+    var pin = $('.dvh-ed__pin', ed), art = $('.dvh-ed__art', ed), pics = $$('.dvh-ed__art picture', ed), steps = $$('.dvh-ed__steps img', ed), zoom = pics[1].cloneNode(true), n = 0, lastTop = null, ios = window.CSS && CSS.supports && CSS.supports('-webkit-touch-callout', 'none');
+    zoom.className = 'dvh-ed__zoom'; $('img', zoom).alt = ''; pics[1].after(zoom);
+    // AT: how far into the pin the photo grows, and turns black and white; WHEN: milliseconds to each step of the edit. done: steps shown, -1: not started. swiped: a new swipe since the edit started
+    var AT = [.15, .6], WHEN = [700, 1150, 1850, 2450, 2900], done = -1, timer = 0, swiped = false, lastWheel = 0, grown = 0, later = 0, GROW = 1400;
+    var step = function (i) { done = i; steps.forEach(function (e, j) { e.classList.toggle('is-on', j === i - 1); }); };
+    var end = function () { clearTimeout(timer); step(steps.length); };
+    var play = function () {
+      if (done >= 0) return; step(0); swiped = false; var from = performance.now();
+      (function next() { timer = setTimeout(function () { step(done + 1); if (done < steps.length) next(); else tick(); }, Math.max(0, WHEN[done] - (performance.now() - from))); })();
+    };
     var tick = function () {
       var r = ed.getBoundingClientRect(), room = r.height - pin.offsetHeight; if (room <= 0) return;
-      var ln = parseFloat(getComputedStyle(pin).getPropertyValue('--ln')) || 0, y = ln - r.top, i = Math.max(0, Math.min(pics.length - 1, Math.floor(y / room * pics.length)));
-      if (i !== n) { n = i; pics.forEach(function (e, j) { e.classList.toggle('is-on', j <= i); }); zoom.classList.toggle('is-on', i > 1); }
+      var ln = parseFloat(getComputedStyle(pin).getPropertyValue('--ln')) || 0, y = ln - r.top, p = y / room, i = p < AT[0] ? 0 : p < AT[1] ? 1 : 2;
+      if (done < 0 && i) end();   // opened below the small view
+      if (i && !n && done < steps.length) { if (swiped) end(); else i = 0; }   // still gliding from the swipe that brought it here: the edit plays to its end first
+      if (i && !n) grown = performance.now();
+      var left = i === 2 && n < 2 ? GROW - (performance.now() - grown) : 0; if (left > 0) { i = 1; clearTimeout(later); later = setTimeout(tick, left + 20); }   // a hard swipe: the large photo is seen first all the same
+      if (i !== n) { n = i; pics.forEach(function (e, j) { e.classList.toggle('is-on', j <= i); }); zoom.classList.toggle('is-on', i > 0); }
       // iPhone and iPad Safari: taken off its pin once it has let go, so it passes under the clock whole (see the lens above)
       if (ios && r.top !== lastTop) { var down = lastTop === null || r.top < lastTop; lastTop = r.top; pin.classList.toggle('is-off', y - room > (down ? 1 : 4)); }
     };
+    window.addEventListener('touchstart', function () { swiped = true; }, { passive: true }); window.addEventListener('keydown', function () { swiped = true; });
+    window.addEventListener('wheel', function (e) { if (e.timeStamp - lastWheel > 220) swiped = true; lastWheel = e.timeStamp; }, { passive: true });   // a pause before it: a new turn of the wheel, not the last one running out
     document.addEventListener('scroll', tick, { passive: true, capture: true }); window.addEventListener('resize', tick); tick();
-    new IntersectionObserver(function (e, io) { if (e[0].isIntersecting) { io.disconnect(); pics.concat(zoom).forEach(function (p) { $('img', p).loading = 'eager'; }); } }, { rootMargin: '150% 0px' }).observe(ed);
+    new IntersectionObserver(function (e, io) { if (e[0].isIntersecting) { io.disconnect(); pics.concat(zoom).map(function (p) { return $('img', p); }).concat(steps).forEach(function (i) { i.loading = 'eager'; }); } }, { rootMargin: '150% 0px' }).observe(ed);
+    new IntersectionObserver(function (e) { if (e[e.length - 1].isIntersecting) play(); }, { threshold: .7 }).observe(art);
+    new IntersectionObserver(function (e) { var l = e[e.length - 1]; if (!l.isIntersecting && l.boundingClientRect.top >= 0) { clearTimeout(timer); step(0); done = -1; } }).observe(ed);   // back above it: it plays again the next time
   })();
 
   // ---------- the phone app: the DispoVision logo unfolds into the app's icon as the page scrolls ----------

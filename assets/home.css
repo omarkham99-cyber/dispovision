@@ -165,11 +165,15 @@ html body .dvh .dvh-ed .dvh-say { margin: clamp(6px, 1.2vh, 14px) auto clamp(12p
 .dvh-ed__art { position: relative; width: min(100%, 1180px, (100vh - var(--ln) - 270px) * 1.6); width: min(100%, 1180px, (100svh - var(--ln) - 270px) * 1.6); min-width: min(100%, 420px); aspect-ratio: 1.6; margin-bottom: clamp(14px, 2.6vh, 28px); border-radius: .85% / 1.36%; box-shadow: 0 0 0 1px rgba(255, 255, 255, .16), 0 24px 60px rgba(0, 0, 0, .45); overflow: hidden; }
 .dvh-ed__art picture { position: absolute; inset: 0; opacity: .001; transition: opacity .6s ease; }   /* unseen, but kept unpacked, so the next one is there at once */
 .dvh-ed__art picture.is-on { opacity: 1; }
-/* From the second picture to the third, the chosen photo itself grows from its place among the six to its large place: a copy of the third
-   picture, cut to the photo (home.js adds it). The third picture is black where the photo lands, so the photo is never seen twice.
+/* The edit in the small view: the part of the window that changes, one picture a step, switched at once as the editor does it (home.js) */
+.dvh-ed__steps { position: absolute; left: 16.875%; top: 49%; width: 18.75%; height: 37%; }
+html body .dvh .dvh-ed__steps img { position: absolute; inset: 0; opacity: .001; }
+html body .dvh .dvh-ed__steps img.is-on { opacity: 1; }
+/* From the small view to the large one, the chosen photo itself grows from its place among the six to its large place: a copy of the large
+   picture, cut to the photo (home.js adds it). The large picture is black where the photo lands, so the photo is never seen twice.
    Places measured in the pictures: --cut is the large photo's edges, --from puts it over the small one. */
 .dvh-ed__art { --cut: 10.2% 28.25% 22.67% 43.79%; --from: translate(8.99%, 46.16%) scale(.3636); }
-.dvh-ed__art picture:nth-of-type(3)::after { content: ""; position: absolute; inset: var(--cut); background: #000; box-shadow: 0 0 0 2px #000; }
+.dvh-ed__art picture:nth-of-type(2)::after { content: ""; position: absolute; inset: var(--cut); background: #000; box-shadow: 0 0 0 2px #000; }
 .dvh-ed__art picture.dvh-ed__zoom { clip-path: inset(var(--cut)); transform: var(--from); transform-origin: 0 0; transition: transform .8s cubic-bezier(.4, 0, .15, 1), opacity 0s .8s; }
 .dvh-ed__art picture.dvh-ed__zoom.is-on { transform: none; transition: transform .8s cubic-bezier(.4, 0, .15, 1), opacity 0s; }
 html body .dvh .dvh-ed__art img { width: 100%; height: 100%; object-fit: cover; }
