@@ -1,10 +1,10 @@
 # The spin at the end of the lens part, like a prize wheel (Owen, 1-1): two turns around the lens's own axis that only get slower, leaning to the side and back, through seven
-# of the lens's colors. The color belongs to the ANGLE, so the fades slow down with the wheel. lens_spin_move.py > poses.json (for lens_spin_render.py); --page <where.json> > spin2.json (for home.js)
+# of the lens's colors. The color belongs to the ANGLE, so the fades slow down with the wheel. lens_spin_move.py > poses.json (for lens_spin_render.py); --page <where.json> > spin3.json (for home.js)
 import json, math, sys
 TURNS, SECONDS, LEAN = 2, 4.4, 32
 # The parts of the lens from back to front, in centimeters: how deep each lies behind the front, and the circle it is seen in (radius, and the circle's own depth when it is another): the side in
-# four slices (the grips reach 3.08), the front, the cone, the glass. Measured on the pictures with the renderer's own camera: the circles cover the lens exactly, at every angle.
-LAYERS = [[1.4, 2.99], [1.15, 3.08], [.8, 3.08], [.45, 3.08], [.08, 2.99], [.5, 1.8, .2], [.3, .7, .3]]
+# four slices (the grips reach 3.1), the front, the cone, the glass. Measured on the pictures with the renderer's own camera: the circles cover the lens exactly, at every angle.
+LAYERS = [[1.4, 3.03], [1.15, 3.12], [.8, 3.12], [.45, 3.12], [0, 3.03], [.5, 1.8, .2], [.3, .7, .3]]
 COLORS = ['ac0300', 'fec4dd', '0f5ea0', '5fccb7', '04af47', 'f0c940', 'b7561f']   # red, pink, blue, teal, green, yellow, and the main one, burnt orange
 M = 4400; v = [0.]
 for i in range(M): u = (i + .5) / M; r = min(1, u / .07); v.append(v[-1] + r * r * (3 - 2 * r) * (1 - u) ** 1.25)   # one pull, then friction

@@ -66,6 +66,10 @@ html body .dvh .dvh-big { font-size: clamp(21px, 2.7vw, 33px); line-height: 1.45
 .dvh-ln::before { content: ""; z-index: -1; background: rgba(13, 13, 13, .78); -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px); }
 /* iPhone and iPad: Safari paints a solid strip of the page's color behind the clock, so the glass starts solid there and clears on the way down: no line between the two. */
 @supports (-webkit-touch-callout: none) { .dvh-ln::before { background: linear-gradient(var(--bar), rgba(13, 13, 13, .78) 75%); } }
+/* Safari on a Mac: the page shines through its toolbar and tabs, as on apple.com (Owen, 1-1: "make ours function like that"). Two things are needed for it. The window has to scroll (dark.css). And no
+   pinned bar may stand at the top of the window while the page is at its top: Safari takes the bar's color there, paints toolbar and tabs in it, and keeps it for good. So the bar is a part of the page
+   until the page moves, and pinned from then on (bar.js, `is-pinned`); both are in the same place. */
+@supports (font: -apple-system-body) and (not (-webkit-touch-callout: none)) { .dvh-ln:not(.is-pinned)::before, .dvh-ln:not(.is-pinned) .dvh-ln__in { position: absolute; } }
 @media (prefers-reduced-transparency: reduce) { .dvh-ln::before { background: var(--bar); } }
 /* The store's slide-out menu is not used here (this bar has no menu button), but it sat pinned just off the left edge of every page. */
 html body #NavDrawer { display: none !important; }
@@ -269,9 +273,9 @@ html body .dvh .dvh-hero__say { width: min(25em, 100% - 44px); margin: clamp(72p
 .dvh-seq { opacity: 0; transition: opacity .5s ease; }
 .dvh-seq.is-on { opacity: 1; }
 /* The lens at the top is there from the start: the turn's first picture stands in until the turn is loaded and plays on from it. */
-#dvh-hero-seq { opacity: 1; transition: none; background: url(/assets/home/hero4-l/40.webp) center / 100% 100% no-repeat; }
-@media (max-width: 699px) { #dvh-hero-seq { background-image: url(/assets/home/hero4-s/40.webp); } }
-@media (prefers-reduced-motion: reduce) { #dvh-hero-seq { background-image: url(/assets/home/hero-rest3.webp); } }
+#dvh-hero-seq { opacity: 1; transition: none; background: url(/assets/home/hero5-l/00.webp) center / 100% 100% no-repeat; }
+@media (max-width: 699px) { #dvh-hero-seq { background-image: url(/assets/home/hero5-s/00.webp); } }
+@media (prefers-reduced-motion: reduce) { #dvh-hero-seq { background-image: url(/assets/home/hero-rest4.webp); } }
 #dvh-hero-seq.is-on { background: none; }
 
 /* ---- what it is: the one-sentence description, big, then every lens drifting past in one row without end ("Can that lineup of

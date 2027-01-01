@@ -19,6 +19,10 @@
   var edge = function () { document.documentElement.style.setProperty('--sb', Math.max(0, window.innerWidth - document.body.clientWidth) + 'px'); };
   edge(); window.addEventListener('resize', edge); window.addEventListener('load', edge);
 
+  // ---------- Safari on a Mac shows the page through its toolbar and tabs, as long as the bar is pinned only once the page has moved (home.css) ----------
+  var ln = $('.dvh-ln'), pin = function () { ln.classList.toggle('is-pinned', window.scrollY > 0); };
+  if (ln) { window.addEventListener('scroll', pin, { passive: true }); pin(); }
+
   // ---------- the footer waits until the page is nearly over ----------
   // It is pinned behind the whole page and uncovered at the end. During a fast scroll a browser can be a moment late painting the page, and the
   // footer showed through the gap in the middle of the page, so it is not drawn at all until the end is about a screen away.

@@ -11,17 +11,16 @@
   --color-form: #232323 !important; --color-form-text: #f2f2f2 !important; --g-btn-outline-color: #f2f2f2 !important; --g-color-carousel: #f2f2f2 !important;
   --color-disabled: #3a3a3a !important; --color-disabled-border: #4a4a4a !important; --color-disabled-text: rgba(255, 255, 255, .4) !important;
 }
-/* Safari on a Mac stretches the page when a scroll runs into its top. The page scrolls inside <body>, and there Safari kept jumping between the
-   stretched and the plain page, so the lens picture flickered on every hard scroll up (measured: 27 jumps in two scrolls, none without the stretch). */
-@media (min-width: 700px) { html body { overscroll-behavior-y: none; } }
-/* iPad: the window scrolls, as on phones. From 992 px up the store's theme scrolls <body> inside a window that stands still, and there Safari's own
-   blurred strip reached about 40 px below its tabs, over the logo and the buttons of the bar (Owen's iPad Pro 13, iPadOS 27.2.1, on its side, 12-31:
-   "What's happening with the nav bar here? It's being blocked"). These four lines are what the theme itself does up to 991 px. */
-@supports (-webkit-touch-callout: none) { html, html body { height: auto !important; min-height: 100% !important; overflow-x: clip !important; overflow-y: visible !important; } }
+/* The window scrolls, on every device. From 992 px up the store's theme scrolls <body> inside a window that stands still. There Safari's own blurred strip reached about 40 px below the
+   iPad's tabs, over the logo and the buttons of the bar (Owen's iPad Pro 13, iPadOS 27.2.1, on its side, 12-31: "What's happening with the nav bar here? It's being blocked"), and on a Mac
+   Safari had nothing to show through its toolbar and tabs (Owen, 1-1: "on apple.com, their url bar and tabs are frosted glass"). The first line is what the theme itself does up to 991 px. */
+html, html body { height: auto !important; min-height: 100% !important; overflow-x: clip !important; overflow-y: visible !important; }
+/* Safari on a Mac stretches the page when a scroll runs into its top, and the lens picture flickered on every hard scroll up (measured: 27 jumps in two scrolls, none without the stretch). */
+@media (min-width: 700px) { html, html body { overscroll-behavior-y: none; } }
 html, html body, html body .page-container, html body .main-content { background: var(--dv-bg) !important; color: var(--dv-fg) !important; }
-/* Safari fills its own strip above the page (under its tabs, on a Mac) with the color of <body>: that is the bar's color, or a lighter stripe stands between the two
+/* Safari fills its own strip above the page (under its tabs, on a Mac) with the page's own ground: that is the bar's color, or a lighter stripe stands between the two
    (Owen, 1-1: "There's a gap here between the top of the nav bar and the URL bar"). The page itself is .page-container, which covers all of it. */
-@media (hover: hover) and (pointer: fine) { html body { background: #0f0f0f !important; } }
+@media (hover: hover) and (pointer: fine) { html, html body { background: #0f0f0f !important; } }
 html body h1, html body h2, html body h3, html body h4, html body h5 { color: var(--dv-fg) !important; }
 html body .js-loading .loading_site { background: var(--dv-bg) !important; }
 
