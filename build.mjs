@@ -210,7 +210,7 @@ function mirror(html, {title, canonical, at}) {
     + (at === 'home' ? '' : '<link rel="stylesheet" href="/assets/pages.css?v=' + STAMP + '">') + '<script defer src="/assets/bar.js?v=' + STAMP + '"></script>\n</head>');   // home.css: the bar, the lettering, the buttons (and the home page's sections); pages.css: the other pages
   // 3e. the browser tab icon is this site's own mark (black on a white circle, tools/tab_icon.py), in place of the store's C. Safari's dark tabs put a light square behind a black icon
   if (!/<link rel="shortcut icon"[^>]*>/.test(html)) throw new Error('no tab icon link');
-  html = html.replace(/<link rel="shortcut icon"[^>]*>/, '<link rel="icon" type="image/png" sizes="32x32" href="/assets/dv-icon-32.png?v=5"><link rel="icon" type="image/png" sizes="192x192" href="/assets/dv-icon-192.png?v=5"><link rel="apple-touch-icon" href="/assets/dv-touch-icon.png?v=2">');
+  html = html.replace(/<link rel="shortcut icon"[^>]*>/, '<link rel="icon" type="image/png" sizes="32x32" href="/assets/dv-icon-32.png?v=6"><link rel="icon" type="image/png" sizes="192x192" href="/assets/dv-icon-192.png?v=6"><link rel="apple-touch-icon" href="/assets/dv-touch-icon.png?v=2">');
   // 4. this page's own name and address
   html = html.replace(/<title>[\s\S]*?<\/title>/, '<title>' + title + '</title>')
              .replace(/<link rel="canonical"[^>]*>/, '<link rel="canonical" href="' + canonical + '">')

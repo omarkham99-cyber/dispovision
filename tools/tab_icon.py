@@ -22,9 +22,10 @@ for d in re.findall(r'<path[^>]* d="([^"]+)"', svg):
 y, x = np.mgrid[:N, :N] + .5
 disk = np.hypot(x - N/2, y - N/2) <= N/2
 def icon(n):
-    s = lambda a: np.array(Image.fromarray((a * 255).astype('uint8')).resize((n, n), Image.BOX))
-    g = s(disk & ~ink)
-    return Image.fromarray(np.dstack([g, g, g, s(disk)]), 'RGBA')
+    s = lambda a: np.array(Image.fromarray(a.astype('float32')).resize((n, n), Image.BOX))
+    al = s(disk); g = s(disk & ~ink) / np.maximum(al, 1e-6)   # the half-clear pixels around the circle are as white as the circle: gray ones were a thin ring on Safari's white tile (Owen, 1-1)
+    b = lambda a: (np.clip(a, 0, 1) * 255 + .5).astype('uint8')
+    return Image.fromarray(np.dstack([b(np.where(al > 0, g, 1))] * 3 + [b(al)]), 'RGBA')
 icon(192).save(os.path.join(ROOT, 'assets/dv-icon-192.png'), optimize=True)
 icon(32).save(os.path.join(ROOT, 'assets/dv-icon-32.png'), optimize=True)
 icon(48).save(os.path.join(ROOT, 'favicon.ico'), sizes=[(16, 16), (32, 32), (48, 48)], append_images=[icon(16), icon(32)])
