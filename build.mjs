@@ -210,7 +210,7 @@ function mirror(html, {title, canonical, at}) {
   html = html.replace(/url\((['"]?)[^'")]*\/assets\/hero-bg-white\.jpg[^'")]*\1\)/g, "url('/assets/hero-bg-black.jpg?v=1')");
   if (!html.includes('</head>')) throw new Error('no </head>');
   html = html.replace('</head>', '<meta name="color-scheme" content="dark"><meta name="theme-color" content="#0f0f0f"><link rel="stylesheet" href="/assets/dark.css?v=' + STAMP + '"><link rel="stylesheet" href="/assets/home.css?v=' + STAMP + '">'
-    + (at === 'home' ? '' : '<link rel="stylesheet" href="/assets/pages.css?v=' + STAMP + '">') + '<script defer src="/assets/bar.js?v=' + STAMP + '"></script>\n</head>');   // home.css: the bar, the lettering, the buttons (and the home page's sections); pages.css: the other pages
+    + (at === 'home' ? '' : '<link rel="stylesheet" href="/assets/pages.css?v=' + STAMP + '">') + '<script defer fetchpriority="high" src="/assets/bar.js?v=' + STAMP + '"></script>\n</head>');   // home.css: the bar, the lettering, the buttons (and the home page's sections); pages.css: the other pages
   // 3e. the browser tab icon is this site's own mark (black on a white circle, tools/tab_icon.py), in place of the store's C. Safari's dark tabs put a light square behind a black icon
   if (!/<link rel="shortcut icon"[^>]*>/.test(html)) throw new Error('no tab icon link');
   html = html.replace(/<link rel="shortcut icon"[^>]*>/, '<link rel="icon" type="image/png" sizes="32x32" href="/assets/dv-icon-32.png?v=6"><link rel="icon" type="image/png" sizes="192x192" href="/assets/dv-icon-192.png?v=6"><link rel="apple-touch-icon" href="/assets/dv-touch-icon.png?v=2">');
@@ -295,7 +295,8 @@ let homePage = mirror(await page(HOME), {title: 'DispoVision | Disposable Camera
   // A short code for what the home page looks like now. home.js compares it with the copy on the server, so a tab left open (or a copy the browser kept) never goes on showing an older page.
   const homeVer = crypto.createHash('sha1').update(body).update(fs.readFileSync(HERE + 'assets/home.css')).update(fs.readFileSync(HERE + 'assets/home.js')).update(fs.readFileSync(HERE + 'assets/bar.js')).digest('hex').slice(0, 12);
   fs.writeFileSync(HERE + 'assets/home.ver', homeVer);
-  homePage = homePage.replace('</head>', '<meta name="dv-home-ver" content="' + homeVer + '"><script defer src="/assets/home.js?v=' + STAMP + '"></script>\n</head>');
+  // (fetchpriority: a browser asks for a deferred script last, so on a slow line the pictures came first and nothing moved for a long time)
+  homePage = homePage.replace('</head>', '<meta name="dv-home-ver" content="' + homeVer + '"><script defer fetchpriority="high" src="/assets/home.js?v=' + STAMP + '"></script>\n</head>');
 }
 // ---- the pages written here (12-20, on the About and Contact pages: "This looks like the color precision about page...", "THESE ARE
 //      DIFFERENT WEBSITES. THEY SHOULD LOOK DIFFERENT"): the store's page supplies only the frame (head, theme, footer); the content is
