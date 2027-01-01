@@ -94,7 +94,9 @@
   // never in the address: with #lens there, a reload opened the page in the middle (Owen 12-31: "when I reload it why does it jump right to the 2nd section?").
   // A click on one of the two only picks it: it lights up, the part below becomes that one's, and the page stays where it is (Owen, asked on 12-31 what a click
   // should do: "Stay on page 1"; "should not scroll, auto to page 2" had been read as "go to page 2 by itself"). A reload starts at the top.
-  var root = $('.dvh'), picks = $$('.dvh-two__a');
+  // ON PHONES the two are a page of their own (home.css), and the picked one comes in from the right, with a tap on it or a swipe up for the one that is lit;
+  // the browser's Back or the bar's logo slides it out again (Owen, 1-1: "I told you so long ago to make it come in from the right on mobile").
+  var root = $('.dvh'), picks = $$('.dvh-two__a'), html = document.documentElement, phone = window.matchMedia('(max-width: 699px)');
   var choose = function (name) {
     if (!picks.length) return;
     root.setAttribute('data-on', name);
@@ -102,19 +104,52 @@
     window.dispatchEvent(new Event('resize'));   // what was out of the page is measured again, now that it has a place in it
   };
   var top = function (y) { [window, document.body].forEach(function (e) { e.scrollTo({ top: y || 0, behavior: 'instant' }); }); };   // on wide screens the theme scrolls the body
+  var open = function (name) { if (name) root.setAttribute('data-open', name); else root.removeAttribute('data-open'); choose(name || root.getAttribute('data-on')); if (name) document.getElementById(name).scrollIntoView({ behavior: 'instant', block: 'start' }); else top(); };
+  // way: 'in' from the right, 'out' to the right (home.css). A browser without view transitions, or a visitor who wants less motion, gets the other page at once.
+  var sliding = null, slide = function (way, name) {
+    if (still || !document.startViewTransition || document.hidden) return open(name);
+    html.setAttribute('data-slide', way);
+    var t = document.startViewTransition(function () { open(name); }), done = function () { if (sliding === t) { sliding = null; html.removeAttribute('data-slide'); } };
+    sliding = t; t.finished.then(done, done);
+  };
+  var bring = function (name) { var s = history.state || {}; try { history[s.open && s.dv === name ? 'replaceState' : 'pushState']({ dv: name, open: true, on: true }, ''); } catch (x) {} slide('in', name); };
   if (picks.length) {
     choose(root.getAttribute('data-on') || 'lens');
     var go = window.DVopen || {}, to = go.to && document.getElementById(go.to), land = function () { to.scrollIntoView({ behavior: 'instant', block: 'start' }); };
-    if (to) {   // a link to one of the sections: there at once, and once more when everything has its size, unless the visitor has moved on
+    if (to && !(phone.matches && to.classList.contains('dvh-part'))) {   // a link to one of the sections: there at once, and once more when everything has its size, unless the visitor has moved on
       land(); var moved = false; ['wheel', 'touchstart', 'keydown', 'pointerdown'].forEach(function (n) { window.addEventListener(n, function () { moved = true; }, { passive: true, once: true }); });
       window.addEventListener('load', function () { if (!moved) land(); });
     } else if (go.y) top(go.y);
     window.addEventListener('pagehide', function () { try { history.replaceState(Object.assign({}, history.state, { y: Math.round(window.scrollY || document.body.scrollTop) }), ''); } catch (e) {} });
+    window.addEventListener('popstate', function (e) {
+      var s = e.state || {}, name = s.open && s.dv || '';
+      if (name === (root.getAttribute('data-open') || '')) return;
+      if (e.hasUAVisualTransition || !phone.matches) open(name); else slide(name ? 'in' : 'out', name);   // (a swipe from the screen's edge has moved the page already)
+    });
+    phone.addEventListener('change', function () { if (phone.matches && !root.hasAttribute('data-open') && (window.scrollY || document.body.scrollTop) > window.innerHeight / 2) root.setAttribute('data-open', root.getAttribute('data-on')); });   // a phone turned upright again while reading
+    // what each part opens with is fetched once the page is there, so it does not come in empty (a part that is out of the page loads nothing by itself)
+    var ahead = function () { if (phone.matches) $$('.dvh-short img, .dvh-ed__art picture.is-on img').forEach(function (i) { i.loading = 'eager'; }); };
+    if (document.readyState === 'complete') ahead(); else window.addEventListener('load', ahead);
+    var two = $('.dvh-two'), from = null;   // a swipe up on the two: the lit one comes in from the right; nothing scrolls
+    two.addEventListener('touchstart', function (e) { var d = document.scrollingElement; from = phone.matches && e.touches.length === 1 && !sliding && d.scrollHeight - d.clientHeight - d.scrollTop < 3 ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : null; }, { passive: true });
+    two.addEventListener('touchmove', function (e) {
+      if (!from || e.touches.length !== 1) return;
+      if (from.done) { if (e.cancelable) e.preventDefault(); return; }   // the rest of the same swipe does not scroll what came in
+      var up = from.y - e.touches[0].clientY, side = Math.abs(from.x - e.touches[0].clientX);
+      if (up < 0 && -up > 8) { from = null; return; }   // down: the browser's own (reload)
+      if (up > side && e.cancelable) e.preventDefault();
+      if (up > 36 && up > side) { from.done = true; bring(root.getAttribute('data-on')); }
+    }, { passive: false });
   }
   document.addEventListener('click', function (e) {
     var p = e.target.closest && e.target.closest('.dvh a[data-pick]'), a = e.target.closest && e.target.closest('.dvh a[href^="#"]'), t = a && document.querySelector(a.getAttribute('href')); if (!t) return;
     if (e.metaKey || e.ctrlKey || e.shiftKey) return;
     e.preventDefault(); e.stopImmediatePropagation();
+    if (p && phone.matches) return bring(p.getAttribute('data-pick'));
+    if (t.id === 'top' && phone.matches && root.hasAttribute('data-open')) {   // the bar's logo leads back to the two
+      if ((history.state || {}).on) history.back(); else { try { history.replaceState({ dv: root.getAttribute('data-on') }, ''); } catch (x) {} slide('out', ''); }
+      return;
+    }
     if (p) { choose(p.getAttribute('data-pick')); try { history.replaceState(Object.assign({}, history.state, { dv: p.getAttribute('data-pick') }), ''); } catch (x) {} return; }
     var how = still ? 'auto' : 'smooth';
     if (t.id === 'top') { document.body.scrollTo({ top: 0, behavior: how }); window.scrollTo({ top: 0, behavior: how }); } else t.scrollIntoView({ behavior: how, block: 'start' });

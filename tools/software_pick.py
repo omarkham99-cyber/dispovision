@@ -2,7 +2,7 @@
 # The folder holds the two models (not in this repository; tools/editor-shots.md says whose they are), phone_ready.blend (tools/software_phone.py makes it), and the two screens, macw5.png and pad5.png (tools/editor-shots.md says how).
 import bpy,sys,math,os,json
 from mathutils import Matrix,Vector
-a=sys.argv[sys.argv.index('--')+1:];src,out,W,samples=a[0],a[1],int(a[2]),int(a[3]);L=json.loads(a[4] if len(a)>4 else '{"macimg":"macw5.png","padimg":"pad5.png","light":[[45,-20,75,0,0,5,60,60,80000]],"mac":[0,0,0,0,0,0],"phone":[-14.4,-24,0,30,4,-32],"pad":[16.4,-19,0,-28,4,0],"cam":[12,0,190,18.4],"aim":[0,0,9],"padsize":76,"phonesize":109,"sky":[[0.8,-0.3,0.7,4,0.8],[-0.8,-0.2,0.5,6,0.8],[0,1,0.6,5,1]],"room":0.08,"glow":2,"edge":[0.6,0.5],"macmetal":[0.1,0.5],"phoneat":[0.2959557692307692,0.574017094017094],"phonemetal":[0.3,0.095,0.145,0.4]}')   # each: x, y, z, turn, lean back, roll
+a=sys.argv[sys.argv.index('--')+1:];src,out,W,samples=a[0],a[1],int(a[2]),int(a[3]);L=json.loads(a[4] if len(a)>4 else '{"macimg":"macw5.png","padimg":"pad5.png","light":[[45,-20,75,0,0,5,60,60,80000]],"mac":[0,0,0,0,0,0],"phone":[-14.4,-20,0,28,4,0],"pad":[16.4,-19,0,-28,4,0],"cam":[12,0,190,18.4],"aim":[0,0,9],"padsize":76,"phonesize":109,"sky":[[0.8,-0.3,0.7,4,0.8],[-0.8,-0.2,0.5,6,0.8],[0,1,0.6,5,1]],"room":0.08,"glow":2,"edge":[0.6,0.5],"macmetal":[0.1,0.5],"phoneat":[0.274,0.574],"phonemetal":[0.15,0.043,0.077,0.4],"phonespin":32}')   # each: x, y, z, turn, lean back, roll
 bpy.ops.wm.read_factory_settings(use_empty=True);D=bpy.data;S=bpy.context.scene;rad=math.radians
 def bring(f):
     was=set(D.objects);bpy.ops.import_scene.gltf(filepath=os.path.join(src,f));bpy.context.view_layer.update();return [o for o in D.objects if o not in was]
@@ -110,6 +110,8 @@ from bpy_extras.object_utils import world_to_camera_view as see
 R.resolution_x=W;R.resolution_y=round(W*.72);bpy.context.view_layer.update()
 def mid():
     bpy.context.view_layer.update();p=hd.matrix_world@Vector((0,-.0005,0));return p,see(S,cam,p)
+if 'phonespin' in L:   # the phone as placed, then only rotated in the picture, around the line from the camera through its middle (degrees, + leans its top to the left)
+    bpy.context.view_layer.update();p=hd.matrix_world@Vector((0,-.0005,0));hd.matrix_world=Matrix.Translation(p)@Matrix.Rotation(rad(L['phonespin']),4,(cam.location-p).normalized())@Matrix.Translation(-p)@hd.matrix_world
 if 'phoneat' in L:   # the middle of the phone, in the picture: from the left, from the top (0 to 1)
     for _ in range(4):
         p,q=mid();h=2*math.tan(cd.angle/2)*q.z;X,Y,_z=[cam.matrix_world.to_3x3().col[i] for i in range(3)]

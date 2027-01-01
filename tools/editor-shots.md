@@ -33,8 +33,17 @@ The light (Owen, of a flat gray one with white lines around the edges: "The ligh
 The MacBook Pro is the dark gray one (`macmetal`; Owen, of the silver one with the screen shining on it: "make it the dark grey MacBook Pro so it's not a bright and reflective here").
 The photo is in the MIDDLE of each screen (Owen: "Why on the iPad does it go to the right"): the photo list is closed (`desk.panel = false`). The MacBook Pro shows a wide photo, Owen's palazzo, which fills its window;
 the iPad shows the portrait. Both screens are taken as the editor's pictures above are, on All photos, and are kept with the models as macw5.png (2400 x 1500) and pad5.png (1240 x 1653).
+January 1, of that leaning iPhone: "why is the iPhone facing down now", "I didn't tell you to change how it's pointing, just rotation", "it needs to be a hooch more left". So the iPhone is placed as it stood before
+(`phone`) and then only rotated in the picture (`phonespin`); never turned in the room and leaned after, which points its screen at the floor.
+
 `tools/software_phone.py` saves the site's own iPhone with the app's camera on its screen; `tools/software_pick.py` renders all three (2600 wide, 200 samples, some seconds). Saved at 1600 wide.
 
 The models are free, CC Attribution, and not in this repository (they are in Documents/Color Precision/3D models/DispoVision site):
 - "MacBook Pro M3 16 inch 2024" by jackbaeten, sketchfab.com/3d-models/macbook-pro-m3-16-inch-2024-8e34fc2b303144f78490007d91ff57c4
 - "Apple Pencil & iPad Pro" by eltayerkebulan, sketchfab.com/3d-models/apple-pencil-ipad-pro-405089fc7b7d4509a6e1d35b185db384 (the Pencil is left out)
+
+## January 1: phones, and the iPhones' colors
+
+- The editor section shows the Mac window on phones too (`mac-1..4.webp`). `pad-1..4.webp` stood there: "Why is this the iPad". They are not on the page now.
+- The three iPhones of the live album are three colors of the iPhone 18 Pro ("The phones should be the 3 different iPhone 18 pro colors"): `phone-silver.webp`, `phone-burgundy.webp` (the middle one, and the one in the
+  Cloud section, which is the same phone), `phone-glacier.webp`. Black, the fourth, is lost on the dark page. `tools/phone_colors.py` renders them.
