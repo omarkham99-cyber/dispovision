@@ -600,7 +600,7 @@
     document.addEventListener('scroll', tick, { passive: true, capture: true });
     window.addEventListener('resize', function () { if (!data || !app.offsetHeight) return; geo = null; size(); if (at >= 0) { drawn = -1; show(performance.now()); } tick(); });
     // The logo and the icon are four small files. They are fetched once the page is there, long before anyone gets here: on a slow line these screens stayed empty until they came.
-    var few = null, small = function () { return few || (few = Promise.all([fetch('/assets/home/morph.json?v=1').then(function (r) { return r.json(); }), load('/assets/dv-logo.svg?v=1', true), load('/assets/home/app-icon-off.webp?v=1', true), load('/assets/home/app-icon.webp?v=1', true)])); };
+    var few = null, small = function () { return few || (few = Promise.all([fetch('/assets/home/morph.json?v=1').then(function (r) { return r.json(); }), load('/assets/dv-logo.svg?v=2', true), load('/assets/home/app-icon-off.webp?v=1', true), load('/assets/home/app-icon.webp?v=1', true)])); };
     var early = function () { small().then(function (got) { if (!got[1] || !got[2] || !got[3]) few = null; }, function () { few = null; }); };   // (one did not come: asked for again at the section)
     if (document.readyState === 'complete') early(); else window.addEventListener('load', early);
     new IntersectionObserver(function (e, io) {

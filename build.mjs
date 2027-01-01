@@ -183,7 +183,7 @@ function mirror(html, {title, canonical, at}) {
     sub(/href="[^"]*\/policies\/privacy-policy"/g, 'href="/privacy/"', 'Privacy Policy');
     // the footer's logo and its two social icons are DispoVision's own: the DV mark, its Facebook Page, its Instagram (they were the store's C,
     // the store's Facebook group, which shows "not available" to anyone outside the group, and the store's Instagram)
-    sub(/<div class="image-content__image-container logofooter mb-4"[^>]*>\s*<a class="image-content__image-wrapper_logo"[\s\S]*?<\/a>\s*<\/div>/, '<div class="logofooter dv-foot-logo mb-4"><a href="/" aria-label="DispoVision"><img src="/assets/dv-logo.svg?v=1" alt="DispoVision" width="75" height="56" loading="lazy"></a></div>', 'the footer logo');
+    sub(/<div class="image-content__image-container logofooter mb-4"[^>]*>\s*<a class="image-content__image-wrapper_logo"[\s\S]*?<\/a>\s*<\/div>/, '<div class="logofooter dv-foot-logo mb-4"><a href="/" aria-label="DispoVision"><img src="/assets/dv-logo.svg?v=2" alt="DispoVision" width="75" height="56" loading="lazy"></a></div>', 'the footer logo');
     sub(/<a href="https:\/\/www\.facebook\.com\/[^"]*" title="Color Precision on Facebook"/, '<a href="https://www.facebook.com/profile.php?id=61597488853283" title="DispoVision on Facebook"', 'Facebook');
     sub(/<a href="https:\/\/www\.instagram\.com\/[^"]*" title="Color Precision on Instagram"/, '<a href="https://www.instagram.com/dispovision/" title="DispoVision on Instagram"', 'Instagram'); }
   // 3c3. the camera viewer shows each camera straight on the page, with no backdrop box: the store's pictures have a light
