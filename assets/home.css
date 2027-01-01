@@ -29,7 +29,7 @@ html body .dvh .dvh-wrap { width: min(1180px, 100% - 44px); margin-inline: auto;
 .dvh-mid { display: grid; justify-items: center; text-align: center; }
 .dvh section { position: relative; scroll-margin-top: var(--ln); }
 html.dv-wait .dvh-price { visibility: hidden; }
-@media (prefers-reduced-motion: no-preference) { html:has(.dvh), html:has(.dvh) body { scroll-behavior: smooth; } }
+@media (prefers-reduced-motion: no-preference) { html.dv-in:has(.dvh), html.dv-in:has(.dvh) body { scroll-behavior: smooth; } }   /* dv-in: once the page is in (site.js) */
 /* the home page has no store top bar: the black DispoVision bar is the only one (Owen 12-19: "The top nav bar with the cp logo
    should not even be there") */
 html body .shopify-section-group-header-group:not(#_) { display: none !important; }

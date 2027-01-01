@@ -98,6 +98,13 @@ window.DVsite = (function () {
   // Something is in it: the bar's button leads back to it (home.css). Known before the page is drawn, and again when the browser's Back brings a page up as it was.
   var full = function () { root.classList.toggle('dv-has-cart', store('dv-cart-n') > 0); };
   full(); window.addEventListener('pageshow', full);
+  // A PAGE OPENED AT A PART OF IT (/software/#editor): Safari works out where that is while the page is still coming in. With no footer yet there was not enough page to scroll, so it stopped 250 px
+  // short, and glided back there when it was put right. So nothing glides until the page is in (dv-in: home.css), and then it is taken there again, after Safari. (The home page does its own: home.js.)
+  window.addEventListener('load', function () {
+    var nav = performance.getEntriesByType('navigation')[0], part = location.pathname !== '/' && location.hash.length > 1 && nav && nav.type === 'navigate' && document.getElementById(location.hash.slice(1));
+    var go = function () { if (part) part.scrollIntoView({ block: 'start', behavior: 'instant' }); }; go();
+    requestAnimationFrame(function () { requestAnimationFrame(function () { go(); root.classList.add('dv-in'); }); });
+  });
   function create(lines) {
     return where.then(function (c) {
       return ask('mutation($i: CartInput!) { cartCreate(input: $i) { cart { ' + CART + ' } userErrors { message } } }', { i: { lines: lines, buyerIdentity: { countryCode: c } } });

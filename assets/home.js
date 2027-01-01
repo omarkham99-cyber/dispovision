@@ -97,8 +97,10 @@
       hero.style.willChange = running ? '' : 'auto';   // at rest it is drawn anew at the size it has
     };
     var still2 = function () { return (!over || a === (wantA ? IN : 0)) && t === (want ? END : 0); };
-    // the app's iPhone has landed, and its second page has slid in: only then is it the same picture as this one
-    var ready = function (y) { return y > over || phone.classList.contains('is-lit') && roll.classList.contains('is-on') && performance.now() - (phone.dvTurned || 0) > 740; };
+    // The app's iPhone has landed, and its second page has slid in and been seen: only then is it the same picture as this one. And every screen of the scene is here, unpacked: none flies out black.
+    var shots = $$('img', duo), asked = false, here2 = false;
+    var come = function () { if (!asked && shots.every(function (i) { return i.complete && i.naturalWidth; })) { asked = true; Promise.all(shots.map(function (i) { return i.decode ? i.decode().catch(function () {}) : 0; })).then(function () { here2 = true; }); } return here2; };
+    var ready = function (y) { return y > over || phone.classList.contains('is-lit') && roll.classList.contains('is-on') && performance.now() - (phone.dvTurned || 0) > 1300 && come(); };
     var tick = function () {
       if (!duo.offsetWidth) return; size(); if (!geo) return;
       var r = duo.getBoundingClientRect(), y = bar() - r.top, p = (y - over) / geo.far;
@@ -545,7 +547,9 @@
     var early = function () { small().then(function (got) { if (!got[1] || !got[2] || !got[3]) few = null; }, function () { few = null; }); };   // (one did not come: asked for again at the section)
     if (document.readyState === 'complete') early(); else window.addEventListener('load', early);
     new IntersectionObserver(function (e, io) {
-      if (!e[0].isIntersecting) return; io.disconnect(); [].forEach.call(phone.querySelectorAll('img'), function (i) { i.loading = 'eager'; }); var came = 0; seq.onframe = function () { if (++came > seq.n / 2) loaded = true; }; seq.fetch().then(function () { loaded = true; });   // every second picture is enough to start: the rest arrive while it plays
+      if (!e[0].isIntersecting) return; io.disconnect(); [].forEach.call(phone.querySelectorAll('img'), function (i) { i.loading = 'eager'; });
+      // The next scene's pictures go ahead of this one's hundred. Safari asks for a lazy picture only once it is on the screen: the Cloud's screens were black for nine seconds.
+      $$('.dvh-duo img').forEach(function (i) { i.fetchPriority = 'high'; i.loading = 'eager'; }); var came = 0; seq.onframe = function () { if (++came > seq.n / 2) loaded = true; }; seq.fetch().then(function () { loaded = true; });   // every second picture is enough to start: the rest arrive while it plays
       small().then(function (got) {
         if (!got[1] || !got[2] || !got[3]) throw 0;
         pics = got.slice(1); size(); data = got[0]; tick(); app.classList.add('is-live');
