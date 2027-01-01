@@ -234,8 +234,13 @@
         pump();
       });
     };
-    // (three at a time: with more, all of them came at the end, and none early)
-    var pump = function () { for (var q; !held && out.length < 3 && (q = next()); ) send(q, q.todo.shift()); };
+    // What the nearest movement can start with comes alone, the rest three at a time: with more on a slow line, all of them came at the end and none early.
+    var pump = function () {
+      for (var q; !held && out.length < 3 && (q = next()); ) {
+        var start = q.all - q.todo.length < q.need, d = far(q); if (out.some(function (o) { return o.q.got < o.q.need && far(o.q) <= d && !(start && o.q === q); })) return;
+        send(q, q.todo.shift());
+      }
+    };
     var back = function (from) { out.forEach(function (o) { if (!o.back && far(o.q) > from) { o.back = true; o.stop.abort(); } }); };
     window.addEventListener('scroll', function () { if (!wait) wait = setTimeout(function () { wait = 0; var q = next(); if (q) back(far(q) + 1); }, 150); }, { passive: true });
     return {
@@ -261,7 +266,7 @@
     var px = +cv.getAttribute(light ? 'data-px-s' : 'data-px'); if (px) cv.width = cv.height = px;
     var soft = +cv.getAttribute('data-soft') || 0;   // the pictures before this one pass too fast to need the large size
     var from = +cv.getAttribute('data-from') || 0;   // the movement starts at this picture; the ones before it are never asked for
-    this.n = n; this.from = from; this.ready = false;
+    this.n = n; this.from = from; this.ready = false; this.here = 0;
     this.draw = function (img, b) { if (!img) return; var g = cv.width / 300; x.clearRect(0, 0, cv.width, cv.height); if (b) x.drawImage(img, b[0] * g, b[1] * g, b[2] * g, b[3] * g); else x.drawImage(img, 0, 0, cv.width, cv.height); cv.classList.add('is-on'); };
     // data-box: the pictures are cut to what is in them, and this says where each one goes (on a 300 x 300 grid). They (and those of data-move) are also unpacked as they arrive and
     // kept that way: unpacking one at the moment it is shown makes a movement that plays by itself stutter.
@@ -279,8 +284,17 @@
       var packs = (window.DVpacks || {})[dir] || [], first = move ? 8 : 16, done = 0, good = 0, need = 0, todo = packs.map(function (p, k) { for (var j = 1; j < p.length; j += 3) if ((p[j] - from) % first === 0 || (move && p[j] === n - 1)) need = k + 1; return k; }); frames = new Array(n);
       return (self.loading = new Promise(function (ok) {
         self.ask = { cv: cv, todo: todo, need: need,
-          get: function (k, signal, again) { return fetch((again ? '/assets/home/packs/' : HOST) + packs[k][0], { signal: signal }).then(function (r) { if (!r.ok) throw 0; return r.blob(); }).then(function (b) { var p = packs[k], all = []; for (var j = 1; j < p.length; j += 3) all.push(open(b.slice(p[j + 1], p[j + 1] + p[j + 2], 'image/' + ext))); return Promise.all(all); }).catch(function () { return null; }); },
-          put: function (k, all) { var p = packs[k]; if (all) all.forEach(function (img, j) { frames[p[1 + 3 * j]] = img; if (img) good++; }); done++; self.here = good; if (self.onframe) self.onframe(); if (done === packs.length) { self.ready = good === n - from; ok(self.ready); } } };
+          // Each picture is taken out as soon as it has arrived; the bundle may still be on its way.
+          get: function (k, signal, again) {
+            var p = packs[k], j = 1, had = [], size = 0, all = [], mine = frames;
+            var take = function () { for (; j < p.length && size >= p[j + 1] + p[j + 2]; j += 3) if (!mine[p[j]]) all.push(one(p[j], new Blob(had).slice(p[j + 1], p[j + 1] + p[j + 2], 'image/' + ext))); };
+            var one = function (i, b) { return open(b).then(function (img) { if (!img) return; if (mine !== frames || mine[i]) { if (img.close) img.close(); return; } mine[i] = img; self.here = ++good; if (self.onframe) self.onframe(); }); };
+            return fetch((again ? '/assets/home/packs/' : HOST) + p[0], { signal: signal }).then(function (r) {
+              if (!r.ok) throw 0; if (!r.body || !r.body.getReader) return r.blob().then(function (b) { had = [b]; size = b.size; take(); });
+              var from = r.body.getReader(); return (function more() { return from.read().then(function (c) { if (c.done) return; had.push(c.value); size += c.value.length; take(); return more(); }); })();
+            }).then(function () { return Promise.all(all); }).then(function () { return j >= p.length; }).catch(function () { return null; });
+          },
+          put: function () { done++; if (self.onframe) self.onframe(); if (done === packs.length) { self.ready = good === n - from; ok(self.ready); } } };
         if (packs.length) line.add(self.ask); else ok(false);
       }));
     };
@@ -464,11 +478,13 @@
   // Once it is well in view it slows down, and its colors with it, to rest on black. On the way up, with less than a quarter of it left on the screen, it starts anew ("if you scroll up a section, it should be reset").
   // The footer waits for it (`dvh-spin` on <html>, see home.css). Pictures and ways: tools/lens_spin_move.py.
   var wheelCv = $('.dvh-end__spin'), wheelArt = $('.dvh-end__art');
-  if (wheelCv) whenCalm(function () { $('.dvh-end__img').loading = 'eager'; });   // the lens it ends on is there before anyone gets down to it
   if (wheelCv && !still && window.IntersectionObserver) (function () {
     var run = null, near = false, seen = 0, done = false, on = false, late = 0, low = false, FULL = 720;   // near: on the screen or about to be; seen: 0 off the screen, 1 a part of it, 2 well in view; low: less than a quarter of it, at the bottom
     var hold = function (wait) { document.documentElement.classList.toggle('dvh-spin', wait); };
-    var rest = function () { done = true; clearTimeout(late); wheelArt.classList.remove('is-turning'); hold(false); };   // under the canvas lies the black lens
+    // Under the canvas lies the black lens, larger and sharper. It is the same picture the canvas ends on, so it comes after what the spin starts with, and the canvas stays until it is there.
+    var end = $('.dvh-end__img'), SRC = end.getAttribute('src'), under = function () { if (!end.getAttribute('src')) { end.loading = 'eager'; end.src = SRC; } }; if (!end.complete || !end.naturalWidth) end.removeAttribute('src');
+    var bare = function () { if (done && end.complete && end.naturalWidth) wheelArt.classList.remove('is-turning'); }; end.addEventListener('load', bare);
+    var rest = function () { done = true; clearTimeout(late); under(); if (!run || !run.here) wheelArt.classList.remove('is-turning'); bare(); hold(false); };
     var anew = function () { done = false; clearTimeout(late); hold(true); if (run) { run.a = 0; run.from = -1; } if (run && run.has(0)) { run.frame(0); wheelArt.classList.add('is-turning'); } };
     var go = function () {
       if (on || done || !near || !run || !run.able()) return; on = true; clearTimeout(late);
@@ -485,7 +501,7 @@
     new IntersectionObserver(function (e) {   // four screens away the pictures come, and further away they go
       if (!e[e.length - 1].isIntersecting) { near = false; if (run) run.drop(); run = null; anew(); wheelArt.classList.remove('is-turning'); return; }
       if (run) return; var me = run = new Seq(wheelCv); me.a = 0; me.from = -1;
-      me.onframe = function () { if (run !== me) return; if (!me.up && me.has(me.n - 1)) { me.up = true; if (!done) { me.frame(me.n - 1); wheelArt.classList.add('is-turning'); } } go(); };   // the picture it ends on, the black lens, comes first and stands there until the spin can start
+      me.onframe = function () { if (run !== me) return; if (!me.up && me.has(me.n - 1)) { me.up = true; if (!done) { me.frame(me.n - 1); wheelArt.classList.add('is-turning'); } } if (me.able()) under(); go(); };   // the picture it ends on, the black lens, comes first and stands there until the spin can start
       me.fetch().then(function () { if (run === me) { if (me.able()) go(); else rest(); } });
     }, { rootMargin: '400% 0px' }).observe(wheelArt);
     new IntersectionObserver(function (e) { near = e[e.length - 1].isIntersecting; go(); }, { rootMargin: '15% 0px' }).observe(wheelArt);
