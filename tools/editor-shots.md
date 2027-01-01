@@ -48,5 +48,6 @@ The models are free, CC Attribution, and not in this repository (they are in Doc
 ## January 1: phones, and the iPhones' colors
 
 - The editor section shows the Mac window on phones too (`mac-1..4.webp`). `pad-1..4.webp` stood there: "Why is this the iPad". They are not on the page now.
+  Phones get `mac-1..4-s.webp` (1280 x 800, quality 84, shrunk from the large ones): new window pictures need new small ones too, and a higher `?v=` on both.
 - The three iPhones of the live album are three colors of the iPhone 18 Pro ("The phones should be the 3 different iPhone 18 pro colors"): `phone-silver.webp`, `phone-burgundy.webp` (the middle one, and the one in the
   Cloud section, which is the same phone), `phone-glacier.webp`. Black, the fourth, is lost on the dark page. `tools/phone_colors.py` renders them.
