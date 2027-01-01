@@ -394,14 +394,15 @@ const termsPage = written(mirror(await page('/pages/terms'), {title: 'DispoVisio
 // dispovision-albums do: change both together.
 const appPrivacy = `
 <h2>DispoVision app</h2>
-<p><em>Last updated: December 31, 2026</em></p>
+<p><em>Last updated: January 1, 2027</em></p>
 <p>This part is about the DispoVision app for iPhone, made by O10 Media LLC. DispoVision Cloud and our store have their own parts after it.</p>
 <p><strong>Your photos.</strong> Photos stay on your phone, in your camera roll or in the app, unless you use DispoVision Cloud or a shared album, or share a photo yourself.</p>
 <p><strong>Shared albums.</strong> When you start or join a shared album, your phone sends the photos you take or add for the album to our server, so everyone in the album can see them. Your phone encrypts each photo first, with a key that is only in the album's link and code, so we can't open the photos. The album's key is also in your iCloud Keychain, if iCloud Keychain is on. The copies have no location and no camera details. We do store the album's name and dates, the names people type, and the time, size, and sender of each photo. An anonymous album asks for no names. We store the notification address that Apple gives your phone until your phone was told that the album ended, at most a day after its end. Backblaze stores the photos, and Cloudflare stores the names, dates, and other details, on servers in the eastern United States. An album is deleted 30 days after it ends, or when the host deletes it. A code made from the host's phone, with no name and no photo in it, stays after that, so the one free live album is counted once. If the host has a DispoVision Cloud plan with enough space, the album stays for as long as the plan does.</p>
 <p><strong>Location.</strong> If you allow it, the app saves where a photo was taken in the photo itself. We receive the location only if you store the photo in DispoVision Cloud.</p>
 <p><strong>Messages to us.</strong> If you write to us in the app, we receive your message, your email address if you add it, your iPhone model, your iOS version, and the app version. If you write to us on our website, we receive your name, your email address, and your message. We use these only to answer you and to fix problems. Amazon delivers the message to our inbox. To have a message deleted, email <a href="mailto:dispo@colorprecision.com">dispo@colorprecision.com</a>.</p>
 <p><strong>Ads.</strong> The app shows no ads and does not track you. When you first open the app, it asks Apple if the download came from one of our App Store ads. Apple's answer says which ad, and never who you are. The answer stays on your phone.</p>
-<p>The app needs an account only for DispoVision Cloud. We do not sell any information from the app.</p>`;
+<p>The app needs an account only for DispoVision Cloud. We do not sell any information from the app.</p>
+<p><strong>DispoVision for Mac:</strong> When you enter your license key, the app sends us the key, your computer's name, and a code made from its hardware number. We store your computer's name, that code, and the date with your key, email address, and order number, so one key works on up to 3 computers. When you deactivate the key on a computer, we delete that computer's name, code, and date.</p>`;
 const cloudPrivacy = `
 <h2>DispoVision Cloud</h2>
 <p><em>Last updated: December 31, 2026</em></p>
