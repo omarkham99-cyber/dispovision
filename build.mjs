@@ -228,6 +228,8 @@ function mirror(html, {title, canonical, at}) {
   html = searchable(html, {title, at});
   // 5. this site's script, first in the page; and the theme's "outside links open a new tab" rule must not catch the store's own links
   const head = html.match(/<head[^>]*>/); if (!head) throw new Error('no <head>');
+  // The store's logo in the store's own header is 900 KB and this site never shows it: asked for only if it were ever on the screen.
+  html = html.replace(/<a [^>]*site-header__logo-link[^>]*>[\s\S]*?<\/a>/g, a => a.replace(/<img (?![^>]*loading=)/g, '<img loading="lazy" '));
   html = html.replace(head[0], head[0] + '\n<script src="/assets/data.js?v=' + STAMP + '"></script><script src="/assets/site.js?v=' + STAMP + '"></script>\n<style>html { background: #161616; } html.dv-wait .product-single__price, html.dv-wait .dv-cap__price { visibility: hidden; } html.dv-pick [class*="product__photo-container-"] img { visibility: hidden; } /* the store top bar is never shown (home.css says so too; this holds before that file arrives) */ .shopify-section-group-header-group { display: none !important; }</style>');
   const theme = html.match(/<script[^>]+src="[^"]*\/assets\/theme\.js[^"]*"[^>]*><\/script>/); if (!theme) throw new Error('the theme script was not found');
   html = html.replace(theme[0], '<script>DVsite.before()</script>' + theme[0] + '<script>DVsite.after()</script>');

@@ -243,13 +243,14 @@
     this.fetch = function () {
       if (self.loading) return self.loading;
       // Every 16th picture first, then the ones between, so the movement plays from the start and gets finer as more arrive. A few at a time, and a picture that fails is asked for once more.
-      var order = [], seen = {}, next = 0, done = 0, good = 0; frames = new Array(n);
-      for (var step = 16; step >= 1; step >>= 1) for (var i = from; i < n; i += step) if (!seen[i]) { seen[i] = 1; order.push(i); }
+      var order = [], seen = {}, next = 0, done = 0, good = 0, need = 0, idle = 0; frames = new Array(n);
+      if (move) { seen[n - 1] = 1; order.push(n - 1); }
+      for (var step = 16; step >= 1; step >>= 1) { for (var i = from; i < n; i += step) if (!seen[i]) { seen[i] = 1; order.push(i); } if (move && step === 8) need = order.length; }   // need: what a turn can't start without (see able). The rest waits for these, or a slow line would share itself out among all of them
       var one = function (i, again) { return get((i < soft ? cv.getAttribute('data-dir-s') : dir) + '/' + pad(i) + '.' + ext).then(function (img) { if (!img && !again) return one(i, true); frames[i] = img; if (img) good++; }); };
       return (self.loading = new Promise(function (ok) {
         var run = function () {
-          if (next >= order.length) return;
-          one(order[next++]).then(function () { done++; if (self.onframe) self.onframe(); if (done === n - from) { self.ready = good === n - from; ok(self.ready); } else run(); });
+          if (next >= order.length) return; if (next >= need && done < need) { idle++; return; }
+          one(order[next++]).then(function () { done++; if (self.onframe) self.onframe(); if (done === need) for (; idle; idle--) run(); if (done === n - from) { self.ready = good === n - from; ok(self.ready); } else run(); });
         };
         for (var k = 0; k < 10; k++) run();
       }));
@@ -264,7 +265,7 @@
       var spot = function (v, px, py, z) { var w = 1 + px * v[5] + py * v[8] + z * v[11]; return [(v[1] + px * v[3] + py * v[6] + z * v[9]) / w, (v[2] + px * v[4] + py * v[7] + z * v[10]) / w]; };
       // The middle and the two axes at depth z.
       var axes = function (v, z) { var w = 1 + z * v[11], m = spot(v, 0, 0, z); return [m[0], m[1], (v[3] - m[0] * v[5]) / w, (v[4] - m[1] * v[5]) / w, (v[6] - m[0] * v[8]) / w, (v[7] - m[1] * v[8]) / w]; };
-      this.able = function () { if (!self.move) return false; for (var i = from; i < n; i += 8) if (!frames[i]) return false; return true; };   // every 8th picture is enough to start: it gets finer as the rest arrive
+      this.able = function () { if (!self.move) return false; for (var i = from; i < n; i += 8) if (!frames[i]) return false; return !!frames[n - 1]; };   // every 8th picture and the last are enough to start: it gets finer as the rest arrive
       // The lens at `a`: degrees around its own axis, or how far the camera has come around it (`side`: then the lens itself doesn't turn). way: [angle, picture] in order; all of them unless the movement has several ways.
       this.to = function (a, way) {
         var m = self.move, P = m.at, S = cv.width, Y = way || m.way || (m.way = P.map(function (p, i) { return [p[0], i]; })), i = 0;
@@ -313,10 +314,10 @@
         drawHero(); if (!heroOn) calm();
       });
     };
-    var heroStill = load(heroCv.getAttribute('data-rest')).then(function (img) { restPic = img; if (heroUp) drawHero(); });
-    if (still) load(heroCv.getAttribute('data-dir') + '/00.webp').then(function (img) { sidePic = img; return heroStill; }).then(function () { heroUp = true; away = facing() ? 0 : 1; drawHero(); });
-    else {
-      hero.fetch().then(function (ok) { return heroStill.then(function () { if (!ok) { if (restPic) hero.draw(restPic); return calm(); } heroUp = true; drawHero(); heroCv.classList.add('is-on'); turnHero(); if (!heroOn) calm(); }); });
+    if (still) Promise.all([load(heroCv.getAttribute('data-rest')), load(heroCv.getAttribute('data-dir') + '/00.webp')]).then(function (p) { restPic = p[0]; sidePic = p[1]; heroUp = true; away = facing() ? 0 : 1; drawHero(); });
+    else {   // it turns once its pictures are there; on a slow line, a moment after the first few are. Until then, and if they never come, the open lens under the canvas shows.
+      var heroSoon = 0, heroSet = function () { clearTimeout(heroSoon); if (heroUp) return; if (!hero.able()) return calm(); heroUp = true; drawHero(); heroCv.classList.add('is-on'); turnHero(); if (!heroOn) calm(); };
+      hero.onframe = function () { if (!heroUp && !heroSoon && hero.able()) heroSoon = setTimeout(heroSet, 700); }; hero.fetch().then(heroSet);
     }
     heroA.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') { heroOver = true; turnHero(); } });
     heroA.addEventListener('pointerleave', function () { heroOver = false; turnHero(); });
