@@ -211,7 +211,7 @@ function mirror(html, {title, canonical, at}) {
   html = html.replace(/url\((['"]?)[^'")]*\/assets\/hero-bg-white\.jpg[^'")]*\1\)/g, "url('/assets/hero-bg-black.jpg?v=1')");
   if (!html.includes('</head>')) throw new Error('no </head>');
   html = html.replace('</head>', '<meta name="color-scheme" content="dark"><meta name="theme-color" content="#0f0f0f"><link rel="stylesheet" href="/assets/dark.css?v=' + STAMP + '"><link rel="stylesheet" href="/assets/home.css?v=' + STAMP + '">'
-    + (at === 'home' ? '' : '<link rel="stylesheet" href="/assets/pages.css?v=' + STAMP + '">') + '<script defer fetchpriority="high" src="/assets/bar.js?v=' + STAMP + '"></script>\n</head>');   // home.css: the bar, the lettering, the buttons (and the home page's sections); pages.css: the other pages
+    + (at === 'home' ? '' : '<link rel="stylesheet" href="/assets/pages.css?v=' + STAMP + '">') + '\n</head>');   // home.css: the bar, the lettering, the buttons (and the home page's sections); pages.css: the other pages
   // 3e. the browser tab icon is this site's own mark (black on a white circle, tools/tab_icon.py), in place of the store's C. Safari's dark tabs put a light square behind a black icon
   if (!/<link rel="shortcut icon"[^>]*>/.test(html)) throw new Error('no tab icon link');
   html = html.replace(/<link rel="shortcut icon"[^>]*>/, '<link rel="icon" type="image/png" sizes="32x32" href="/assets/dv-icon-32.png?v=6"><link rel="icon" type="image/png" sizes="192x192" href="/assets/dv-icon-192.png?v=6"><link rel="apple-touch-icon" href="/assets/dv-touch-icon.png?v=2">');
@@ -231,7 +231,9 @@ function mirror(html, {title, canonical, at}) {
   const head = html.match(/<head[^>]*>/); if (!head) throw new Error('no <head>');
   // The store's logo in the store's own header is 900 KB and this site never shows it: asked for only if it were ever on the screen.
   html = html.replace(/<a [^>]*site-header__logo-link[^>]*>[\s\S]*?<\/a>/g, a => a.replace(/<img (?![^>]*loading=)/g, '<img loading="lazy" '));
-  html = html.replace(head[0], head[0] + '\n<script src="/assets/data.js?v=' + STAMP + '"></script><script src="/assets/site.js?v=' + STAMP + '"></script>\n<style>html { background: #161616; } html.dv-wait .product-single__price, html.dv-wait .dv-cap__price { visibility: hidden; } html.dv-pick [class*="product__photo-container-"] img { visibility: hidden; } /* the store top bar is never shown (home.css says so too; this holds before that file arrives) */ .shopify-section-group-header-group { display: none !important; }</style>');
+  // Deferred scripts run in the order of the page. Ours come before the store's, or they'd wait for those: on a slow line the lens stood still for 15 seconds with its own script long there.
+  const BAR = '<script defer fetchpriority="high" src="/assets/bar.js?v=' + STAMP + '"></script>';
+  html = html.replace(head[0], head[0] + '\n<script src="/assets/data.js?v=' + STAMP + '"></script><script src="/assets/site.js?v=' + STAMP + '"></script>' + BAR + '\n<style>html { background: #161616; } html.dv-wait .product-single__price, html.dv-wait .dv-cap__price { visibility: hidden; } html.dv-pick [class*="product__photo-container-"] img { visibility: hidden; } /* the store top bar is never shown (home.css says so too; this holds before that file arrives) */ .shopify-section-group-header-group { display: none !important; }</style>');
   const theme = html.match(/<script[^>]+src="[^"]*\/assets\/theme\.js[^"]*"[^>]*><\/script>/); if (!theme) throw new Error('the theme script was not found');
   html = html.replace(theme[0], '<script>DVsite.before()</script>' + theme[0] + '<script>DVsite.after()</script>');
   return html;
@@ -297,7 +299,8 @@ let homePage = mirror(await page(HOME), {title: 'DispoVision | Disposable Camera
   const homeVer = crypto.createHash('sha1').update(body).update(fs.readFileSync(HERE + 'assets/home.css')).update(fs.readFileSync(HERE + 'assets/home.js')).update(fs.readFileSync(HERE + 'assets/bar.js')).digest('hex').slice(0, 12);
   fs.writeFileSync(HERE + 'assets/home.ver', homeVer);
   // (fetchpriority: a browser asks for a deferred script last, so on a slow line the pictures came first and nothing moved for a long time)
-  homePage = homePage.replace('</head>', '<meta name="dv-home-ver" content="' + homeVer + '"><script defer fetchpriority="high" src="/assets/home.js?v=' + STAMP + '"></script>\n</head>');
+  homePage = homePage.replace('</head>', '<meta name="dv-home-ver" content="' + homeVer + '">\n</head>').replace(/<script defer fetchpriority="high" src="\/assets\/bar\.js[^>]*><\/script>/, bar => bar + '<script defer fetchpriority="high" src="/assets/home.js?v=' + STAMP + '"></script>');
+  if (!homePage.includes('/assets/home.js?v=')) throw new Error('the home page has no home.js');
 }
 // ---- the pages written here (12-20, on the About and Contact pages: "This looks like the color precision about page...", "THESE ARE
 //      DIFFERENT WEBSITES. THEY SHOULD LOOK DIFFERENT"): the store's page supplies only the frame (head, theme, footer); the content is
