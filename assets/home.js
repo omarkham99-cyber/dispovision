@@ -253,8 +253,8 @@
     return {
       add: function (q) { if (q.instead) drop(q.instead); q.again = {}; q.got = 0; q.all = q.todo.length; list.push(q); clear(); pump(); },
       drop: drop,
-      // something the visitor asked for (a color was picked): everything off the screen waits for it
-      hold: function (p) { held++; back(0); var go = function () { held--; pump(); }; p.then(go, go); }
+      // something the visitor asked for (a color was picked): it has the line to itself (beside three other colors on their way it took four times as long)
+      hold: function (p) { held++; back(-1); var go = function () { held--; pump(); }; p.then(go, go); }
     };
   })();
   // one picture for the line; called back, it stops loading
