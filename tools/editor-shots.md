@@ -36,7 +36,8 @@ the iPad shows the portrait. Both screens are taken as the editor's pictures abo
 January 1, of that leaning iPhone: "why is the iPhone facing down now", "I didn't tell you to change how it's pointing, just rotation", "it needs to be a hooch more left". So the iPhone is placed as it stood before
 (`phone`) and then only rotated in the picture (`phonespin`); never turned in the room and leaned after, which points its screen at the floor.
 Later that day, replacing the 32 degree lean: "it should be the same angle but reversed as the iPad", then, of a picture with exactly that, "a little more counter clockwise rotation". `phone` is now the iPad's angle in the picture mirrored (worked
-out from the camera: top edge 6.4 degrees, sides 2.7), and `phonespin` 8 is the little more; no `phoneat`. "Push the iPhone back a little bit": 4.5 cm (y -20 to -15.5); behind -14.5 it would touch the MacBook Pro. Its right edge stays off the MacBook Pro's photo.
+out from the camera: top edge 6.4 degrees, sides 2.7), and `phonespin` 8 is the little more; no `phoneat`. "Push the iPhone back a little bit": 4.5 cm (y -20 to -15.5); behind -14.5 it would touch the MacBook Pro.
+"It looks way too big, like 4.5 iPhones can fit on an iPad screen": `phonesize` 109 had been 1.5 times too large beside the iPad (two fitted). The iPad's screen is 15.1 x 20.1 cm in this room, so 4.5 iPhones on it make `phonesize` 72. Its right edge stays off the MacBook Pro's photo.
 
 `tools/software_phone.py` saves the site's own iPhone with the app's camera on its screen; `tools/software_pick.py` renders all three (2600 wide, 200 samples, some seconds). Saved at 1600 wide.
 
