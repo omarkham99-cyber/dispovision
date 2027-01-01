@@ -96,7 +96,7 @@ const SITE = 'https://dispovision.com/', HEADLINE = 'A disposable film camera le
 const SAYS = {
   home: HEADLINE,
   lens: '28mm, f/10, fixed focus, made from a real disposable camera lens. For Sony E, Canon RF, Nikon Z, Fujifilm X, L-Mount, Micro Four Thirds, and Fujifilm GFX.',
-  software: 'The DispoVision app is a disposable camera for iPhone. The DispoVision editor gives your photos a film look on desktop and tablet.',
+  software: 'The DispoVision app is a disposable camera for your phone. The DispoVision editor gives your photos a film look on desktop and tablet.',
   about: 'DispoVision is made by Color Precision, a small company based in Los Angeles dedicated to providing accessible filmic solutions for all kinds of photographers.',
   contact: 'Questions about your DispoVision Lens or your pre-order? Email us, or upload the photos you took with it.',
   returns: 'Send your DispoVision Lens back within 14 days of delivery for a refund. Pre-orders can be canceled for a full refund any time before they ship.',
@@ -113,7 +113,7 @@ const FACTS = {
       sameAs: ['https://www.instagram.com/dispovision/', 'https://www.facebook.com/profile.php?id=61597488853283']}],
   lens: () => [
     {'@type': 'Product', '@id': SITE + 'lens/#lens', name: 'DispoVision Lens', description: HEADLINE + ' ' + SAYS.lens, url: SITE + 'lens/', category: 'Camera Lenses',
-      image: ['classic-yellow', 'classic-black', 'eyeball-blue'].map(n => SITE + 'assets/home/row/' + n + '.webp'), brand: {'@type': 'Brand', name: 'DispoVision'},
+      image: ['classic-burnt-orange', 'classic-black', 'eyeball-blue'].map(n => SITE + 'assets/home/row/' + n + '.webp'), brand: {'@type': 'Brand', name: 'DispoVision'},
       offers: {'@type': 'Offer', url: SITE + 'lens/', price: Number(price(d.lens).amount).toFixed(2), priceCurrency: 'USD', availability: 'https://schema.org/PreOrder', itemCondition: 'https://schema.org/NewCondition',
         seller: {'@type': 'Organization', name: 'Color Precision'},
         hasMerchantReturnPolicy: {'@type': 'MerchantReturnPolicy', applicableCountry: 'US', returnPolicyCategory: 'https://schema.org/MerchantReturnFiniteReturnWindow', merchantReturnDays: 14, returnMethod: 'https://schema.org/ReturnByMail', returnFees: 'https://schema.org/ReturnFeesCustomerResponsibility'}}}],
@@ -224,6 +224,8 @@ function mirror(html, {title, canonical, at}) {
 }
 
 let lensPage = mirror(await page(LENS), {title: 'DispoVision Lens for Sony E, Canon RF, Nikon Z, Fujifilm X', canonical: 'https://dispovision.com/lens/', at: 'lens'});
+// Not only for iPhone (Owen, 1-1); the store's own page still has the old words.
+lensPage = lensPage.replace('add-on for iPhone', 'add-on for phone');
 let homePage = mirror(await page(HOME), {title: 'DispoVision | Disposable Camera Lens for Mirrorless Cameras', canonical: 'https://dispovision.com/', at: 'home'});
 // ---- the home page (Owen 12-19: "make the dispo home page look like this https://www.apple.com/ipad-pro/ ... make some animations then
 //      with the 3d renders"): src/home.html inside the store's frame (top bar, footer, theme), with the store's own camera viewer section
@@ -253,7 +255,7 @@ let homePage = mirror(await page(HOME), {title: 'DispoVision | Disposable Camera
   const mounts = [...new Set([...lensPage.matchAll(/<option[^>]*>\s*[^<\/]+ \/ ([^<]+?) - \$[\d.]+ USD\s*<\/option>/g)].map(m => un(m[1]).trim()))];
   need(mounts.length >= 5, 'the mounts were not found (' + mounts.length + ')');
   const flat = lensPage.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
-  for (const words of ['28mm - f/10 - Fixed focus', 'DispoVision Editor $19.99 add-on for desktop and tablet - Coming soon', 'DispoVision App $0.99 add-on for iPhone - Coming soon'])
+  for (const words of ['28mm - f/10 - Fixed focus', 'DispoVision Editor $19.99 add-on for desktop and tablet - Coming soon', 'DispoVision App $0.99 add-on for phone - Coming soon'])
     need(flat.includes(words), 'the lens page no longer says "' + words + '": update src/home.html to match it');
   const capimg = lensPage.match(/data-capimg="([^"]*)"/); need(capimg, 'the cap pictures were not found');
   const pics = JSON.parse(un(capimg[1]));
@@ -310,7 +312,7 @@ const softwarePage = written(mirror(storeAbout, {title: 'DispoVision Software', 
     <div class="dvh-soft__one" id="app">
       <div class="dvh-soft__art"><span class="dvh-cloud__phone"><img class="dvh-cloud__body" src="/assets/home/phone.webp?v=4" width="1800" height="1800" alt=""><img class="dvh-cloud__screen" src="/assets/home/app/camera.webp?v=6" width="1206" height="2622" alt="The DispoVision camera on an iPhone"></span></div>
       <h2 class="dvh-h"><span class="dvh-vh">Mobile app</span>${pic('pg-app')}</h2>
-      <p class="dvh-say">A disposable camera for iPhone.</p>
+      <p class="dvh-say">A disposable camera for your phone.</p>
       ${appBtn()}
     </div>
     <div class="dvh-soft__one" id="editor">

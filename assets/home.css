@@ -246,9 +246,9 @@ html body .dvh .dvh-hero__say { width: min(25em, 100% - 44px); margin: clamp(72p
 .dvh-seq { opacity: 0; transition: opacity .5s ease; }
 .dvh-seq.is-on { opacity: 1; }
 /* The lens at the top is there from the start: the turn's first picture stands in until the turn is loaded and plays on from it. */
-#dvh-hero-seq { opacity: 1; transition: none; background: url(/assets/home/hero2-l/40.webp) center / 100% 100% no-repeat; }
-@media (max-width: 699px) { #dvh-hero-seq { background-image: url(/assets/home/hero3-s/40.webp); } }
-@media (prefers-reduced-motion: reduce) { #dvh-hero-seq { background-image: url(/assets/home/hero-rest2.webp); } }
+#dvh-hero-seq { opacity: 1; transition: none; background: url(/assets/home/hero4-l/40.webp) center / 100% 100% no-repeat; }
+@media (max-width: 699px) { #dvh-hero-seq { background-image: url(/assets/home/hero4-s/40.webp); } }
+@media (prefers-reduced-motion: reduce) { #dvh-hero-seq { background-image: url(/assets/home/hero-rest3.webp); } }
 #dvh-hero-seq.is-on { background: none; }
 
 /* ---- what it is: the one-sentence description, big, then every lens drifting past in one row without end ("Can that lineup of
