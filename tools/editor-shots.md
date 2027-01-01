@@ -27,6 +27,8 @@ lamp in its frame and Owen's cloud above: "horrible", "Why is there a cloud", "W
 grid of small photos on each: "looks so bad too". iPad left, iPhone in the middle, MacBook Pro behind: "looks bad", its "angle and layout". All three turned as the lens is: "None of these".
 Then Owen said the layout: "Mac centers looking straight, iPhone on left looking right, iPad on right looking left". ONE LARGE PHOTO on each screen, NO cloud. Next Owen drew the iPhone further right ("Move it to right"): it stood in front of the MacBook Pro's photo then: "Moved iPhone too much". Now it overlaps the MacBook Pro
 about as much as the iPad does, and the photo is all there.
+Then Owen drew the iPhone LEANING, its top to the left and its lower end in front of the keyboard ("iPhone should be oriented more like that"): `phone`'s last number, and `phoneat`, the middle of the phone in
+the picture. "Also make it the dark purple of the iPhone 18 pro": Apple calls it Burgundy (`phonemetal`, set beside Apple's own picture of it; its antenna lines are nearly the same color, not white).
 The light (Owen, of a flat gray one with white lines around the edges: "The lighting looks bad") is the lens's: one large soft light from the upper right, no lamp shapes. The rims are darker metal (`edge`), never white outlines.
 The MacBook Pro is the dark gray one (`macmetal`; Owen, of the silver one with the screen shining on it: "make it the dark grey MacBook Pro so it's not a bright and reflective here").
 The photo is in the MIDDLE of each screen (Owen: "Why on the iPad does it go to the right"): the photo list is closed (`desk.panel = false`). The MacBook Pro shows a wide photo, Owen's palazzo, which fills its window;

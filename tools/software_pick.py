@@ -2,7 +2,7 @@
 # The folder holds the two models (not in this repository; tools/editor-shots.md says whose they are), phone_ready.blend (tools/software_phone.py makes it), and the two screens, macw5.png and pad5.png (tools/editor-shots.md says how).
 import bpy,sys,math,os,json
 from mathutils import Matrix,Vector
-a=sys.argv[sys.argv.index('--')+1:];src,out,W,samples=a[0],a[1],int(a[2]),int(a[3]);L=json.loads(a[4] if len(a)>4 else '{"macimg":"macw5.png","padimg":"pad5.png","light":[[45,-20,75,0,0,5,60,60,80000]],"mac":[0,0,0,0,0,0],"phone":[-14.4,-20,0,28,4,0],"pad":[16.4,-19,0,-28,4,0],"cam":[12,0,190,18.4],"aim":[0,0,9],"padsize":76,"phonesize":109,"sky":[[0.8,-0.3,0.7,4,0.8],[-0.8,-0.2,0.5,6,0.8],[0,1,0.6,5,1]],"room":0.08,"glow":2,"edge":[0.6,0.5],"macmetal":[0.1,0.5]}')   # each: x, y, z, turn, lean back, roll
+a=sys.argv[sys.argv.index('--')+1:];src,out,W,samples=a[0],a[1],int(a[2]),int(a[3]);L=json.loads(a[4] if len(a)>4 else '{"macimg":"macw5.png","padimg":"pad5.png","light":[[45,-20,75,0,0,5,60,60,80000]],"mac":[0,0,0,0,0,0],"phone":[-14.4,-24,0,30,4,-32],"pad":[16.4,-19,0,-28,4,0],"cam":[12,0,190,18.4],"aim":[0,0,9],"padsize":76,"phonesize":109,"sky":[[0.8,-0.3,0.7,4,0.8],[-0.8,-0.2,0.5,6,0.8],[0,1,0.6,5,1]],"room":0.08,"glow":2,"edge":[0.6,0.5],"macmetal":[0.1,0.5],"phoneat":[0.2959557692307692,0.574017094017094],"phonemetal":[0.3,0.095,0.145,0.4]}')   # each: x, y, z, turn, lean back, roll
 bpy.ops.wm.read_factory_settings(use_empty=True);D=bpy.data;S=bpy.context.scene;rad=math.radians
 def bring(f):
     was=set(D.objects);bpy.ops.import_scene.gltf(filepath=os.path.join(src,f));bpy.context.view_layer.update();return [o for o in D.objects if o not in was]
@@ -69,9 +69,17 @@ for o in t.objects:
 bpy.context.view_layer.update();hd=D.objects.new('phone',None);S.collection.objects.link(hd)
 for o in t.objects:
     if o and o.parent is None: o.parent=hd
+if 'phonemetal' in L:   # the iPhone's color: Burgundy, as on the iPhone 18 Pro
+    r,g,bl,ro=L['phonemetal']
+    for m in [D.materials.get(x) for x in ('CosmicOrange_Kodak','ControlGlass')]:
+        q=next(x for x in m.node_tree.nodes if x.type=='BSDF_PRINCIPLED')
+        for s in ('Base Color','Roughness'):
+            for l in list(q.inputs[s].links): m.node_tree.links.remove(l)
+        q.inputs['Base Color'].default_value=(r,g,bl,1);q.inputs['Roughness'].default_value=ro
+    q=next(x for x in D.materials['CosmicOrange_Antenna'].node_tree.nodes if x.type=='BSDF_PRINCIPLED');q.inputs['Base Color'].default_value=(r*.17,g*.17,bl*.17,1)   # its antenna lines are nearly the same color
 if 'edge' in L:   # the metal rims of the iPad and the iPhone: how light, how rough
     col,ro=L['edge']
-    for m in {al}|{D.materials.get(x) for x in ('CosmicOrange_Kodak','ControlGlass')}-{None}:
+    for m in {al}|({D.materials.get(x) for x in ('CosmicOrange_Kodak','ControlGlass')}-{None} if 'phonemetal' not in L else set()):
         b=next(x for x in m.node_tree.nodes if x.type=='BSDF_PRINCIPLED')
         for l in list(b.inputs['Roughness'].links): m.node_tree.links.remove(l)
         b.inputs['Base Color'].default_value=(col,col*1.005,col*1.02,1);b.inputs['Roughness'].default_value=ro
@@ -98,6 +106,16 @@ for b in L.get('light',[[0,-5,80,0,0,0,90,50,32000],[-80,-20,35,0,0,8,16,70,2600
 el,az,dist,fov=L.get('cam',[13,0,95,34]);aim=Vector(L.get('aim',[4,0,10]));cd=D.cameras.new('c');cam=D.objects.new('c',cd);S.collection.objects.link(cam);S.camera=cam
 cam.location=aim+Vector((math.sin(rad(az))*math.cos(rad(el)),-math.cos(rad(az))*math.cos(rad(el)),math.sin(rad(el))))*dist;cam.rotation_euler=(aim-cam.location).to_track_quat('-Z','Y').to_euler();cd.angle=rad(fov);cd.clip_end=1000;cd.clip_start=.1
 R=S.render;R.engine='CYCLES'
+from bpy_extras.object_utils import world_to_camera_view as see
+R.resolution_x=W;R.resolution_y=round(W*.72);bpy.context.view_layer.update()
+def mid():
+    bpy.context.view_layer.update();p=hd.matrix_world@Vector((0,-.0005,0));return p,see(S,cam,p)
+if 'phoneat' in L:   # the middle of the phone, in the picture: from the left, from the top (0 to 1)
+    for _ in range(4):
+        p,q=mid();h=2*math.tan(cd.angle/2)*q.z;X,Y,_z=[cam.matrix_world.to_3x3().col[i] for i in range(3)]
+        hd.matrix_world=Matrix.Translation(X*((L['phoneat'][0]-q.x)*h)+Y*(((1-L['phoneat'][1])-q.y)*h*.72))@hd.matrix_world
+print('PHONE mid',[round(v,4) for v in mid()[1]],[round(v,1) for v in mid()[0]])
+B=[o.matrix_world@v.co for o in mac.children_recursive if o.type=='MESH' and not o.hide_render for v in o.data.vertices];print('PHONE mac',[(round(min(p[i] for p in B),1),round(max(p[i] for p in B),1)) for i in range(3)])
 try:
     pr=bpy.context.preferences.addons['cycles'].preferences;pr.compute_device_type='METAL';pr.get_devices();[setattr(d,'use',d.type=='METAL') for d in pr.devices];S.cycles.device='GPU'
 except Exception as e: print('CPU',e)
