@@ -138,6 +138,7 @@ window.DVsite = (function () {
   var cart = {
     get: function () { var id = cartId(); if (!id) return Promise.resolve(null); return ask('query($id: ID!) { cart(id: $id) { ' + CART + ' } }', { id: id }).then(function (d) { return here(remember(d.cart)); }); },
     setQty: function (line, n) { return n > 0 ? change('cartLinesUpdate(cartId: $id, lines: $l)', '$id: ID!, $l: [CartLineUpdateInput!]!', { id: cartId(), l: [{ id: line, quantity: n }] }) : cart.remove(line); },
+    become: function (line, id, n) { return change('cartLinesUpdate(cartId: $id, lines: $l)', '$id: ID!, $l: [CartLineUpdateInput!]!', { id: cartId(), l: [{ id: line, merchandiseId: id, quantity: n }] }); },   // another product in the same line
     remove: function (line) { return change('cartLinesRemove(cartId: $id, lineIds: $l)', '$id: ID!, $l: [ID!]!', { id: cartId(), l: [line] }); },
     note: function (text) { return change('cartNoteUpdate(cartId: $id, note: $n)', '$id: ID!, $n: String!', { id: cartId(), n: text }); },
     // A DispoVision Cloud plan. The account it is for goes with its line (the cloud's server reads it there), and the checkout starts with the same address.
@@ -205,7 +206,7 @@ window.DVsite = (function () {
   });
   document.addEventListener('click', preorder, true);
   document.addEventListener('submit', preorder, true);
-  window.addEventListener('pageshow', function () { busy = false; var b = document.querySelector('button[name="add"].is-loading'); if (b) b.classList.remove('is-loading'); });
+  window.addEventListener('pageshow', function () { busy = false; var b = document.querySelector('button[name="add"].is-loading, button[data-add].is-loading'); if (b) b.classList.remove('is-loading'); });
 
   // ---------- "/lens/?variant=…" (a card, the camera viewer, a cart row): open on that lens color ----------
   // The store prints the page for that variant itself. This copy is printed for the first one, so the page's own color button is pressed.

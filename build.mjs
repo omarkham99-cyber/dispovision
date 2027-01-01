@@ -27,6 +27,7 @@ const page = async (path, country = 'US') => { const r = await fetch(STORE + pat
 const d = await gql(`{ lens: product(handle:"dispovision-lens"){ variants(first:1){nodes{price{amount currencyCode}}} } caps: product(handle:"dispovision-cap-set"){ variants(first:1){nodes{price{amount currencyCode}}} }
   soft: product(handle:"dispovision-desktop-app"){ variants(first:1){nodes{id availableForSale price{amount currencyCode}}} }
   lic: product(handle:"dispovision-editor-license"){ variants(first:1){nodes{id availableForSale price{amount currencyCode}}} }
+  solo: product(handle:"dispovision-editor-license-pre-order"){ variants(first:1){nodes{id availableForSale price{amount currencyCode}}} }
   localization { availableCountries { isoCode currency { isoCode } } } }`);
 const first = {}; for (const c of d.localization.availableCountries) if (!first[c.currency.isoCode] || c.isoCode === 'US') first[c.currency.isoCode] = c.isoCode;
 const formats = {};
@@ -50,6 +51,13 @@ const soft = d.soft && d.soft.variants.nodes[0].availableForSale ? d.soft.varian
 // LICENSE_PREVIEW=19.99 shows the box without the product, to look at it; never set it for a build that goes online.
 const lic = d.lic && d.lic.variants.nodes[0].availableForSale ? d.lic.variants.nodes[0]
   : process.env.LICENSE_PREVIEW ? {id: 'gid://shopify/ProductVariant/0', price: {amount: process.env.LICENSE_PREVIEW, currencyCode: 'USD'}} : null;
+
+// THE LICENSE ON ITS OWN, A PRE-ORDER TOO (Owen, 1-1: 'It should say "pre-order" or the software page now'): a third product, which the key service doesn't know either, so no key goes out before
+// the editor does. The software page's button puts it in the cart while the store sells it; with a lens in the cart it becomes the one above, at the price with a lens (assets/cart.js).
+// SOLO_PREVIEW=1 shows the button without the product, to look at it; never set it for a build that goes online.
+const solo = d.solo && d.solo.variants.nodes[0].availableForSale ? d.solo.variants.nodes[0]
+  : process.env.SOLO_PREVIEW ? {id: 'gid://shopify/ProductVariant/0', price: {amount: '39.99', currencyCode: 'USD'}} : null;
+const now = soft || solo, buy = now && (soft ? 'btn-add' : 'btn-pre-order');   // what the software page's button sells
 
 // THE IPHONE APP IN THE APP STORE (Owen 12-30: "It should link to the App Store"). Apple is asked each time this runs: until the app is out there its buttons say it is coming, and from then on they go to its page.
 // No answer from Apple stops the build, so the site that is up stays as it is: a guess would take the link away.
@@ -79,7 +87,7 @@ const pics = s => s.replace(/\{\{pic:([\w-]+)\}\}/g, (all, n) => pic(n));
 // The bar at the top of every page (12-20: "WHY IS COLOR PRECISION TEXT STILL ON THE TOP RIGHT??" on the lens page). at: which page it is on.
 const BAR = fs.readFileSync(HERE + 'src/bar.html', 'utf8').replace(/<!--[\s\S]*?-->\s*/, '');
 const bar = at => pics(BAR.replace('{{top}}', at === 'home' ? '#top' : '/').replace('{{aboutNow}}', at === 'about' ? ' aria-current="page"' : '').replace('{{contactNow}}', at === 'contact' ? ' aria-current="page"' : '')
-  .replace('{{pre}}', (at === 'home' ? '<a class="dvh-btn dvh-btn--s dvh-ln__soft" href="/software/"><span class="dvh-vh">Get DispoVision software</span>' + pic('btn-software') + '</a>' : '')
+  .replace('{{pre}}', (at === 'home' ? '<a class="dvh-btn dvh-btn--s dvh-ln__soft" href="/software/' + (solo && !soft ? '#editor"><span class="dvh-vh">Pre-order the DispoVision editor</span>' + pic('btn-pre-order') : '"><span class="dvh-vh">Get DispoVision software</span>' + pic('btn-software')) + '</a>' : '')
     + (at === 'lens' || at === 'software' ? '' : '<a class="dvh-btn dvh-btn--s dvh-ln__pre" href="/lens/"><span class="dvh-vh">Pre-order</span>' + pic('btn-pre-order') + '</a>')
     + (at === 'cart' ? '' : '<a class="dvh-btn dvh-btn--s dvh-ln__cart" href="/cart/"><span class="dvh-vh">Cart</span>' + pic('btn-cart') + '</a>')));
 // A mirrored page's own content: everything inside <main>'s first block, up to the footer. Returns [before, content, after].
@@ -272,7 +280,7 @@ let homePage = mirror(await page(HOME), {title: 'DispoVision | Disposable Camera
   const ROW = looks.map(l => l.name.toLowerCase().replace(/[^a-z0-9]+/g, '-'));
   for (const k of ROW) if (!fs.existsSync('assets/home/row/' + k + '.webp')) throw new Error('the lens row has no picture for ' + k + ' (assets/home/row/' + k + '.webp)');
   const rowHtml = [0, 1].map(copy => ROW.map(k => '<img src="/assets/home/row/' + k + '.webp?v=3" width="582" height="600" alt="" loading="lazy" decoding="async">').join('')).join('');
-  const fill = {bar: bar('home'), numLooks: String(looks.length), numMounts: String(mounts.length), numCaps: String(caps.length), shipsLine: ships ? '<p class="dvh-end__price">' + esc(ships) + '.</p>' : '', nLooks: String(looks.length), nMounts: count(mounts.length), nCaps: count(caps.length).toLowerCase(), look0href: looks[0].href, look0img: esc(looks[0].img) + '&amp;width=1200', look0name: esc(looks[0].name),
+  const fill = {bar: bar('home'), editorBtn: '<a class="dvh-btn" href="/software/#editor"><span class="dvh-vh">' + (solo && !soft ? 'Pre-order the DispoVision editor</span>' + pic('btn-pre-order') : 'Get DispoVision editor</span>' + pic('btn-editor')) + '</a>', numLooks: String(looks.length), numMounts: String(mounts.length), numCaps: String(caps.length), shipsLine: ships ? '<p class="dvh-end__price">' + esc(ships) + '.</p>' : '', nLooks: String(looks.length), nMounts: count(mounts.length), nCaps: count(caps.length).toLowerCase(), look0href: looks[0].href, look0img: esc(looks[0].img) + '&amp;width=1200', look0name: esc(looks[0].name),
     row: rowHtml,
     looks: sw(looks, looks[0]), mounts: mounts.map(m => '<li>' + esc(m) + '</li>').join(''), capDots: sw(caps, cap0), cap0img: esc(cap0.img) + '&amp;width=1000', cap0name: esc(cap0.name), viewer};
   const body = fs.readFileSync(HERE + 'src/home.html', 'utf8').replace(/<!--[\s\S]*?-->\s*/, '').replace(/\{\{appstore\}\}/g, () => appBtn()).replace(/\{\{(\w+)\}\}/g, (all, k) => { need(k in fill, 'src/home.html asks for {{' + k + '}}'); return fill[k]; }).replace(/\{\{pic:([\w-]+)\}\}/g, (all, n) => pic(n));
@@ -319,7 +327,7 @@ const softwarePage = written(mirror(storeAbout, {title: 'DispoVision Software', 
       <div class="dvh-soft__art"><img class="dvh-win" src="/assets/home/editor/mac-2.webp?v=2" width="2400" height="1500" alt="Six photos in the DispoVision editor, one with a warm film look"></div>
       <h2 class="dvh-h"><span class="dvh-vh">Desktop editor</span>${pic('pg-editor')}</h2>
       <p class="dvh-say">A film look for your photos, on desktop and tablet.</p>
-      ${soft ? '<button type="button" class="dvh-btn" data-add="' + soft.id + '"><span class="dvh-vh">Add</span>' + pic('btn-add') + '</button>\n      <p class="dvh-soft__err" role="alert" hidden>That did not work. Please try again.</p>' : '<a class="dvh-btn is-soon"><span class="dvh-vh">Coming soon</span>' + pic('app-soon') + '</a>'}
+      ${now ? '<button type="button" class="dvh-btn" data-add="' + now.id + '"><span class="dvh-vh">' + (soft ? 'Add' : 'Pre-order the editor license') + '</span>' + pic(buy) + '</button>\n      <p class="dvh-soft__err" role="alert" hidden>That did not work. Please try again.</p>' : '<a class="dvh-btn is-soon"><span class="dvh-vh">Coming soon</span>' + pic('app-soon') + '</a>'}
     </div>
   </section>`);
 // A wrong address (found 12-30: GitHub showed its own "Page not found · GitHub Pages"). GitHub Pages serves /404.html for every address the
@@ -440,7 +448,7 @@ for (const [what, t, need] of [['home', homePage, 'id="dvv"'], ['lens', lensPage
 }
 cartPage = barred(cartPage, 'cart');
 
-const DV = {store: STORE, api: API, formats, usd: {lens: price(d.lens).amount, caps: price(d.caps).amount, ...(soft && {soft: price(d.soft).amount}), ...(lic && {lic: lic.price.amount})}};
+const DV = {store: STORE, api: API, formats, usd: {lens: price(d.lens).amount, caps: price(d.caps).amount, ...(soft && {soft: price(d.soft).amount}), ...(lic && {lic: lic.price.amount})}, ...(lic && {licId: lic.id}), ...(solo && {soloId: solo.id})};
 fs.writeFileSync(HERE + 'assets/data.js', '/* made by build.mjs from the live Color Precision store: do not edit */\nwindow.DV = ' + JSON.stringify(DV) + ';\n');
 // THE LENS PAGE HAS BOTH SCRIPTS INSIDE IT. When one of the two files didn't load, Pre-order sent the form it is made of to the Color Precision store: its cart came up, with no caps and no license.
 { const tags = '<script src="/assets/data.js?v=' + STAMP + '"></script><script src="/assets/site.js?v=' + STAMP + '"></script>', own = ['data', 'site'].map(n => fs.readFileSync(HERE + 'assets/' + n + '.js', 'utf8'));

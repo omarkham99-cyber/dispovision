@@ -10,12 +10,15 @@
     // (The box itself has no name in the theme: a screen reader read a bare number.)
     return t.replace('<input ', '<input aria-label="Quantity" ').replace('{{ value }}', n).replace('{{ key }}', 'Updates_' + esc(line)).replace('{{ name }}', 'updates[]').replace('{{ line }}', esc(line));
   }
-  var ofLens = function (l) { return l.merchandise.product.handle === 'dispovision-lens'; }, ofLic = function (l) { return l.merchandise.product.handle === 'dispovision-editor-license'; };
-  // THE LICENSE AT ITS PRICE WITH A LENS NEEDS A LENS: never more of them than lenses, and none once the last lens is gone.
+  var ofLens = function (l) { return l.merchandise.product.handle === 'dispovision-lens'; }, ofLic = function (l) { return l.merchandise.product.handle === 'dispovision-editor-license'; }, ofSolo = function (l) { return l.merchandise.product.handle === 'dispovision-editor-license-pre-order'; };
+  // THE LICENSE AT ITS PRICE WITH A LENS NEEDS A LENS: never more of them than lenses. Once the last lens is gone it is the license on its own again, at that price, or gone if that isn't sold.
+  // And one that was added on its own gets that price as soon as there is a lens for it.
   function fair(c) {
-    var lic = c && c.lines.nodes.filter(ofLic)[0]; if (!lic) return c;
-    var lenses = c.lines.nodes.filter(ofLens).reduce(function (n, l) { return n + l.quantity; }, 0);
-    return lic.quantity > lenses ? S.cart.setQty(lic.id, lenses) : c;
+    if (!c) return c; var of = function (kind) { return c.lines.nodes.filter(kind); }, count = function (ls) { return ls.reduce(function (n, l) { return n + l.quantity; }, 0); };
+    var lic = of(ofLic)[0], solo = of(ofSolo)[0], lenses = count(of(ofLens)), have = count(of(ofLic));
+    if (lic && !lenses && D.soloId) return S.cart.become(lic.id, D.soloId, lic.quantity);
+    if (lic && have > lenses) return S.cart.setQty(lic.id, Math.max(0, lic.quantity - (have - lenses)));
+    return solo && D.licId && solo.quantity <= lenses - have ? S.cart.become(solo.id, D.licId, solo.quantity).catch(function () { return c; }) : c;
   }
   var ofCloud = function (l) { return l.merchandise.product.handle === 'dispovision-cloud'; };
   // A DispoVision Cloud plan: one of it, for one account, and there is no page of it to open.
@@ -35,9 +38,9 @@
   function row(l) {
     if (ofCloud(l)) return planRow(l);
     var v = l.merchandise, id = v.id.split('/').pop(), money = S.fmt(l.cost.totalAmount.amount, l.cost.totalAmount.currencyCode);
-    var url = ofLens(l) ? '/lens/?variant=' + id : ofLic(l) ? '/lens/' : v.product.handle === 'dispovision-desktop-app' ? '/software/' : D.store + '/products/' + v.product.handle + '?variant=' + id;
+    var url = ofLens(l) ? '/lens/?variant=' + id : ofLic(l) ? '/lens/' : ofSolo(l) ? '/software/#editor' : v.product.handle === 'dispovision-desktop-app' ? '/software/' : D.store + '/products/' + v.product.handle + '?variant=' + id;
     var img = v.image ? v.image.url + (v.image.url.indexOf('?') < 0 ? '?' : '&') + 'width=240' : '';
-    var name = esc(v.product.title), kind = ofLic(l) ? '<p class="dv-lic__note">For Mac (macOS 14 or later), iPad (iPadOS 17 or later), and Windows. License key by email when the editor is released.</p>' : v.title === 'Default Title' ? '' : '<p>' + esc(v.title) + '</p>', q = qtyBox(l.id, l.quantity);
+    var name = esc(v.product.title), kind = ofLic(l) || ofSolo(l) ? '<p class="dv-lic__note">For Mac (macOS 14 or later), iPad (iPadOS 17 or later), and Windows. License key by email when the editor is released.</p>' : v.title === 'Default Title' ? '' : '<p>' + esc(v.title) + '</p>', q = qtyBox(l.id, l.quantity);
     var remove = '<p><a class="small disabled-anchor" href="#" data-remove>Remove</a></p>';
     return '<tr class="cart__row responsive-table__row" data-line="' + esc(l.id) + '">' +
       '<td class="cart__cell--image"><div class="d-flex"><a href="' + url + '" class="cart__image "><img src="' + esc(img) + '" alt="' + name + (v.title === 'Default Title' ? '' : ' - ' + esc(v.title)) + '" loading="lazy" width="" height=""></a>' +
