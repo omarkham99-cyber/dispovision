@@ -483,7 +483,7 @@
     new IntersectionObserver(function (e) {   // four screens away the pictures come, and further away they go
       if (!e[e.length - 1].isIntersecting) { near = false; if (run) run.drop(); run = null; anew(); wheelArt.classList.remove('is-turning'); return; }
       if (run) return; var me = run = new Seq(wheelCv); me.a = 0; me.from = -1;
-      me.onframe = function () { if (run !== me) return; if (!me.up && me.has(0)) { me.up = true; if (!done) { me.frame(0); wheelArt.classList.add('is-turning'); } } go(); };
+      me.onframe = function () { if (run !== me) return; if (!me.up && me.has(me.n - 1)) { me.up = true; if (!done) { me.frame(me.n - 1); wheelArt.classList.add('is-turning'); } } go(); };   // the picture it ends on, the black lens, comes first and stands there until the spin can start
       me.fetch().then(function () { if (run === me) { if (me.able()) go(); else rest(); } });
     }, { rootMargin: '400% 0px' }).observe(wheelArt);
     new IntersectionObserver(function (e) { near = e[e.length - 1].isIntersecting; go(); }, { rootMargin: '15% 0px' }).observe(wheelArt);
