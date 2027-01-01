@@ -21,7 +21,11 @@ const LENS = '/products/dispovision-lens', HOME = '/pages/dispovision';
 
 const gql = async q => { const r = await fetch(API, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({query: q})}); const j = await r.json(); if (j.errors) throw new Error(JSON.stringify(j.errors)); return j.data; };
 // every page is fetched as a US visitor, so the copy does not depend on where this script runs; site.js then shows local prices
-const page = async (path, country = 'US') => { const r = await fetch(STORE + path + (path.includes('?') ? '&' : '?') + 'country=' + country); if (!r.ok) throw new Error(path + ' answered ' + r.status); return r.text(); };
+const page = async (path, country = 'US', tries = 5) => {
+  const r = await fetch(STORE + path + (path.includes('?') ? '&' : '?') + 'country=' + country);
+  if (r.status === 429 && tries > 1) { const s = Math.min(90, +r.headers.get('retry-after') || 30) + 2; console.error(path + ': the store asks to wait ' + s + ' s'); await new Promise(ok => setTimeout(ok, s * 1000)); return page(path, country, tries - 1); }   // after many builds in a row
+  if (!r.ok) throw new Error(path + ' answered ' + r.status); return r.text();
+};
 
 // ---- what site.js needs: the US prices as the pages print them, and how the store writes money in each currency ----
 const d = await gql(`{ lens: product(handle:"dispovision-lens"){ variants(first:1){nodes{price{amount currencyCode}}} } caps: product(handle:"dispovision-cap-set"){ variants(first:1){nodes{price{amount currencyCode}}} }
@@ -206,7 +210,7 @@ function mirror(html, {title, canonical, at}) {
   //     (assets/hero-bg-black.jpg: Owen's own black banner from the Black Friday theme, same 1722 x 1152 grid as hero-bg-white.jpg; never make one). The store's own pages stay white.
   html = html.replace(/url\((['"]?)[^'")]*\/assets\/hero-bg-white\.jpg[^'")]*\1\)/g, "url('/assets/hero-bg-black.jpg?v=1')");
   if (!html.includes('</head>')) throw new Error('no </head>');
-  html = html.replace('</head>', '<meta name="color-scheme" content="dark"><meta name="theme-color" content="#161616"><link rel="stylesheet" href="/assets/dark.css?v=' + STAMP + '"><link rel="stylesheet" href="/assets/home.css?v=' + STAMP + '">'
+  html = html.replace('</head>', '<meta name="color-scheme" content="dark"><meta name="theme-color" content="#0f0f0f"><link rel="stylesheet" href="/assets/dark.css?v=' + STAMP + '"><link rel="stylesheet" href="/assets/home.css?v=' + STAMP + '">'
     + (at === 'home' ? '' : '<link rel="stylesheet" href="/assets/pages.css?v=' + STAMP + '">') + '<script defer src="/assets/bar.js?v=' + STAMP + '"></script>\n</head>');   // home.css: the bar, the lettering, the buttons (and the home page's sections); pages.css: the other pages
   // 3e. the browser tab icon is this site's own mark (black on a white circle, tools/tab_icon.py), in place of the store's C. Safari's dark tabs put a light square behind a black icon
   if (!/<link rel="shortcut icon"[^>]*>/.test(html)) throw new Error('no tab icon link');

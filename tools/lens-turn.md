@@ -16,8 +16,18 @@ The camera moves around the lens and the lights stay with the lens; never turn t
 
 Look at all 56 pictures on one sheet before publishing. New pictures go in folders with a new name (`hero4-l`, `hero4-s`, `hero-rest3.webp`), so a browser never mixes two colors; then change the names in `src/home.html` (canvas and the picture at the bottom) and `assets/home.css` (three backgrounds).
 
-## The spin at the end of the lens part (`spin1-l`, `spin1-s`, January 1, 2027)
+On the first page the lens is flat while LENS is picked, and turns back to where it stands when the page loads (yaw 31) while it is not; a mouse over it turns it flat again (Owen, 1-1). home.js, `turnHero`; the pictures are the turn's own.
 
-One turn around the lens's own axis, leaning to the side and back, front always in view; 120 pictures evenly spaced in time (home.js plays them in 2 s), from blue (#0f5ea0) through yellow (#f0c940) to burnt orange (#b7561f), ending on `hero-rest3.webp`.
-`lens_spin_move.py 120` prints the poses (`colors(p)`: how much of each color a picture has). Each color is rendered with `lens_turn.sh` only where it is seen (blue 0-38, yellow 27-75, burnt orange 57-106 and 107-119; never more than 50 in one run), 130 %, 48 samples,
-`BORDER=0.2,0.2,0.8,0.8 ORBIT=1 PUPIL_R=6.95`, into `f-blue`, `f-yellow`, `f-burnt`. `lens_spin_mix.py <first> <last>`, run beside them, fades them together and saves the webp pictures. New pictures: a folder with a new name.
+## The spin at the end of the lens part, like a prize wheel (`spin2-l`, `spin2-s`, `spin2.json`, January 1, 2027)
+
+Owen, 1-1: "make it cycle through more colors as it spins, and the spin could last a bit longer, as the spin slows down, the rate the colors fade change too". Two turns in 4.4 s that only get slower, leaning to the side and back, front always in view:
+red, pink, blue, teal, green, yellow, and the main one, burnt orange. The color belongs to the angle, so the fades slow down with the wheel. All of it is in `lens_spin_move.py`.
+
+124 pictures, 7.5 degrees apart and closer toward the end. home.js turns the two pictures on either side of the angle to that very angle and fades them, each part of the lens (side in slices, front, cone, glass) around its own middle and cut to its own circle.
+
+    python3 tools/lens_spin_move.py > poses.json
+    # the same environment as lens_turn.sh, with SEQ=poses.json HOUSING="#123457" IRIS="#123457" ORBIT=1 PUPIL_R=6.95 BORDER=0.2,0.2,0.8,0.8, and lens_spin_render.py in place of render_seq.py; 130 %, 48 samples, at most 50 pictures in one run
+    python3 tools/lens_spin_mix.py ...                                   # packs the webp pictures and writes spin2.json
+    python3 tools/lens_spin_move.py --page where.json > assets/home/spin2.json    # spin2.json alone; WHERE=1 makes lens_spin_render.py write only where.json (7 s)
+
+Raise `?v=` at `data-move` in `src/home.html` when spin2.json changes. New pictures: a folder with a new name. Look half way between two pictures at the steepest lean: a double edge there means a circle or a depth in LAYERS is off.

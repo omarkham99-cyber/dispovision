@@ -4,7 +4,9 @@
    sentences in Avenir Next, a white button with black capitals that turns red under the pointer, square 3 px corners, no outlines. */
 
 /* ---- the bar on a page that keeps the store's parts: above the store's product block (z-index 100000) ---- */
-.dvh.dvh-bar { position: relative; z-index: 100002; height: var(--ln); background: none; }
+/* (The z-index is the inner bar's: on a box around a box with one of its own, Safari on the Mac drew the bar 1 px too low, and the page showed above it as a thin bright line. Owen, 1-1.) */
+.dvh.dvh-bar { position: relative; height: var(--ln); background: none; }
+.dvh.dvh-bar .dvh-ln { z-index: 100002; }
 html body .dvh .dvh-ln__a[aria-current="page"] { opacity: .6; }
 
 /* ---- pages written in build.mjs: About, Contact, Return policy, Terms, Privacy ---- */

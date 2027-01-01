@@ -13,7 +13,7 @@
 @font-face { font-family: "DV Text"; src: url(/assets/fonts/dv-text-700.woff?v=1) format("woff"); font-weight: 700; font-style: normal; font-display: swap; ascent-override: 100%; descent-override: 36.6%; line-gap-override: 0%; }
 
 .dvh {
-  --hh: clamp(34px, min(6.8vw, 8.5vh), 88px); --k: var(--dv-bg, #161616); --fg: #f2f2f2; --dim: #a6a6a6; --red: #ff3b30; --ln: 62px; --air: clamp(44px, 11vh, 108px);   /* --air: the room between the bar and a title, as on apple.com/mac (Owen, 1-1: "you are making the titles too close to the nav bar. I like the spacing of what Apple has"): 108 px on a screen as high as Owen's. --red: the app's accent, the red of its icon (Owen 12-23: "website accent should be red, like how it is on the app, not yellow"). The bar: 12px above and below its 38px logo (76 and 44 until 12-23: "the nav bar can be a little skinnier") */
+  --hh: clamp(34px, min(6.8vw, 8.5vh), 88px); --k: var(--dv-bg, #161616); --bar: #0f0f0f; --fg: #f2f2f2; --dim: #a6a6a6; --red: #ff3b30; --ln: 62px; --air: clamp(44px, 11vh, 108px);   /* --air: the room between the bar and a title, as on apple.com/mac (Owen, 1-1: "you are making the titles too close to the nav bar. I like the spacing of what Apple has"): 108 px on a screen as high as Owen's. --red: the app's accent, the red of its icon (Owen 12-23: "website accent should be red, like how it is on the app, not yellow"). The bar: 12px above and below its 38px logo (76 and 44 until 12-23: "the nav bar can be a little skinnier") */
   --head: "Futura-CondensedExtraBold", "Futura", Impact, Haettenschweiler, sans-serif-condensed, "Arial Narrow", sans-serif; --text: "Avenir Next Condensed", "DV Text", "Roboto Condensed", sans-serif-condensed, "Arial Narrow", sans-serif;
   background: var(--k); color: var(--fg); overflow-x: clip; font-family: var(--text); font-size: 16px; line-height: 1.75;
   -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
@@ -59,21 +59,21 @@ html body .dvh .dvh-big { font-size: clamp(21px, 2.7vw, 33px); line-height: 1.45
 /* ---- the bar that stays at the top: the DispoVision logo, the Color Precision mark beside it (white, faded; it links to the store), and Pre-order ---- */
 /* It is always there, on frosted glass: the page shows through a little, blurred (Owen 12-23: "I don't want the nav bar to disappear ... it can be a
    frosted glass navbar"). The box keeps its room at the top of the page; the glass (::before) and what is on it are fixed to the screen, so the bar
-   also stays over the footer. The glass is its own piece because a blur on the box would hold the fixed pieces inside it.
+   also stays over the footer. A slightly darker gray than the page (Owen, 1-1): over the page it comes out as --bar. The glass is its own piece because a blur on the box would hold the fixed pieces inside it.
    --sb (bar.js): how wide the page's scroll bar is, on computers that show one. */
 .dvh-ln { position: relative; z-index: 950; height: var(--ln); }
 .dvh-ln::before, .dvh-ln__in { position: fixed; top: 0; left: 0; right: var(--sb, 0px); height: var(--ln); }
-.dvh-ln::before { content: ""; z-index: -1; background: rgba(22, 22, 22, .72); -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px); }
+.dvh-ln::before { content: ""; z-index: -1; background: rgba(13, 13, 13, .78); -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px); }
 /* iPhone and iPad: Safari paints a solid strip of the page's color behind the clock, so the glass starts solid there and clears on the way down: no line between the two. */
-@supports (-webkit-touch-callout: none) { .dvh-ln::before { background: linear-gradient(#161616, rgba(22, 22, 22, .72) 75%); } }
-@media (prefers-reduced-transparency: reduce) { .dvh-ln::before { background: var(--k); } }
+@supports (-webkit-touch-callout: none) { .dvh-ln::before { background: linear-gradient(var(--bar), rgba(13, 13, 13, .78) 75%); } }
+@media (prefers-reduced-transparency: reduce) { .dvh-ln::before { background: var(--bar); } }
 /* The store's slide-out menu is not used here (this bar has no menu button), but it sat pinned just off the left edge of every page. */
 html body #NavDrawer { display: none !important; }
 .dvh-ln__in { display: flex; align-items: center; gap: clamp(18px, 2.6vw, 34px); width: min(1180px, 100% - 44px); margin-inline: auto; }
 .dvh-ln__logos { flex: none; margin-right: auto; position: relative; height: 100%; display: flex; align-items: center; }
 .dvh-ln__logo { flex: none; display: block; line-height: 0; }
 /* Color Precision's own logo, in color, drops down under the DispoVision logo: on hover, on keyboard focus, or on a tap (home.js). It goes to the store. */
-.dvh-ln__cp { position: absolute; left: 50%; top: 100%; display: block; width: max-content; line-height: 0; padding: 4px 14px 14px; background: var(--k); border-radius: 0 0 3px 3px;
+.dvh-ln__cp { position: absolute; left: 50%; top: 100%; display: block; width: max-content; line-height: 0; padding: 4px 14px 14px; background: var(--bar); border-radius: 0 0 3px 3px;
   opacity: 0; visibility: hidden; transform: translate(-50%, -10px); transition: opacity .2s ease, transform .2s ease, visibility 0s .2s; }
 .dvh-ln__logos:focus-within .dvh-ln__cp, .dvh-ln__logos.is-open .dvh-ln__cp { opacity: 1; visibility: visible; transform: translate(-50%, 0); transition-delay: 0s; }
 @media (hover: hover) { .dvh-ln__logos:hover .dvh-ln__cp { opacity: 1; visibility: visible; transform: translate(-50%, 0); transition-delay: 0s; } }

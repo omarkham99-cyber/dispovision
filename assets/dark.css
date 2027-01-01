@@ -19,6 +19,9 @@
    "What's happening with the nav bar here? It's being blocked"). These four lines are what the theme itself does up to 991 px. */
 @supports (-webkit-touch-callout: none) { html, html body { height: auto !important; min-height: 100% !important; overflow-x: clip !important; overflow-y: visible !important; } }
 html, html body, html body .page-container, html body .main-content { background: var(--dv-bg) !important; color: var(--dv-fg) !important; }
+/* Safari fills its own strip above the page (under its tabs, on a Mac) with the color of <body>: that is the bar's color, or a lighter stripe stands between the two
+   (Owen, 1-1: "There's a gap here between the top of the nav bar and the URL bar"). The page itself is .page-container, which covers all of it. */
+@media (hover: hover) and (pointer: fine) { html body { background: #0f0f0f !important; } }
 html body h1, html body h2, html body h3, html body h4, html body h5 { color: var(--dv-fg) !important; }
 html body .js-loading .loading_site { background: var(--dv-bg) !important; }
 

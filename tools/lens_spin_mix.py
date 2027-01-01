@@ -1,11 +1,13 @@
-# the three colors' pictures into one turn: mix.py <first> <last>
+# the spin's pictures for the page: lens_spin_mix.py <folder of f000.png ...> . Writes assets/home/spin2-l, spin2-s, and spin2.json
+import glob, json, os, subprocess, sys
+from concurrent.futures import ProcessPoolExecutor
 from PIL import Image
-import numpy as np, lens_spin_move as move, sys, os
-N=120;out='assets/home/';[os.makedirs(out+d,exist_ok=True) for d in ('spin1-l','spin1-s')]
-for i in range(int(sys.argv[1]),int(sys.argv[2])+1):
-    w=move.colors(i/(N-1));s=sum(c for c in w if c>.002);acc=None
-    for n,c in zip(('blue','yellow','burnt'),w):
-        if c<=.002: continue
-        a=np.asarray(Image.open(f'f-{n}/f{i:03d}.png').convert('RGBA')).astype(float)/255;a[...,:3]*=a[...,3:];acc=a*c/s if acc is None else acc+a*c/s
-    al=acc[...,3:];p=Image.fromarray((np.concatenate([np.where(al>0,acc[...,:3]/np.maximum(al,1e-4),0),al],2).clip(0,1)*255+.5).astype('uint8'),'RGBA')
-    for d,z,q in (('spin1-l',760,76),('spin1-s',540,70)): p.resize((z,z),Image.LANCZOS).save(f'{out}{d}/{i:02d}.webp',quality=q,method=6)
+HERE = os.path.dirname(os.path.abspath(__file__)); OUT = os.path.join(HERE, '..', 'assets', 'home'); SRC = sys.argv[1]
+def one(f):
+    p = Image.open(f).convert('RGBA'); i = int(os.path.basename(f)[1:4]); p = p.convert('RGBa')   # shrunk with its edge weighed in, or a dark rim shows
+    for d, z, q in (('spin2-l', 760, 76), ('spin2-s', 540, 70)): p.resize((z, z), Image.LANCZOS).convert('RGBA').save(os.path.join(OUT, d, '%02d.webp' % i), quality=q, method=6)
+if __name__ == '__main__':
+    for d in ('spin2-l', 'spin2-s'): os.makedirs(os.path.join(OUT, d), exist_ok=True)
+    with ProcessPoolExecutor(6) as ex: list(ex.map(one, sorted(glob.glob(SRC + '/f*.png'))))
+    w = {}; [w.update(json.load(open(f))) for f in glob.glob(SRC + '/where-*.json')]; json.dump(w, open(SRC + '/where.json', 'w'))
+    open(os.path.join(OUT, 'spin2.json'), 'w').write(subprocess.check_output([sys.executable, os.path.join(HERE, 'lens_spin_move.py'), '--page', SRC + '/where.json'], text=True).strip())
