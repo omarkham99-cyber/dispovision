@@ -295,7 +295,7 @@
   var heroCv = $('#dvh-hero-seq'), turnHero = null;
   // The pictures of the part below wait until the lens stands still: unpacking them took frames from its first turn to the side (Owen, 1-1: "it stutters"). A visitor on the way down gets them at once.
   var heroOn = false, waiting = [], calm = function () { waiting.splice(0).forEach(function (f) { f(); }); };
-  var whenCalm = function (f) { if (heroCv && heroCv.offsetWidth && window.scrollY < 4 && (heroOn || (!still && !heroUp && !facing()))) waiting.push(f); else f(); };   // (also while it is about to turn away, as the page comes up)
+  var whenCalm = function (f) { if (heroCv && heroCv.offsetWidth && window.scrollY < 4 && (heroOn || (!still && !heroUp))) waiting.push(f); else f(); };   // (also until it has its own pictures: the 96 of the part below came in between, 5 MB, and on a slow line it stood still for most of a minute)
   window.addEventListener('scroll', function () { if (waiting.length && window.scrollY >= 4) calm(); }, { passive: true });
   if (heroCv) {
     var hero = new Seq(heroCv), heroA = heroCv.closest('a'), restPic = null, sidePic = null, heroOver = false, heroUp = false;
@@ -330,8 +330,10 @@
     var parts = new Seq(inCv), first = null, last = null, shown = -1;
     if (still) { parts.still('data-rest'); inSec.classList.add('is-apart'); }
     else {
-      load(inCv.getAttribute('data-first')).then(function (img) { first = img; if (shown <= 0) { shown = -1; show(Math.round(at < 0 ? 0 : at)); } });
-      load(inCv.getAttribute('data-rest')).then(function (img) { last = img; if (shown === parts.n - 1) { shown = -1; show(parts.n - 1); } paint(); });
+      whenCalm(function () {
+        load(inCv.getAttribute('data-first')).then(function (img) { first = img; if (shown <= 0) { shown = -1; show(Math.round(at < 0 ? 0 : at)); } });
+        load(inCv.getAttribute('data-rest')).then(function (img) { last = img; if (shown === parts.n - 1) { shown = -1; show(parts.n - 1); } paint(); });
+      });
       var pin = $('.dvh-in__pin', inSec), art = $('.dvh-in__art', inSec), head = $('.dvh-in__head', inSec), spec = $('.dvh-in__spec', inSec), geo = null, ios = window.CSS && CSS.supports && CSS.supports('-webkit-touch-callout', 'none');
       // As the lens comes together it grows to fill the screen and pushes the headline out at the top ("As this grows, the text should be pushed out").
       var grow = function (e) {
@@ -392,7 +394,7 @@
       var tick = ios ? function () { unpin(); paint(); } : paint;
       document.addEventListener('scroll', tick, { passive: true, capture: true }); window.addEventListener('resize', function () { geo = null; tick(); if (at >= 0) grow(at / (parts.n - 1)); });   // the theme scrolls the body, so the scroll is caught on its way down
       parts.onframe = function () { if (!running) { shown = -1; show(Math.round(at < 0 ? 0 : at)); } };
-      new IntersectionObserver(function (e, io) { if (e[0].isIntersecting) { io.disconnect(); parts.fetch().then(function () { shown = -1; show(Math.round(at < 0 ? 0 : at)); }); } }, { rootMargin: '150% 0px' }).observe(inSec);
+      new IntersectionObserver(function (e, io) { if (e[0].isIntersecting) { io.disconnect(); whenCalm(function () { parts.fetch().then(function () { shown = -1; show(Math.round(at < 0 ? 0 : at)); }); }); } }, { rootMargin: '150% 0px' }).observe(inSec);
       tick();
     }
   }
