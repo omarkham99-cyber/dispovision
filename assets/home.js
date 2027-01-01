@@ -94,13 +94,14 @@
   // never in the address: with #lens there, a reload opened the page in the middle (Owen 12-31: "when I reload it why does it jump right to the 2nd section?").
   // A click on one of the two only picks it: it lights up, the part below becomes that one's, and the page stays where it is (Owen, asked on 12-31 what a click
   // should do: "Stay on page 1"; "should not scroll, auto to page 2" had been read as "go to page 2 by itself"). A reload starts at the top.
-  // ON PHONES the two are a page of their own (home.css), and the picked one comes in from the right, with a tap on it or a swipe up for the one that is lit;
-  // the browser's Back or the bar's logo slides it out again (Owen, 1-1: "I told you so long ago to make it come in from the right on mobile").
-  var root = $('.dvh'), picks = $$('.dvh-two__a'), html = document.documentElement, phone = window.matchMedia('(max-width: 699px)');
+  // ON PHONES TOO: a tap never opens anything ("It should not change the page when you click it", Owen, 1-1). There the two are a page of their own (home.css),
+  // and a swipe up brings the lit one in from the right; the browser's Back or the bar's logo slides it out again ("make it come in from the right on mobile").
+  var root = $('.dvh'), picks = $$('.dvh-two__a'), html = document.documentElement, phone = window.matchMedia('(max-width: 699px) and (pointer: coarse)'), into = $('.dvh-two__go');   // into: the way in for a screen reader, which cannot swipe
   var choose = function (name) {
     if (!picks.length) return;
     root.setAttribute('data-on', name);
     picks.forEach(function (a) { var on = a.getAttribute('data-pick') === name; a.classList.toggle('is-on', on); if (on) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
+    if (into) { into.setAttribute('href', '#' + name); into.textContent = 'Go to ' + name; }
     window.dispatchEvent(new Event('resize'));   // what was out of the page is measured again, now that it has a place in it
   };
   var top = function (y) { [window, document.body].forEach(function (e) { e.scrollTo({ top: y || 0, behavior: 'instant' }); }); };   // on wide screens the theme scrolls the body
@@ -145,7 +146,7 @@
     var p = e.target.closest && e.target.closest('.dvh a[data-pick]'), a = e.target.closest && e.target.closest('.dvh a[href^="#"]'), t = a && document.querySelector(a.getAttribute('href')); if (!t) return;
     if (e.metaKey || e.ctrlKey || e.shiftKey) return;
     e.preventDefault(); e.stopImmediatePropagation();
-    if (p && phone.matches) return bring(p.getAttribute('data-pick'));
+    if (a === into && phone.matches) return bring(root.getAttribute('data-on'));
     if (t.id === 'top' && phone.matches && root.hasAttribute('data-open')) {   // the bar's logo leads back to the two
       if ((history.state || {}).on) history.back(); else { try { history.replaceState({ dv: root.getAttribute('data-on') }, ''); } catch (x) {} slide('out', ''); }
       return;

@@ -7,7 +7,7 @@
 
   <!-- the two things to buy (Owen 12-30: "split into 2 categories you can buy -- lens, software. Then depending what you pick when you scroll
        down, you will see something different"). home.js shows one of the two parts below; with scripts off both are there, one after the other.
-       Where the two stand one above the other (phones), they are a page of their own, and the one tapped slides in from the right: Owen 12-31, "it should
+       Where the two stand one above the other (phones), they are a page of their own, and a swipe up slides the lit one in from the right; a tap only lights one up: Owen 12-31, "it should
        move in from the right so it doesn't scroll PAST an unrelated section". -->
   <section class="dvh-two" aria-label="Lens or software">
     <h1 class="dvh-vh">DispoVision: disposable camera lenses and software</h1>
@@ -19,6 +19,7 @@
       <span class="dvh-two__art"><img class="dvh-two__kit" src="/assets/home/software.webp?v=10" width="1600" height="1032" alt="DispoVision on an iPhone, a MacBook Pro, and an iPad"></span>
       <span class="dvh-h dvh-two__name"><span class="dvh-vh">Software</span><img src="/assets/home/h/pick-2.svg?v=1" width="492" height="100" alt=""></span>
     </a>
+    <a class="dvh-vh dvh-two__go" href="#lens" tabindex="-1">Go to lens</a>
   </section>
 
   <script>(function (d) {   // which part the page starts with, known before anything is drawn (the rest of it is in home.js)
