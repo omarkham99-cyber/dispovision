@@ -293,6 +293,7 @@ html body .dvh .dvh-row__track img { flex: none; width: var(--w); height: auto; 
 .dvh-stage { display: grid; justify-items: center; text-align: center; }
 .dvh-stage__art { display: block; width: min(100%, 62vh, 620px); margin-top: clamp(8px, 1.5vw, 20px); }   /* the picture, the color circles, and the button fit one screen together */
 .dvh-stage__img { width: 100%; aspect-ratio: 1; object-fit: contain; }
+html body .dvh-stage__img.is-waiting, html body .dvv__img.is-waiting { opacity: .2; transition: opacity .2s .1s; }   /* the picked color is on its way */
 .dvh-stage__img.is-dim { filter: brightness(.9); }   /* white bodies: the store photos are exposed for a white page */
 .dvh-stage__ui { display: grid; justify-items: center; gap: clamp(16px, 1.8vw, 22px); width: 100%; margin-top: clamp(4px, 1vw, 12px); }
 html body .dvh .dvh-stage__name { font-size: 17px; line-height: 1.2; font-weight: 500; color: var(--dim) !important; }   /* the lens page's own "Color: Classic Black" line */

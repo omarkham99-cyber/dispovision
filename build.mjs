@@ -200,8 +200,16 @@ function mirror(html, {title, canonical, at}) {
     swap("function srcset(u) { return u + Q + '800 800w, ' + u + Q + '1200 1200w, ' + u + Q + '1600 1600w'; }", "function srcset(u) { return u + '-800.webp?v=" + DVV + " 800w, ' + u + '.webp?v=" + DVV + " 1280w'; }", 'srcset()');
     swap("u + Q + '480 480w'", "u + '-480.webp?v=" + DVV + " 480w'", 'stand-in srcset');
     swap("u + Q + '480'", "u + '-480.webp?v=" + DVV + "'", 'stand-in');
-    swap("open = true; preload();", "open = true; new IntersectionObserver(function (e, io) { if (e[e.length - 1].isIntersecting) { io.disconnect(); preload(); } }, { rootMargin: '200% 0px' }).observe(img.parentElement);", 'start()');   // its 56 pictures came with the first screen, screens above it, and held up what is shown there
+    swap("open = true; preload();", "open = true; new IntersectionObserver(function (e) { here = e[e.length - 1].isIntersecting; if (here && !queue.length) preload(); else pump(); }, { rootMargin: '30% 0px' }).observe(img.parentElement);", 'start()');   // its pictures came with the first screen, screens above it, and held up what is shown there: they come only while it is on the screen
     swap("u + Q + '1600'", "u + '.webp?v=" + DVV + "'", 'sharp');
+    // Only sharp pictures, never a small one as a stand-in (Owen, 1-1: "a very low res image, which should never happen"). The picked one comes before everything else, and the old one steps back until it is there.
+    swap("if (n !== want || (cur.u === u && (low || !cur.low))) return;", "if (n !== want) return; img.classList.remove('is-waiting'); if (cur.u === u) return;", 'put()');
+    swap("load(c, l, function () { put(false); }, undefined, false, true);", "if (cur.u !== u && ready[u] !== true) { img.classList.add('is-waiting'); document.dispatchEvent(new CustomEvent('dv-first', { detail: new Promise(function (ok) { load(c, l, ok, undefined, false, true); }) })); }\n    load(c, l, function () { put(false); }, undefined, false, cur.u !== u);", 'show()');
+    swap("    if (ready[u] !== true) load(c, l, function () { if (ready[u] !== true) put(true); }, undefined, true, true);\n", "", 'the stand-in on a click');
+    swap("load(cam, l, null, undefined, true, true); load(cam, l, null, undefined, false, true);", "load(cam, l, null, undefined, false, true);", 'pointing at a color');
+    swap("queue = near.map(function (p) { return [p[0], p[1], p[2], true]; }).concat(near.map(function (p) { return [p[0], p[1], p[2], false]; }));", "queue = near.map(function (p) { return [p[0], p[1], p[2], false]; });", 'the queue');
+    swap("busy[queue[0][3] ? 0 : 1] < 6", "here && busy[1] < 3", 'how many at once');
+    swap("var queue = [], ", "var here = false, queue = [], ", 'the queue starts');
     if (/\bQ \+ '/.test(html.slice(html.indexOf("var BASE = '/assets/dvv/';")).split('</script>')[0])) throw new Error('the camera viewer changed shape: a picture address is left');
     let imgs = 0;
     html = html.replace(/(<img class="dvv__img" id="dvv-img"[^>]*?)\s+src="[^"]*\/(dvv-[a-z0-9-]+)\.jpg[^"]*"\s+srcset="[^"]*"/, (all, head, name) => { imgs++; return head + ' src="/assets/dvv/' + name + '.webp?v=' + DVV + '" srcset="/assets/dvv/' + name + '-800.webp?v=' + DVV + ' 800w, /assets/dvv/' + name + '.webp?v=' + DVV + ' 1280w"'; });
