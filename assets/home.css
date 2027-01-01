@@ -208,7 +208,9 @@ html body .dvh .dvh-cloud__screen { position: absolute; left: 2.865%; top: .98%;
 /* The Cloud's iPhone becomes the live album's (Owen 12-31: "the phone from the previous section should just zoom in and then the other two fly out"). Both
    sections share one pinned screen, and home.js gives the phones their places and sizes. Hidden box with visible contents, and .is-off: the two Safari
    cures of the lens. Without the script, with reduced motion, or on a screen too low for it, they are the two plain sections above. */
-.dvh-duo.is-live { position: relative; }
+.dvh-duo.is-live { position: relative; pointer-events: none; }   /* it lies over the end of the app's screen, whose button must take its clicks */
+.dvh-duo.is-live .dvh-cloud { pointer-events: auto; }
+.dvh-app.is-handed .dvh-app__phone { opacity: 0 !important; }   /* the Cloud's iPhone has taken its place (home.js) */
 .dvh-duo.is-live .dvh-duo__pin { position: sticky; top: var(--ln); visibility: hidden; }
 .dvh-duo.is-live .dvh-duo__pin.is-off { position: absolute; top: auto; bottom: 0; left: 0; right: 0; }
 .dvh-duo.is-live .dvh-duo__to { position: absolute; left: 0; }

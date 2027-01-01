@@ -4,5 +4,7 @@ The iPhone app's own screens (debug build, iPhone 17 Pro simulator), never drawn
 
 - "Long weekend", hosted by Maya, with Leo, Ada, Sam, Nora, and Kai (made-up names) and 14 photos: all of them Owen's own (phone-photos.md).
 - `album-join.webp`: Jo joins. The simulator has no camera, so what is behind the box is the picture of `camera.webp`, as dark as the app makes it there.
+- `album.webp` was taken again on January 1 (app 1791699): the page of a phone that has joined, with the roll view off and three columns. The photos are cut 2:3 before they go up, around the points they are shown by, so nothing is pasted in.
+  `album-join.webp` and `cloud.webp` were laid beside the same app that day, and what they show is unchanged.
 - No picture shows an album's code: one from a test server opens nothing.
 Take them again when the album page's look changes, and raise the ?v= numbers in src/home.html.

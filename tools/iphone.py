@@ -1,18 +1,23 @@
-# The home page's iPhone standing up, frame by frame: blender -b <iPhone model>.blend --python tools/iphone.py -- <args>. The model is not in this repository. args: outdir size samples N i,i,...|a-b[:step]
+# The home page's iPhone standing up, frame by frame: blender -b <iPhone model>.blend --python tools/iphone.py -- <args>. The model is not in this repository. args: outdir size samples N i,i,...|a-b[:step] [color]
+# color: a name from phone_colors.py (its metal, and its softer light and light room, so that the last picture is phone-<color>.webp with the app on it). None: silver, in the dark room.
+# On the page: phone8-x and phone8-l, January 1, 2027: 1500 64 100 0-99 burgundy, with shoot0.png (the app's camera page, 1206 x 2622) in the working folder. Each picture is cut to the phone on a 300 x 300 grid (data-box),
+# saved as webp at 1500 (-x, quality 80) and at 1200 (-l, quality 78), method 6, alpha_quality 90. data-low: how far below the middle the phone reaches.
 import bpy,sys,math,json,os
 from mathutils import Matrix,Vector
-out,size,samples,N,which=sys.argv[sys.argv.index('--')+1:]; size=int(size);samples=int(samples);N=int(N)
+out,size,samples,N,which,*color=sys.argv[sys.argv.index('--')+1:]; size=int(size);samples=int(samples);N=int(N)
 if ',' in which or which.isdigit(): L=[int(x) for x in which.split(',')]
 else: r,_,st=which.partition(':');a,b=r.split('-');L=list(range(int(a),int(b)+1,int(st or 1)))
 D=bpy.data;S=bpy.context.scene;o=lambda n:D.objects[n]
 root=o('Iphone 17 Pro Max');C=Vector((-.00005,-.0008,.0001))
-# finish: silver aluminum
+# finish: silver aluminum, or the color asked for
+FINISH=((.78,.785,.80),.3,(.5,.505,.52))
+if color: exec(next(l for l in open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'phone_colors.py')) if l.startswith('COLORS=')));FINISH=COLORS[color[0]]
 def metal(m,col,met,ro):
     nt=m.node_tree;b=next(x for x in nt.nodes if x.type=='BSDF_PRINCIPLED')
     for k in('Base Color','Roughness'):
         for l in list(b.inputs[k].links): nt.links.remove(l)
     b.inputs['Base Color'].default_value=(*col,1);b.inputs['Metallic'].default_value=met;b.inputs['Roughness'].default_value=ro
-metal(D.materials['CosmicOrange_Kodak'],(.78,.785,.80),1,.3);metal(D.materials['CosmicOrange_Antenna'],(.5,.505,.52),0,.45);metal(D.materials['ControlGlass'],(.78,.785,.80),1,.3)
+metal(D.materials['CosmicOrange_Kodak'],FINISH[0],1,FINISH[1]);metal(D.materials['CosmicOrange_Antenna'],FINISH[2],0,.45);metal(D.materials['ControlGlass'],FINISH[0],1,FINISH[1])
 for n in ('Camera Rings',):
     nt=D.materials[n].node_tree;nt.nodes.clear();b=nt.nodes.new('ShaderNodeBsdfPrincipled');b.inputs['Base Color'].default_value=(.6,.6,.62,1);b.inputs['Metallic'].default_value=1;b.inputs['Roughness'].default_value=.3;q=nt.nodes.new('ShaderNodeOutputMaterial');nt.links.new(b.outputs[0],q.inputs[0])
 # display: the app, at its own exact colors
@@ -94,6 +99,11 @@ R.resolution_x=R.resolution_y=size;R.resolution_percentage=100;R.film_transparen
 R.use_motion_blur=False
 for c in D.cameras: c.dof.use_dof=False
 M0=root.matrix_world.copy();T=Matrix.Translation(C)
+if color:   # as in phone_colors.py
+    w.node_tree.nodes['Background'].inputs[0].default_value=(.46,.46,.46,1)
+    for x in S.objects:
+        if x.type=='LIGHT' and x.name.startswith('b'): x.data.energy*=.5
+    next(x for x in lens.node_tree.nodes if x.type=='BSDF_PRINCIPLED').inputs['Specular IOR Level'].default_value=.035   # the light room drew the front camera as a gray dot, which went out as the page laid the app over it
 from bpy_extras.object_utils import world_to_camera_view as w2c
 # one picture for every refresh of the screen (60 a second). The phone stands up (X), leans (Y), and swivels (Z) all at once, on the same curve the page
 # lifts it with (assets/home.js: pose), so no part of the way in is a plain climb.

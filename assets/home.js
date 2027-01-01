@@ -19,28 +19,42 @@
   };
   fresh(); window.addEventListener('pageshow', function (e) { if (e.persisted) { asked = 0; fresh(); } }); document.addEventListener('visibilitychange', function () { if (!document.hidden) fresh(); });
 
-  // ---------- the Cloud's iPhone zooms in, and the live album's two phones fly out from behind it ----------
-  // Both sections hold on one screen (home.css: .dvh-duo). A little into it the move starts and plays by itself, like the app's phone: the view closes in on
-  // the iPhone, the computer and the tablet pass out of it, the words change, and the other two phones fly out to the left and the right. Scrolling back up
-  // plays it backward. (This stands before the jump links: they need the page at its full length.)
+  // ---------- one iPhone through three scenes: the app's moves to its place in the Cloud while the computer and the tablet fly out from behind it; then it zooms in, and the live album's two phones fly out ----------
+  // (Owen, 1-1: "Why are these two separate section? I told you the iPhone from the first should become one of the iPhones in the second".)
+  // The Cloud and the live album hold on one screen (home.css: .dvh-duo), and that screen lies over the end of the app's, which is still held there: for
+  // `over` of scroll both are, and nothing but the iPhone is on both. Each move starts a little into its stretch and plays by itself, like the app's phone.
+  // Scrolling back up plays it backward. (This stands before the jump links: they need the page at its full length.)
   var duo = $('.dvh-duo');
   if (duo && !still) (function () {
-    var pin = $('.dvh-duo__pin', duo), A = $('.dvh-cloud', duo), B = $('.dvh-live', duo), to = $('.dvh-duo__to', duo), wrap = [$('.dvh-wrap', A), $('.dvh-wrap', B)];
+    var pin = $('.dvh-duo__pin', duo), A = $('.dvh-cloud', duo), B = $('.dvh-live', duo), here = $('#cloud'), to = $('#live-album'), wrap = [$('.dvh-wrap', A), $('.dvh-wrap', B)];
     var artA = $('.dvh-cloud__art', A), artB = $('.dvh-live__art', B), mac = $('.dvh-cloud__mac', A), tab = $('.dvh-cloud__pad', A), own = $('.dvh-cloud__phone', artA), side = $$('.dvh-cloud__phone', artB);
-    var hero = own.cloneNode(true); hero.classList.add('dvh-duo__hero'); hero.setAttribute('aria-hidden', 'true'); artB.insertBefore(hero, side[1]);
+    var app = $('.dvh-app'), stage = app && $('.dvh-app__pin', app), phone = app && $('.dvh-app__phone', app), roll = phone && $('.dvh-app__screen > img:last-child', phone);
+    // the iPhone of all three: the app's page it comes with lies under the Cloud's page, which slides in over it as pages do in the app
+    var hero = own.cloneNode(true), page = $('.dvh-cloud__screen', hero), screen = document.createElement('span');
+    hero.classList.add('dvh-duo__hero'); hero.setAttribute('aria-hidden', 'true'); screen.className = 'dvh-app__screen'; page.className = 'is-on'; page.replaceWith(screen);
+    if (roll) { var under = roll.cloneNode(true); under.alt = ''; under.className = 'is-on'; screen.appendChild(under); } screen.appendChild(page); artB.insertBefore(hero, side[1]);
     var rest = function (w) { return [].filter.call(w.children, function (e) { return e !== artA && e !== artB; }); }, saysA = rest(wrap[0]), saysB = rest(wrap[1]), last = saysB[saysB.length - 1];
-    // ZOOM, FLY: how many milliseconds each takes; WAIT: when the two fly out; GO, BACK: how far into the pin it starts, and how far back up it turns around; SIDE: their size next to the middle one's
-    var ZOOM = 950, WAIT = 800, FLY = 800, END = WAIT + FLY, GO = .2, BACK = .1, SIDE = .88, RATIO = .4781, t = -1, want = false, running = false, geo = null, was = '', lastTop = null;
+    // a: milliseconds of the way in that have played, MOVE: the iPhone's, OUT: when the computer and the tablet start, SPREAD: how long each takes
+    var MOVE = 950, OUT = [240, 380], SPREAD = 850, IN = OUT[1] + SPREAD, GOA = .42, BACKA = .34, a = 0, wantA = false, over = 0, low = 0, slip = 0;   // low: how far this screen hangs below its pin while the way back still plays; slip: how far the app's had gone up when the way in began
+    // t: the same for the live album. ZOOM, FLY: how many milliseconds each takes; WAIT: when the two fly out; GO, BACK: how far into the pin it starts, and how far back up it turns around; SIDE: their size next to the middle one's
+    var ZOOM = 950, WAIT = 800, FLY = 800, END = WAIT + FLY, GO = .2, BACK = .1, SIDE = .88, RATIO = .4781, t = -1, want = false, running = false, geo = null, was = '', lastTop = null, base = 0, again = 0;
     var part = function (a, b, p) { return Math.max(0, Math.min(1, (p - a) / (b - a))); }, soft = function (p) { return p * p * (3 - 2 * p); }, px = function (n) { return n.toFixed(2) + 'px'; };
     var glide = function (p) { return p < .5 ? 8 * p * p * p * p : 1 - Math.pow(-2 * p + 2, 4) / 2; }, spring = function (p) { return 1 + 2.1 * Math.pow(p - 1, 3) + 1.1 * Math.pow(p - 1, 2); };
     var bar = function () { return parseFloat(getComputedStyle(pin).getPropertyValue('--ln')) || 0; };
-    var box = function (e) { var x = 0, y = 0, w = e.offsetWidth, h = e.offsetHeight; for (var n = e; n && n !== pin; n = n.offsetParent) { x += n.offsetLeft; y += n.offsetTop; } return { x: x + w / 2, y: y + h / 2, w: w, h: h }; };   // the middle and the size, as laid out: what moves it does not count
+    var box = function (e, top) { var x = 0, y = 0, w = e.offsetWidth, h = e.offsetHeight; for (var n = e; n && n !== (top || pin); n = n.offsetParent) { x += n.offsetLeft; y += n.offsetTop; } return { x: x + w / 2, y: y + h / 2, w: w, h: h }; };   // the middle and the size, as laid out: what moves it does not count
+    var joined = function () { return !!phone && !app.classList.contains('is-plain'); };
+    var clear = function () { if (stage) { stage.style.opacity = stage.style.transform = ''; app.classList.remove('is-handed'); } };
     var plain = function () {
-      geo = null; t = -1; duo.classList.remove('is-live'); pin.classList.remove('is-off'); duo.style.height = to.style.top = ''; pin.insertBefore(to, B);
+      geo = null; t = -1; over = 0; duo.classList.remove('is-live'); pin.classList.remove('is-off'); duo.style.height = duo.style.marginTop = to.style.top = here.style.top = ''; pin.insertBefore(to, B); clear();
       [artA, artB, A, B, mac, tab, hero].concat(side, saysA, saysB).forEach(function (e) { e.style.cssText = ''; });
     };
+    // The iPhone is laid out as large as it ever gets, and only ever made smaller from there: made larger, it would be blurred.
+    var seat = function () {
+      geo.app = over ? box(phone, stage) : geo.from; var w = Math.max(geo.at.w, Math.round(geo.app.w)); if (w === base) return; base = w;
+      hero.style.width = px(w); hero.style.marginLeft = px(-w / 2); hero.style.top = px((geo.at.w - w) / RATIO / 2);
+    };
     var size = function () {
-      var now = window.innerWidth + ' ' + document.documentElement.clientHeight; if (!duo.offsetWidth || now === was) return; was = now;
+      var now = window.innerWidth + ' ' + document.documentElement.clientHeight + ' ' + joined(); if (!duo.offsetWidth || now === was) return; was = now;
       if (window.innerHeight < 480) return geo ? plain() : undefined;   // a phone on its side
       duo.classList.add('is-live'); artB.style.height = ''; artA.style.width = '1px'; var H = A.offsetHeight; artA.style.width = '';   // H: the screen under the bar
       var W = pin.offsetWidth, shape = artA.offsetWidth / artA.offsetHeight, high = Math.min(artA.offsetHeight, H - (wrap[0].offsetHeight - artA.offsetHeight) - 28);
@@ -50,37 +64,56 @@
       var words = wrap[1].offsetHeight - artB.offsetHeight, foot = last.offsetHeight + parseFloat(getComputedStyle(artB).marginBottom), tall = H - words - 40; if (tall < 380) tall = H - words + foot - 20;
       var c = Math.min(tall, 640) * RATIO, gap = Math.min(56, W * .035); if (c * (1 + 2 * SIDE) + 2 * gap > W - 24) c = Math.min(c, Math.max(W < 600 ? .385 * W : 0, (W - 24 - 2 * gap) / (1 + 2 * SIDE)));   // on a phone there is no room for three in a row: the two look out from behind the one in the middle
       c = Math.round(Math.max(c, 130)); var s = Math.round(c * SIDE);
-      artB.style.height = px(c / RATIO); hero.style.width = px(c); hero.style.marginLeft = px(-c / 2);
+      artB.style.height = px(c / RATIO);
       side.forEach(function (e) { e.style.width = px(s); e.style.marginLeft = px(-s / 2); e.style.top = px((c - s) / RATIO / 2); });
-      var far = Math.round(H * .8), all = Math.max(H, B.offsetHeight); duo.style.height = px(all + far); duo.appendChild(to); to.style.top = px(far);
-      geo = { far: far, from: box(own), at: box(hero), mac: box(mac), tab: box(tab), out: Math.min((c + s) / 2 + gap, (W - s) / 2 - 7) };
+      var deep = joined() ? stage.offsetHeight : 0; over = Math.round(deep * .5); duo.style.marginTop = over ? px(-deep - over) : '';
+      var far = Math.round(H * .8), all = Math.max(H, B.offsetHeight); duo.style.height = px(over + far + all); duo.appendChild(to); to.style.top = px(over + far); here.style.top = px(over);
+      var mid = box(artB); geo = { far: far, from: box(own), at: { x: mid.x, y: mid.y, w: c }, mac: box(mac), tab: box(tab), out: Math.min((c + s) / 2 + gap, (W - s) / 2 - 7) };
+      base = 0; seat(); if (!over) clear();
       if (t >= 0) draw();
     };
     var draw = function () {
-      var z = glide(part(0, ZOOM, t)), k0 = geo.from.w / geo.at.w, k = Math.pow(k0, 1 - z), far = 1 - z, x = (geo.from.x - geo.at.x) * far, y = (geo.from.y - geo.at.y) * far, big = k / k0, gone = 1 - part(.06, .5, z);
-      hero.style.transform = 'translate(' + px(x) + ',' + px(y) + ') scale(' + k.toFixed(4) + ')';
-      [[mac, geo.mac, 1.12], [tab, geo.tab, 1.3]].forEach(function (m) {   // the same closing in, seen from the iPhone: what stands around it moves out of the picture
-        var b = m[1], f = big * (1 + (m[2] - 1) * z);
-        m[0].style.transform = z ? 'translate(' + px(geo.at.x + x + (b.x - geo.from.x) * f - b.x) + ',' + px(geo.at.y + y + (b.y - geo.from.y) * f - b.y) + ') scale(' + big.toFixed(4) + ')' : ''; m[0].style.opacity = gone.toFixed(3);
+      var away = !over || a >= IN, z = glide(part(0, ZOOM, t)), e = glide(part(0, MOVE, a)), F = geo.from, T = geo.at, x, y, w, off, on, end;
+      if (away) { w = F.w * Math.pow(T.w / F.w, z); x = F.x + (T.x - F.x) * z; y = F.y + (T.y - F.y) * z; }
+      else { w = geo.app.w * Math.pow(F.w / geo.app.w, e); x = geo.app.x + (F.x - geo.app.x) * e; y = geo.app.y + slip + (F.y - geo.app.y - slip) * e + low * (1 - e); }
+      hero.style.transform = 'translate(' + px(x - T.x) + ',' + px(y - T.y) + ') scale(' + (w / base).toFixed(5) + ')'; hero.style.opacity = away || a > 0 ? 1 : .001;   // not seen yet, but kept unpacked
+      page.classList.toggle('is-on', away || a > .3 * MOVE);
+      var big = w / F.w, gone = 1 - part(.06, .5, z);
+      [[mac, geo.mac, 1.12], [tab, geo.tab, 1.3]].forEach(function (m, i) {
+        var b = m[1], s = m[0].style, f = big * (1 + (m[2] - 1) * z), u = part(OUT[i], OUT[i] + SPREAD, a), o = spring(u);
+        if (!away) { s.transform = 'translate(' + px((x - b.x) * (1 - o)) + ',' + px((y - b.y) * (1 - o)) + ') scale(' + (.3 + .7 * o).toFixed(4) + ')'; s.opacity = Math.max(.001, part(0, .16, u)).toFixed(3); return; }   // out from behind the iPhone
+        s.transform = z ? 'translate(' + px(x + (b.x - F.x) * f - b.x) + ',' + px(y + (b.y - F.y) * f - b.y) + ') scale(' + big.toFixed(4) + ')' : ''; s.opacity = gone.toFixed(3);   // the view closes in on the iPhone: what stands around it moves out of the picture
       });
-      var off = part(0, .3 * ZOOM, t), on = soft(part(.5 * ZOOM, 1.05 * ZOOM, t)), end = soft(part(WAIT + .45 * FLY, END, t));
-      saysA.forEach(function (e) { e.style.opacity = (1 - off).toFixed(3); e.style.transform = off ? 'translateY(' + px(-26 * off) + ')' : ''; });
-      saysB.forEach(function (e) { var p = e === last ? end : on; e.style.opacity = p.toFixed(3); e.style.transform = p < 1 ? 'translateY(' + px(26 * (1 - p)) + ')' : ''; });
+      if (over) {   // what else is on the app's screen leaves; its own iPhone is this one from the first moment on
+        off = part(0, .3 * MOVE, a); app.classList.toggle('is-handed', a > 0); stage.style.opacity = a > 0 ? (1 - off).toFixed(3) : ''; stage.style.transform = a > 0 ? 'translateY(' + px(-26 * off) + ')' : '';
+      }
+      on = away ? 1 : soft(part(.5 * MOVE, 1.1 * MOVE, a)); off = part(0, .3 * ZOOM, t);
+      saysA.forEach(function (n) { n.style.opacity = (on * (1 - off)).toFixed(3); n.style.transform = on < 1 ? 'translateY(' + px(26 * (1 - on)) + ')' : off ? 'translateY(' + px(-26 * off) + ')' : ''; });
+      on = soft(part(.5 * ZOOM, 1.05 * ZOOM, t)); end = soft(part(WAIT + .45 * FLY, END, t));
+      saysB.forEach(function (n) { var p = n === last ? end : on; n.style.opacity = p.toFixed(3); n.style.transform = p < 1 ? 'translateY(' + px(26 * (1 - p)) + ')' : ''; });
       var u = part(WAIT, END, t), o = u ? spring(u) : 0, turn = 1 - soft(part(0, .8, u));
-      side.forEach(function (e, i) { var w = i ? 1 : -1; e.style.transform = 'translateX(' + px(w * geo.out * o) + ') rotate(' + (w * 7 * turn).toFixed(2) + 'deg) scale(' + (.8 + .2 * o).toFixed(4) + ')'; e.style.visibility = u ? 'visible' : 'hidden'; });
-      A.style.visibility = t >= ZOOM ? 'hidden' : ''; B.style.pointerEvents = t >= ZOOM ? '' : 'none';
+      side.forEach(function (n, i) { var d = i ? 1 : -1; n.style.transform = 'translateX(' + px(d * geo.out * o) + ') rotate(' + (d * 7 * turn).toFixed(2) + 'deg) scale(' + (.8 + .2 * o).toFixed(4) + ')'; n.style.visibility = u ? 'visible' : 'hidden'; });
+      A.style.visibility = t >= ZOOM ? 'hidden' : ''; A.style.pointerEvents = away ? '' : 'none'; B.style.pointerEvents = t >= ZOOM ? '' : 'none';
+      hero.style.willChange = running ? '' : 'auto';   // at rest it is drawn anew at the size it has
     };
+    var still2 = function () { return (!over || a === (wantA ? IN : 0)) && t === (want ? END : 0); };
+    // the app's iPhone has landed, and its second page has slid in: only then is it the same picture as this one
+    var ready = function (y) { return y > over || phone.classList.contains('is-lit') && roll.classList.contains('is-on') && performance.now() - (phone.dvTurned || 0) > 740; };
     var tick = function () {
       if (!duo.offsetWidth) return; size(); if (!geo) return;
-      var r = duo.getBoundingClientRect(), y = bar() - r.top, p = y / geo.far;
+      var r = duo.getBoundingClientRect(), y = bar() - r.top, p = (y - over) / geo.far;
       if (ios && r.top !== lastTop) { var down = lastTop === null || r.top < lastTop; lastTop = r.top; pin.classList.toggle('is-off', y - (r.height - pin.offsetHeight) > (down ? 1 : 4)); }
-      if (t < 0) { want = p >= GO; t = want ? END : 0; return draw(); }   // opened below this point: it has played
+      if (over && !a) { seat(); slip = Math.min(0, over - y); } low = Math.min(0, y);
+      if (t < 0) { want = p >= GO; wantA = !over || y >= GOA * over; t = want ? END : 0; a = wantA ? IN : 0; return draw(); }   // opened below this point: it has played
       if (p >= GO) want = true; else if (p < BACK) want = false;
-      if (r.top > window.innerHeight || r.bottom < 0) { if (t !== (want ? END : 0)) { t = want ? END : 0; draw(); } return; }   // out of sight: nothing to play
-      if (running || t === (want ? END : 0)) return; running = true; var then = performance.now();
+      if (over) { if (y < BACKA * over) wantA = false; else if (y >= GOA * over && !wantA) { if (a || ready(y)) wantA = true; else { clearTimeout(again); again = setTimeout(tick, 90); } } } else wantA = true;
+      if (want) wantA = true;
+      if (r.top > window.innerHeight || r.bottom < 0) { if (!still2()) { t = want ? END : 0; a = wantA ? IN : 0; draw(); } return; }   // out of sight: nothing to play
+      if (running || still2()) return; running = true; var then = performance.now();
       requestAnimationFrame(function step(now) {
-        var d = Math.max(0, Math.min(50, now - then)); then = now; if (!geo) { running = false; return; }
-        t = want ? Math.min(END, t + d) : Math.max(0, t - d * 1.7); draw(); if (t !== (want ? END : 0)) requestAnimationFrame(step); else running = false;
+        var d = Math.max(0, Math.min(50, now - then)); then = now; if (!geo) { running = false; return; } if (a < IN) low = Math.min(0, bar() - duo.getBoundingClientRect().top);
+        if (over && a < IN && wantA) a = Math.min(IN, a + d); else if (want) t = Math.min(END, t + d); else if (t > 0) t = Math.max(0, t - d * 1.7); else if (over && !wantA) a = Math.max(0, a - d * 1.7);   // one after the other, and back the same way
+        running = !still2(); draw(); if (running) requestAnimationFrame(step);
       });
     };
     var ios = window.CSS && CSS.supports && CSS.supports('-webkit-touch-callout', 'none');
@@ -316,11 +349,15 @@
     var pin = $('.dvh-ed__pin', ed), art = $('.dvh-ed__art', ed), pics = $$('.dvh-ed__art picture', ed), steps = $$('.dvh-ed__steps img', ed), zoom = pics[1].cloneNode(true), n = 0, lastTop = null, ios = window.CSS && CSS.supports && CSS.supports('-webkit-touch-callout', 'none');
     zoom.className = 'dvh-ed__zoom'; $('img', zoom).alt = ''; pics[1].after(zoom);
     // AT: how far into the pin the photo grows, and turns black and white; WHEN: milliseconds to each step of the edit. done: steps shown, -1: not started. swiped: a new swipe since the edit started
-    var AT = [.15, .6], WHEN = [700, 1150, 1850, 2450, 2900], done = -1, timer = 0, swiped = false, lastWheel = 0, grown = 0, later = 0, GROW = 1400;
+    var AT = [.15, .6], WHEN = [700, 1150, 1850, 2450, 2900], done = -1, timer = 0, swiped = false, lastWheel = 0, grown = 0, later = 0, GROW = 1400, plays = 0;
     var step = function (i) { done = i; steps.forEach(function (e, j) { e.classList.toggle('is-on', j === i - 1); }); };
     var end = function () { clearTimeout(timer); step(steps.length); };
     var play = function () {
-      if (done >= 0) return; step(0); swiped = false; var from = performance.now();
+      if (done >= 0) return; step(0); swiped = false; var turn = ++plays, come = Promise.all([$('img', pics[0])].concat(steps).map(function (i) { i.loading = 'eager'; return i.decode ? i.decode().catch(function () {}) : 0; }));
+      Promise.race([come, new Promise(function (ok) { setTimeout(ok, 3000); })]).then(function () { if (turn === plays && done === 0) run(); });
+    };
+    var run = function () {
+      var from = performance.now();
       (function next() { timer = setTimeout(function () { step(done + 1); if (done < steps.length) next(); else tick(); }, Math.max(0, WHEN[done] - (performance.now() - from))); })();
     };
     var tick = function () {
@@ -442,7 +479,7 @@
       dusk.style.opacity = ios ? Math.max(0, Math.min(1, over / 50)).toFixed(3) : 0; phone.style.visibility = q > 0 || p > .6 ? 'visible' : 'hidden';   // already there, unseen, while the words are up: Safari unpacks the big pictures then, and the landing only has to show them
       stand.style.visibility = q > 0 && (s < 1 || seq.has(LOW.length - 1)) ? '' : 'hidden';   // landed before the last picture came (slow connection): the tilted one standing in for it must not show behind the phone
       var n = 0; while (n + 1 < STEPS.length && fly >= DUR + HOLD && at >= 1 + STEPS[n + 1]) n++;
-      if (n !== step) { if (n < step) hold = performance.now() + 600; step = n; [].forEach.call(screens, function (e, i) { e.classList.toggle('is-on', i === n); }); }
+      if (n !== step) { if (n < step) hold = performance.now() + 600; step = n; phone.dvTurned = performance.now(); [].forEach.call(screens, function (e, i) { e.classList.toggle('is-on', i === n); }); }
       // the flash is down until the phone has landed, then pops up, and goes down again before the phone leaves
       n = want && fly >= DUR; if (n !== popped) { popped = n; phone.classList.toggle('is-lit', n); if (!n) hold = Math.max(hold, performance.now() + 220); }
       does.style.transform = m === 1 ? 'none' : 'translate(' + v(geo.head[0] * (m - 1)) + 'px,' + v(geo.head[1] * (my - 1)) + 'px)';   // rides in under the headline
