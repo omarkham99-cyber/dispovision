@@ -273,8 +273,8 @@ html body .dvh .dvh-hero__say { width: min(25em, 100% - 44px); margin: clamp(72p
 .dvh-seq { opacity: 0; transition: opacity .5s ease; }
 .dvh-seq.is-on { opacity: 1; }
 /* The lens at the top is there from the start: the turn's first picture stands in until the turn is loaded and plays on from it. */
-#dvh-hero-seq { opacity: 1; transition: none; background: url(/assets/home/hero5-l/18.webp) center / 100% 100% no-repeat; }
-@media (max-width: 699px) { #dvh-hero-seq { background-image: url(/assets/home/hero5-s/18.webp); } }
+#dvh-hero-seq { opacity: 1; transition: none; background: url(https://www.colorprecision.com/cdn/shop/files/dv-pic-hero5-l-18-3af8af.webp) center / 100% 100% no-repeat; }
+@media (max-width: 699px) { #dvh-hero-seq { background-image: url(https://www.colorprecision.com/cdn/shop/files/dv-pic-hero5-s-18-a2fa7a.webp); } }
 @media (prefers-reduced-motion: reduce) { #dvh-hero-seq { background-image: url(/assets/home/hero-rest4.webp); } }
 #dvh-hero-seq.is-on { background: none; }
 

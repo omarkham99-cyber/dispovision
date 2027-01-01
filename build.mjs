@@ -16,7 +16,7 @@
 // visitor's currency by assets/site.js. Checkout is the store's checkout.
 // Run: node build.mjs     (no keys needed)
 import fs from 'fs'; import crypto from 'crypto'; import { fileURLToPath } from 'url';
-import { lean } from './tools/lean.mjs';
+import { lean } from './tools/lean.mjs'; import { hosted } from './tools/hosted.mjs';
 const STORE = 'https://www.colorprecision.com', API = STORE + '/api/2026-10/graphql.json', HERE = fileURLToPath(new URL('.', import.meta.url));
 const LENS = '/products/dispovision-lens', HOME = '/pages/dispovision';
 
@@ -194,11 +194,11 @@ function mirror(html, {title, canonical, at}) {
   //       backdrop baked in, so this site has its own copies of the same renders with a see-through background (assets/dvv, made by tools/viewer_cutout.sh,
   //       in widths 480, 800, 1280). The viewer's script is pointed at them here; the store's own viewer is not touched.
   if (html.includes('id="dvv-img"')) {
-    const DVV = '5';   // bump when the pictures in assets/dvv change
+    const DVV = '5';   // bump when the pictures in assets/dvv change: they are shown from the store's Files under the same names (238, without the -480 and -800 ones; replace them there first)
     const swap = (from, to, what) => { if (!html.includes(from)) throw new Error('the camera viewer changed shape: ' + what); html = html.split(from).join(to); };
-    swap("var BASE = root.dataset.base, Q = '?v=' + root.dataset.v + '&width=';", "var BASE = '/assets/dvv/';", 'BASE');
+    swap("var BASE = root.dataset.base, Q = '?v=' + root.dataset.v + '&width=';", "var BASE = '" + STORE + "/cdn/shop/files/';", 'BASE');
     swap("+ l.key + '.jpg'; }", "+ l.key; }", 'file()');
-    swap("function srcset(u) { return u + Q + '800 800w, ' + u + Q + '1200 1200w, ' + u + Q + '1600 1600w'; }", "function srcset(u) { return u + '-800.webp?v=" + DVV + " 800w, ' + u + '.webp?v=" + DVV + " 1280w'; }", 'srcset()');
+    swap("function srcset(u) { return u + Q + '800 800w, ' + u + Q + '1200 1200w, ' + u + Q + '1600 1600w'; }", "function srcset(u) { return u + '.webp?v=" + DVV + "&width=800 800w, ' + u + '.webp?v=" + DVV + " 1280w'; }", 'srcset()');
     swap("u + Q + '480 480w'", "u + '-480.webp?v=" + DVV + " 480w'", 'stand-in srcset');
     swap("u + Q + '480'", "u + '-480.webp?v=" + DVV + "'", 'stand-in');
     swap("open = true; preload();", "open = true; new IntersectionObserver(function (e, io) { if (e[e.length - 1].isIntersecting) { io.disconnect(); here = true; preload(); } }, { rootMargin: '30% 0px' }).observe(img.parentElement);", 'start()');   // its pictures came with the first screen, screens above it, and held up what is shown there: they are asked for once it is near
@@ -211,9 +211,9 @@ function mirror(html, {title, canonical, at}) {
     swap("queue = near.map(function (p) { return [p[0], p[1], p[2], true]; }).concat(near.map(function (p) { return [p[0], p[1], p[2], false]; }));", "queue = near.map(function (p) { return [p[0], p[1], p[2], false]; });", 'the queue');
     swap("function pump() { while (queue.length && busy[queue[0][3] ? 0 : 1] < 6) pull(queue.shift()); }", "function pump() { if (!here || !queue.length) return; asked = { cv: img, need: 0, instead: asked, todo: queue.splice(0), put: function () {}, get: function (p, signal) { return new Promise(function (ok) { var u = file(p[0], p[1], p[2]), im = new Image(), done = function () { if (!ready[u]) ready[u] = true; kept.push(im); ok(1); }; if (ready[u] === true) return ok(1); signal.addEventListener('abort', function () { im.onload = im.onerror = null; im.removeAttribute('srcset'); im.removeAttribute('src'); ok(null); }); im.onload = function () { im.decode ? im.decode().then(done, done) : done(); }; im.onerror = function () { ok(null); }; im.sizes = img.sizes; im.srcset = srcset(u); im.src = u + '.webp?v=" + DVV + "'; }); } }; (window.DVask = window.DVask || []).push(asked); }", 'how many at once');   // in home.js's line: what is on the screen first
     swap("var queue = [], ", "var here = false, asked = null, queue = [], ", 'the queue starts');
-    if (/\bQ \+ '/.test(html.slice(html.indexOf("var BASE = '/assets/dvv/';")).split('</script>')[0])) throw new Error('the camera viewer changed shape: a picture address is left');
+    if (/\bQ \+ '/.test(html.slice(html.indexOf("var BASE = '" + STORE)).split('</script>')[0])) throw new Error('the camera viewer changed shape: a picture address is left');
     let imgs = 0;
-    html = html.replace(/(<img class="dvv__img" id="dvv-img"[^>]*?)\s+src="[^"]*\/(dvv-[a-z0-9-]+)\.jpg[^"]*"\s+srcset="[^"]*"/, (all, head, name) => { imgs++; return head + ' data-src="/assets/dvv/' + name + '.webp?v=' + DVV + '" data-srcset="/assets/dvv/' + name + '-800.webp?v=' + DVV + ' 800w, /assets/dvv/' + name + '.webp?v=' + DVV + ' 1280w"'; });
+    html = html.replace(/(<img class="dvv__img" id="dvv-img"[^>]*?)\s+src="[^"]*\/(dvv-[a-z0-9-]+)\.jpg[^"]*"\s+srcset="[^"]*"/, (all, head, name) => { imgs++; const u = STORE + '/cdn/shop/files/' + name + '.webp?v=' + DVV; return head + ' data-src="' + u + '" data-srcset="' + u + '&amp;width=800 800w, ' + u + ' 1280w"'; });
     if (imgs !== 1) throw new Error('the camera viewer changed shape: its first picture'); }
   // 3d. black theme (Owen 12-19: "Make dispovision black theme"): assets/dark.css, loaded last in the head, and a black version of the swatch banner
   //     (assets/hero-bg-black.jpg: Owen's own black banner from the Black Friday theme, same 1722 x 1152 grid as hero-bg-white.jpg; never make one). The store's own pages stay white.
@@ -307,8 +307,10 @@ let homePage = mirror(await page(HOME), {title: 'DispoVision | Disposable Camera
   // A short code for what the home page looks like now. home.js compares it with the copy on the server, so a tab left open (or a copy the browser kept) never goes on showing an older page.
   const homeVer = crypto.createHash('sha1').update(body).update(fs.readFileSync(HERE + 'assets/home.css')).update(fs.readFileSync(HERE + 'assets/home.js')).update(fs.readFileSync(HERE + 'assets/bar.js')).digest('hex').slice(0, 12);
   fs.writeFileSync(HERE + 'assets/home.ver', homeVer);
+  // A second connection to the store, for the bundles, is opened at the very top. The open lens is asked for at the end of the head: at the top it crowded out the styles, and the page came up half a second later.
+  const SOON = '<link rel="preconnect" href="' + STORE + '" crossorigin>', LENS1 = ['-l/18.webp" media="(min-width: 700px)', '-s/18.webp" media="(max-width: 699px)'].map(f => '<link rel="preload" as="image" fetchpriority="high" href="/assets/home/hero5' + f + '">').join('');
   // (fetchpriority: a browser asks for a deferred script last, so on a slow line the pictures came first and nothing moved for a long time)
-  homePage = homePage.replace('</head>', '<meta name="dv-home-ver" content="' + homeVer + '">\n' + ['-l/18.webp" media="(min-width: 700px)', '-s/18.webp" media="(max-width: 699px)'].map(f => '<link rel="preload" as="image" fetchpriority="high" href="/assets/home/hero5' + f + '">').join('') + '\n</head>').replace(/<script defer fetchpriority="high" src="\/assets\/bar\.js[^>]*><\/script>/, bar => bar + '<script>window.DVpacks = ' + fs.readFileSync(HERE + 'assets/home/packs.json', 'utf8') + '</script><script defer fetchpriority="high" src="/assets/home.js?v=' + STAMP + '"></script>');   // (where each moving picture lies: tools/pack_pictures.py)
+  homePage = homePage.replace('</head>', '<meta name="dv-home-ver" content="' + homeVer + '">\n' + LENS1 + '\n</head>').replace(/<script defer fetchpriority="high" src="\/assets\/bar\.js[^>]*><\/script>/, bar => SOON + bar + '<script>window.DVpacks = ' + fs.readFileSync(HERE + 'assets/home/packs.json', 'utf8') + '</script><script defer fetchpriority="high" src="/assets/home.js?v=' + STAMP + '"></script>');   // (where each moving picture lies: tools/pack_pictures.py)
   homePage = lean(homePage);   // without the store's scripts, which the home page never used and waited for
   if (!homePage.includes('/assets/home.js?v=')) throw new Error('the home page has no home.js');
 }
@@ -488,9 +490,9 @@ fs.writeFileSync(HERE + 'assets/data.js', '/* made by build.mjs from the live Co
   if (lensPage.split(tags).length !== 2 || own.some(s => /<\/script|<!--/i.test(s))) throw new Error('the lens page: its two scripts could not be put inside it');
   lensPage = lensPage.replace(tags, () => own.map(s => '<script>' + s + '</script>').join('')); }
 for (const dir of ['lens', 'software', 'cart', 'contact', 'about', 'returns', 'terms', 'privacy']) fs.mkdirSync(HERE + dir, {recursive: true});
-fs.writeFileSync(HERE + 'index.html', pickable(homePage));
-fs.writeFileSync(HERE + 'lens/index.html', pickable(lensPage));
-fs.writeFileSync(HERE + 'software/index.html', pickable(softwarePage));
+fs.writeFileSync(HERE + 'index.html', hosted(pickable(homePage)));
+fs.writeFileSync(HERE + 'lens/index.html', hosted(pickable(lensPage)));
+fs.writeFileSync(HERE + 'software/index.html', hosted(pickable(softwarePage)));
 fs.writeFileSync(HERE + 'cart/index.html', pickable(cartPage));
 fs.writeFileSync(HERE + 'contact/index.html', pickable(contactPage));
 fs.writeFileSync(HERE + 'about/index.html', pickable(aboutPage));
