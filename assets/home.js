@@ -36,7 +36,7 @@
     var artA = $('.dvh-cloud__art', A), artB = $('.dvh-live__art', B), mac = $('.dvh-cloud__mac', A), tab = $('.dvh-cloud__pad', A), own = $('.dvh-cloud__phone', artA), side = $$('.dvh-live__side', artB);
     var app = $('.dvh-app'), stage = app && $('.dvh-app__pin', app), phone = app && $('.dvh-app__phone', app), roll = phone && $('.dvh-app__screen > img:last-child', phone);
     // The iPhone of all three: the app's page it comes with lies under the Cloud's page, which slides in over it as pages do in the app, and both lie under the
-    // phone (its display is see-through but for the light on it). On the way to the Cloud it turns in toward the computer, on the way to the live album back to
+    // phone (its display is see-through). On the way to the Cloud it turns in toward the computer, on the way to the live album back to
     // the front: `cv` plays that, one still picture each stands at the two ends, and `quads` says where the corners of the display are (tools/phones.py).
     var hero = $('.dvh-duo__hero', artB), screen = $('.dvh-app__screen', hero), page = screen.lastElementChild, cv = $('.dvh-duo__turn', hero), ends = $$('img.dvh-cloud__body', hero), turn = new Seq(cv), turned = false, seen = -1;
     var quads = cv.getAttribute('data-quads').split(';').map(function (q) { return q.split(',').map(Number); }), LAST = quads.length - 1;
@@ -504,10 +504,10 @@
         var left = (P.width - s - gap - w * k) / 2, row = Math.max(s, h.h * k);
         g.art = [left + s / 2 - (a.l + a.w / 2), y + row / 2 - (a.t + a.h / 2), s / a.w];
         g.head = [left + s + gap + w * k / 2 - (ink.l + ink.r) / 2, y + row / 2 - h.h * k / 2 - h.t, k];
-        g.does = { l: 22, t: y + row + 14, w: P.width - 44 }; g.say = [0, g.does.t - t.t];
-        does.style.width = g.does.w + 'px'; var th = does.offsetHeight;
-        ph = P.height - g.does.t - th - 14 - 15 - under; pw = ph * 1266 / 2682;
-        g.phone = { l: (P.width - pw) / 2, t: g.does.t + th + 14 }; top = y;
+        // upright: the headline, the phone, the small line, and the button last, as in the sections after this one (Owen, 1-1: "Bad layout with the coming soon, make it below the phone")
+        var from = y + row + 22; g.say = [0, y + row + 14 - t.t]; does.style.width = P.width - 44 + 'px';
+        ph = P.height - from - under - 16 - does.offsetHeight - 12; pw = ph * 1266 / 2682;
+        g.phone = { l: (P.width - pw) / 2, t: from }; g.does = { l: 22, t: from + ph + under + 16, w: P.width - 44 }; top = y;
       }
       does.style.left = g.does.l + 'px'; does.style.top = g.does.t + 'px'; does.style.width = g.does.w + 'px';
       phone.style.height = ph + 'px'; phone.style.left = g.phone.l + 'px'; phone.style.top = g.phone.t + 'px';
@@ -538,8 +538,8 @@
       if (n !== step) { if (n < step) hold = performance.now() + 600; step = n; phone.dvTurned = performance.now(); [].forEach.call(screens, function (e, i) { e.classList.toggle('is-on', i === n); }); }
       // the flash is down until the phone has landed, then pops up, and goes down again before the phone leaves
       n = want && fly >= DUR; if (n !== popped) { popped = n; phone.classList.toggle('is-lit', n); if (!n) hold = Math.max(hold, performance.now() + 220); }
-      does.style.transform = m === 1 ? 'none' : 'translate(' + v(geo.head[0] * (m - 1)) + 'px,' + v(geo.head[1] * (my - 1)) + 'px)';   // rides in under the headline
-      n = up ? u >= .92 : q >= .66; does.classList.toggle('is-on', n); note.classList.toggle('is-on', u >= .92);   // upright: only as everything settles; before that the phone's top edge is where the button goes
+      does.style.transform = m === 1 || up ? 'none' : 'translate(' + v(geo.head[0] * (m - 1)) + 'px,' + v(geo.head[1] * (my - 1)) + 'px)';   // wide screens: rides in under the headline
+      n = up ? u >= .92 : q >= .66; does.classList.toggle('is-on', n); note.classList.toggle('is-on', u >= .92);   // upright: only as everything settles; before that the phone is still where the button goes
     };
     var bar = function () { return parseFloat(getComputedStyle(pin).getPropertyValue('--ln')) || 0; };
     var where = function () { var r = app.getBoundingClientRect(), room = r.height - pin.offsetHeight; if (room <= 0) return 0; var tail = r.height * TAIL, y = bar() - r.top, p = y / (room - tail); return p <= 1 ? Math.max(0, p) : 1 + Math.min(1, (y - room + tail) / tail); };

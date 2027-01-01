@@ -45,6 +45,7 @@ Then, of 72: "Phone too small". It was 11.8 cm tall beside a MacBook Pro in its 
 `tools/software_phone.py` saves the site's own iPhone with the app's camera on its screen; `tools/software_pick.py` renders all three (2600 wide, 200 samples, some seconds). Saved at 1600 wide.
 The iPhone shows the same camera screen as the app section (`assets/home/app/camera.webp`). When that one is taken again, this one is too: `tools/software_screen.py` puts it on the saved iPhone, then render (January 1: it still had the old buttons).
 It is ONE render: one room, one light, one camera, nothing pasted together (Owen: "it should be one so the light can be accurate across them all"). Crop to the devices' edges before it is made 1600 wide.
+The displays show the app and nothing else (Owen, January 1: "No glare on screens"): no `glass` and no `shine` in the layout. A window of light lay on each of them for two hours and looked "very fake".
 
 The models are free, CC Attribution, and not in this repository (they are in Documents/Color Precision/3D models/DispoVision site):
 - "MacBook Pro M3 16 inch 2024" by jackbaeten, sketchfab.com/3d-models/macbook-pro-m3-16-inch-2024-8e34fc2b303144f78490007d91ff57c4

@@ -1,15 +1,15 @@
 # Every iPhone on the site, in one studio light: blender -b phone_ready.blend --python tools/phones.py -- <full/path/tools> <jobs.json>      (phone_ready.blend: tools/software_phone.py)
 # A job: {"out": name without ending, "size": 1500, "samples": 64, "color": "burgundy", "pose": {...}, "parts": "body,screen", "screen": "/path/page.png"}. tools/phones_finish.py makes the webp pictures from what this saves.
 #   pose: yaw (+ looks to the right of the picture), up (seen from above), lean (back), roll (+ top to the left), dist (the camera's distance, in iPhones); "rise": the entrance of iphone.py, 1 lying to 0 standing
-#   body: the iPhone with a see-through display: metal, black border, and over the display only what its glass reflects. screen: the display alone, lit by the app's page.
+#   body: the iPhone with a see-through display: metal, black border, and over the display only what its glass reflects (nothing, unless a shine is asked for). screen: the display alone, lit by the app's page.
 import bpy,sys,os,math,json
 from mathutils import Matrix,Vector
 tools,jobs=sys.argv[sys.argv.index('--')+1:];jobs=json.load(open(jobs));size=jobs[0]['size'];samples=64;names='burgundy'
 src=open(os.path.join(tools,'phone_colors.py')).read();exec(src[src.index('COLORS='):src.index('code=open(src)')])
 COLORS={'silver':((.46,.46,.455),.34,(.37,.37,.37)),'burgundy':((.235,.036,.055),.34,(.17,.028,.042)),'glacier':((.27,.37,.53),.34,(.22,.30,.43))}
 code=open(os.path.join(tools,'iphone.py')).read();exec(code[code.index('cd=D.cameras.new'):code.index('M0=root')]);M0=root.matrix_world.copy();T=Matrix.Translation(C);PH=.16334;SPAN=1.24*PH
-# ---- the studio: a dark room, one large soft light from the upper right, a weaker one from the left. The glass shows them; each gets dimmer toward its edge, so a shine has no border.
-ST=json.loads(os.environ.get('STUDIO','{}'));K={'room':.04,'sky':[[.85,-.25,.8,7,1.9],[-.95,-.05,.25,9,.9],[.80,.56,.35,7,2.2],[-.80,.56,.35,7,2.0],[.2,.4,-1,5,.2]],'shine':dict(ang=62,at=.18,soft=.15,low=1,power=1.9,far=.38)};K.update(ST)
+# ---- the studio: a dark room, one large soft light from the upper right, a weaker one from the left. They light the metal; the glass shows none of it (tools/devices.md).
+ST=json.loads(os.environ.get('STUDIO','{}'));K={'room':.04,'sky':[[.85,-.25,.8,7,2.6],[-.95,-.05,.25,9,1.4],[.80,.56,.35,14,5.0],[-.80,.56,.35,14,4.2],[.2,.4,-1,5,.3]],'shine':None};K.update(ST)   # shine: None, or how a window of light lies on the glass, as in shine() below
 for x in list(S.objects):
     if x.type=='LIGHT' or x.name.startswith('Card'): x.hide_render=True
 w=D.worlds.new('studio');S.world=w;w.use_nodes=True;nt=w.node_tree;bg=nt.nodes['Background'];tc=nt.nodes.new('ShaderNodeTexCoord');bg.inputs[0].default_value=(1,1,1,1)
@@ -46,8 +46,8 @@ def shine(mv,cam_at,half,ang,at,soft,low,power,far):
     em=N('ShaderNodeEmission');t.links.new(mu.outputs[0],em.inputs[1]);t.links.new(em.outputs[0],N('ShaderNodeOutputMaterial').inputs[0]);me.materials.append(q);ob.visible_camera=False
     ob.visible_diffuse=False;return ob
 LAMPS=[]
-# ---- the glass reflects (the saved one was switched off)
-for n in ('Touch screen','Screen black glossy part'):
+# ---- the glass: it reflects only where a shine is asked for (Owen, January 1: "No glare on screens"); otherwise the display shows the page alone, and the light is on the metal
+for n in ('Touch screen','Screen black glossy part') if K['shine'] else ():
     for q in D.materials[n].node_tree.nodes:
         if q.type=='MATH' and q.operation=='MULTIPLY' and not q.inputs[1].is_linked and q.inputs[1].default_value==0: q.inputs[1].default_value=1
 for n in ('Touch screen','Screen black glossy part'):   # both the same smooth sheet
@@ -109,7 +109,7 @@ for j in jobs:
     bpy.context.view_layer.update();mv=root.matrix_world@M0.inverted()
     for x in LAMPS: D.objects.remove(x,do_unlink=True)
     LAMPS.clear();half=(.1408 if isp else .0817)
-    for q in j.get('shines',[p]):
+    for q in j.get('shines',[p]) if K['shine'] else []:
         if 'rise' in q: mq=(lambda l:T@rot(-35*l,'Z')@rot(-78*l,'X')@rot(40*l,'Y')@T.inverted())(q['rise'])
         else: mq=T@rot(-q.get('roll',0),'Y')@rot(q.get('up',0),'X')@rot(q.get('yaw',0),'Z')@rot(-q.get('lean',0),'X')@T.inverted()
         LAMPS.append(shine(mq,C+Vector((0,-q.get('dist',2.1)*(.2816 if isp else PH),0)),half,**{**K['shine'],**j.get('shine',{})}))
