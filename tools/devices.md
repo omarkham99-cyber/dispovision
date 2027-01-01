@@ -19,5 +19,6 @@ A wide, soft one was tried next to none: it only turned the app's black into gra
 
 - **When a page of the app changes, every picture with that page baked in is made again** (all marked "put"), and its `?v=` goes up.
 - `turn2`: `data-quads` has the corners of the display in each picture, and home.js lays the app's page on them (`lay`).
+- The live album's three iPhones are one size (`SIDE` in home.js; the side ones were .88, and Owen: "should be more similar size").
 - The SOFTWARE picture at the top is its own scene, all three devices in one render: `software_pick.py`.
 - The film lock: the app's own drawing of a roll going in (`Resources/LoadFilm.tiff` in the app, 102 drawings), 30 a second, twice as fast as in the app. `load_film.py` says how the camera page is made.

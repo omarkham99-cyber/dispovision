@@ -52,8 +52,8 @@
     var rest = function (w) { return [].filter.call(w.children, function (e) { return e !== artA && e !== artB; }); }, saysA = rest(wrap[0]), saysB = rest(wrap[1]), last = saysB[saysB.length - 1];
     // a: milliseconds of the way in that have played, MOVE: the iPhone's, OUT: when the computer and the tablet start, SPREAD: how long each takes
     var MOVE = 950, OUT = [240, 380], SPREAD = 850, IN = OUT[1] + SPREAD, GOA = .42, BACKA = .34, a = 0, wantA = false, over = 0, low = 0, slip = 0;   // low: how far this screen hangs below its pin while the way back still plays; slip: how far the app's had gone up when the way in began
-    // t: the same for the live album. ZOOM, FLY: how many milliseconds each takes; WAIT: when the two fly out; GO, BACK: how far into the pin it starts, and how far back up it turns around; SIDE: their size next to the middle one's
-    var ZOOM = 950, WAIT = 800, FLY = 800, END = WAIT + FLY, GO = .2, BACK = .1, SIDE = .88, RATIO = .4781, t = -1, want = false, running = false, geo = null, was = '', lastTop = null, base = 0, again = 0;
+    // t: the same for the live album. ZOOM, FLY: how many milliseconds each takes; WAIT: when the two fly out; GO, BACK: how far into the pin it starts, and how far back up it turns around; SIDE: their size next to the middle one's (the same: three iPhones of one size, turned like a three-part mirror; they were .88, and Owen, 1-1: "should be more similar size")
+    var ZOOM = 950, WAIT = 800, FLY = 800, END = WAIT + FLY, GO = .2, BACK = .1, SIDE = 1, RATIO = .4781, t = -1, want = false, running = false, geo = null, was = '', lastTop = null, base = 0, again = 0;
     var part = function (a, b, p) { return Math.max(0, Math.min(1, (p - a) / (b - a))); }, soft = function (p) { return p * p * (3 - 2 * p); }, px = function (n) { return n.toFixed(2) + 'px'; };
     var glide = function (p) { return p < .5 ? 8 * p * p * p * p : 1 - Math.pow(-2 * p + 2, 4) / 2; }, spring = function (p) { return 1 + 2.1 * Math.pow(p - 1, 3) + 1.1 * Math.pow(p - 1, 2); };
     var bar = function () { return parseFloat(getComputedStyle(pin).getPropertyValue('--ln')) || 0; };
@@ -78,7 +78,7 @@
       artA.style.width = px(high * shape);
       // the middle phone: as high as the screen has room for. With no room for the button as well, that comes after it, and shows as the page goes on.
       var words = wrap[1].offsetHeight - artB.offsetHeight, foot = last.offsetHeight + parseFloat(getComputedStyle(artB).marginBottom), tall = H - words - 40; if (tall < 380) tall = H - words + foot - 20;
-      var c = Math.min(tall, 640) * RATIO, gap = Math.min(56, W * .035); if (c * (1 + 2 * SIDE) + 2 * gap > W - 24) c = Math.min(c, Math.max(W < 600 ? .385 * W : 0, (W - 24 - 2 * gap) / (1 + 2 * SIDE)));   // on a phone there is no room for three in a row: the two look out from behind the one in the middle
+      var c = Math.min(tall, 640) * RATIO, gap = Math.min(56, W * .035); if (c * (1 + 2 * SIDE) + 2 * gap > W - 24) c = Math.min(c, Math.max(W < 600 ? .355 * W : 0, (W - 24 - 2 * gap) / (1 + 2 * SIDE)));   // on a phone there is no room for three in a row: the two look out from behind the one in the middle
       c = Math.round(Math.max(c, 130)); var s = Math.round(c * SIDE);
       artB.style.height = px(c / RATIO);
       side.forEach(function (e) { e.style.width = px(s); e.style.marginLeft = px(-s / 2); e.style.top = px((c - s) / RATIO / 2); });
