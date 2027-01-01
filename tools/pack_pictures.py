@@ -11,6 +11,7 @@ for tag in re.findall(r'<canvas[^>]*>', html):
     at = lambda k: (re.search(r'\b' + k + r'="([^"]*)"', tag) or [0, ''])[1]
     if not at('data-dir'): continue
     first, soft, move, ext = int(at('data-from') or 0), int(at('data-soft') or 0), at('data-move'), at('data-ext') or 'webp'
+    if move: sets[move] = json.load(open(ROOT + move.strip('/')))   # how it turns (lens_spin_move.py) goes into the page with the list
     for kind in ('data-dir', 'data-dir-x', 'data-dir-s'):
         d = at(kind)
         if not d or d in sets: continue

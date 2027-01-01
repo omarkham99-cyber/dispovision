@@ -303,7 +303,7 @@
     // So the two pictures on either side of any angle can be turned to that very angle and faded into each other: even at every speed and on every screen.
     // `layers`: the parts of the lens lie at different depths, and each turns around its own middle, from back to front, cut to its own circle; one middle for all left a double edge at the side.
     if (move) {
-      var all = this.fetch; this.fetch = function () { return Promise.all([all(), fetch(move).then(function (r) { return r.json(); }).then(function (j) { self.move = j; }).catch(function () {})]).then(function (r) { return (self.ready = r[0] && !!self.move); }); };
+      this.move = (window.DVpacks || {})[move];   // (in the page itself: as a file of its own it came after the pictures on a slow line)
       // Where a point of the lens is in a picture: px, py on the front and z behind it.
       var spot = function (v, px, py, z) { var w = 1 + px * v[5] + py * v[8] + z * v[11]; return [(v[1] + px * v[3] + py * v[6] + z * v[9]) / w, (v[2] + px * v[4] + py * v[7] + z * v[10]) / w]; };
       // The middle and the two axes at depth z.
