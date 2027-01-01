@@ -16,6 +16,7 @@
 // visitor's currency by assets/site.js. Checkout is the store's checkout.
 // Run: node build.mjs     (no keys needed)
 import fs from 'fs'; import crypto from 'crypto'; import { fileURLToPath } from 'url';
+import { lean } from './tools/lean.mjs';
 const STORE = 'https://www.colorprecision.com', API = STORE + '/api/2026-10/graphql.json', HERE = fileURLToPath(new URL('.', import.meta.url));
 const LENS = '/products/dispovision-lens', HOME = '/pages/dispovision';
 
@@ -200,7 +201,7 @@ function mirror(html, {title, canonical, at}) {
     swap("function srcset(u) { return u + Q + '800 800w, ' + u + Q + '1200 1200w, ' + u + Q + '1600 1600w'; }", "function srcset(u) { return u + '-800.webp?v=" + DVV + " 800w, ' + u + '.webp?v=" + DVV + " 1280w'; }", 'srcset()');
     swap("u + Q + '480 480w'", "u + '-480.webp?v=" + DVV + " 480w'", 'stand-in srcset');
     swap("u + Q + '480'", "u + '-480.webp?v=" + DVV + "'", 'stand-in');
-    swap("open = true; preload();", "open = true; new IntersectionObserver(function (e) { here = e[e.length - 1].isIntersecting; if (here && !queue.length) preload(); else pump(); }, { rootMargin: '30% 0px' }).observe(img.parentElement);", 'start()');   // its pictures came with the first screen, screens above it, and held up what is shown there: they come only while it is on the screen
+    swap("open = true; preload();", "open = true; new IntersectionObserver(function (e, io) { if (e[e.length - 1].isIntersecting) { io.disconnect(); here = true; preload(); } }, { rootMargin: '30% 0px' }).observe(img.parentElement);", 'start()');   // its pictures came with the first screen, screens above it, and held up what is shown there: they are asked for once it is near
     swap("u + Q + '1600'", "u + '.webp?v=" + DVV + "'", 'sharp');
     // Only sharp pictures, never a small one as a stand-in (Owen, 1-1: "a very low res image, which should never happen"). The picked one comes before everything else, and the old one steps back until it is there.
     swap("if (n !== want || (cur.u === u && (low || !cur.low))) return;", "if (n !== want) return; img.classList.remove('is-waiting'); if (cur.u === u) return;", 'put()');
@@ -208,11 +209,11 @@ function mirror(html, {title, canonical, at}) {
     swap("    if (ready[u] !== true) load(c, l, function () { if (ready[u] !== true) put(true); }, undefined, true, true);\n", "", 'the stand-in on a click');
     swap("load(cam, l, null, undefined, true, true); load(cam, l, null, undefined, false, true);", "load(cam, l, null, undefined, false, true);", 'pointing at a color');
     swap("queue = near.map(function (p) { return [p[0], p[1], p[2], true]; }).concat(near.map(function (p) { return [p[0], p[1], p[2], false]; }));", "queue = near.map(function (p) { return [p[0], p[1], p[2], false]; });", 'the queue');
-    swap("busy[queue[0][3] ? 0 : 1] < 6", "here && busy[1] < 3", 'how many at once');
-    swap("var queue = [], ", "var here = false, queue = [], ", 'the queue starts');
+    swap("function pump() { while (queue.length && busy[queue[0][3] ? 0 : 1] < 6) pull(queue.shift()); }", "function pump() { if (!here || !queue.length) return; asked = { cv: img, need: 0, instead: asked, todo: queue.splice(0), put: function () {}, get: function (p) { return new Promise(function (ok) { load(p[0], p[1], function () { ok(1); }, p[2], p[3]); }); } }; (window.DVask = window.DVask || []).push(asked); }", 'how many at once');   // in home.js's line: what is on the screen first
+    swap("var queue = [], ", "var here = false, asked = null, queue = [], ", 'the queue starts');
     if (/\bQ \+ '/.test(html.slice(html.indexOf("var BASE = '/assets/dvv/';")).split('</script>')[0])) throw new Error('the camera viewer changed shape: a picture address is left');
     let imgs = 0;
-    html = html.replace(/(<img class="dvv__img" id="dvv-img"[^>]*?)\s+src="[^"]*\/(dvv-[a-z0-9-]+)\.jpg[^"]*"\s+srcset="[^"]*"/, (all, head, name) => { imgs++; return head + ' loading="lazy" src="/assets/dvv/' + name + '.webp?v=' + DVV + '" srcset="/assets/dvv/' + name + '-800.webp?v=' + DVV + ' 800w, /assets/dvv/' + name + '.webp?v=' + DVV + ' 1280w"'; });
+    html = html.replace(/(<img class="dvv__img" id="dvv-img"[^>]*?)\s+src="[^"]*\/(dvv-[a-z0-9-]+)\.jpg[^"]*"\s+srcset="[^"]*"/, (all, head, name) => { imgs++; return head + ' data-src="/assets/dvv/' + name + '.webp?v=' + DVV + '" data-srcset="/assets/dvv/' + name + '-800.webp?v=' + DVV + ' 800w, /assets/dvv/' + name + '.webp?v=' + DVV + ' 1280w"'; });
     if (imgs !== 1) throw new Error('the camera viewer changed shape: its first picture'); }
   // 3d. black theme (Owen 12-19: "Make dispovision black theme"): assets/dark.css, loaded last in the head, and a black version of the swatch banner
   //     (assets/hero-bg-black.jpg: Owen's own black banner from the Black Friday theme, same 1722 x 1152 grid as hero-bg-white.jpg; never make one). The store's own pages stay white.
@@ -297,7 +298,7 @@ let homePage = mirror(await page(HOME), {title: 'DispoVision | Disposable Camera
   // (the order of the swatches). Pictures: assets/home/row/<key>.webp, cut from the product photos. A new look on the store needs its picture added there.
   const ROW = looks.map(l => l.name.toLowerCase().replace(/[^a-z0-9]+/g, '-'));
   for (const k of ROW) if (!fs.existsSync('assets/home/row/' + k + '.webp')) throw new Error('the lens row has no picture for ' + k + ' (assets/home/row/' + k + '.webp)');
-  const rowHtml = [0, 1].map(copy => ROW.map(k => '<img src="/assets/home/row/' + k + '.webp?v=3" width="582" height="600" alt="" loading="lazy" decoding="async">').join('')).join('');
+  const rowHtml = [0, 1].map(copy => ROW.map(k => '<img data-src="/assets/home/row/' + k + '.webp?v=3" width="582" height="600" alt="" decoding="async">').join('')).join('');
   const fill = {bar: bar('home'), editorBtn: '<a class="dvh-btn" href="/software/#editor"><span class="dvh-vh">' + (solo && !soft ? 'Pre-order the DispoVision editor</span>' + pic('btn-pre-order') : 'Get DispoVision editor</span>' + pic('btn-editor')) + '</a>', numLooks: String(looks.length), numMounts: String(mounts.length), numCaps: String(caps.length), shipsLine: ships ? '<p class="dvh-end__price">' + esc(ships) + '.</p>' : '', nLooks: String(looks.length), nMounts: count(mounts.length), nCaps: count(caps.length).toLowerCase(), look0href: looks[0].href, look0img: esc(looks[0].img) + '&amp;width=1200', look0name: esc(looks[0].name),
     row: rowHtml,
     looks: sw(looks, looks[0]), mounts: mounts.map(m => '<li>' + esc(m) + '</li>').join(''), capDots: sw(caps, cap0), cap0img: esc(cap0.img) + '&amp;width=1000', cap0name: esc(cap0.name), viewer};
@@ -307,7 +308,8 @@ let homePage = mirror(await page(HOME), {title: 'DispoVision | Disposable Camera
   const homeVer = crypto.createHash('sha1').update(body).update(fs.readFileSync(HERE + 'assets/home.css')).update(fs.readFileSync(HERE + 'assets/home.js')).update(fs.readFileSync(HERE + 'assets/bar.js')).digest('hex').slice(0, 12);
   fs.writeFileSync(HERE + 'assets/home.ver', homeVer);
   // (fetchpriority: a browser asks for a deferred script last, so on a slow line the pictures came first and nothing moved for a long time)
-  homePage = homePage.replace('</head>', '<meta name="dv-home-ver" content="' + homeVer + '">\n</head>').replace(/<script defer fetchpriority="high" src="\/assets\/bar\.js[^>]*><\/script>/, bar => bar + '<script>window.DVpacks = ' + fs.readFileSync(HERE + 'assets/home/packs.json', 'utf8') + '</script><script defer fetchpriority="high" src="/assets/home.js?v=' + STAMP + '"></script>');   // (where each moving picture lies: tools/pack_pictures.py)
+  homePage = homePage.replace('</head>', '<meta name="dv-home-ver" content="' + homeVer + '">\n' + ['-l/18.webp" media="(min-width: 700px)', '-s/18.webp" media="(max-width: 699px)'].map(f => '<link rel="preload" as="image" fetchpriority="high" href="/assets/home/hero5' + f + '">').join('') + '\n</head>').replace(/<script defer fetchpriority="high" src="\/assets\/bar\.js[^>]*><\/script>/, bar => bar + '<script>window.DVpacks = ' + fs.readFileSync(HERE + 'assets/home/packs.json', 'utf8') + '</script><script defer fetchpriority="high" src="/assets/home.js?v=' + STAMP + '"></script>');   // (where each moving picture lies: tools/pack_pictures.py)
+  homePage = lean(homePage);   // without the store's scripts, which the home page never used and waited for
   if (!homePage.includes('/assets/home.js?v=')) throw new Error('the home page has no home.js');
 }
 // ---- the pages written here (12-20, on the About and Contact pages: "This looks like the color precision about page...", "THESE ARE

@@ -190,7 +190,11 @@
     phone.addEventListener('change', function () { if (phone.matches && !root.hasAttribute('data-open') && (window.scrollY || document.body.scrollTop) > window.innerHeight / 2) root.setAttribute('data-open', root.getAttribute('data-on')); });   // a phone turned upright again while reading
     // what each part opens with is fetched once the page is there, so it does not come in empty (a part that is out of the page loads nothing by itself)
     // On a computer and a tablet that is the editor's window. It goes ahead of the lens's many pictures, or a slow line showed an empty window.
-    var ahead = function () { $$(phone.matches ? '.dvh-short img, .dvh-ed__art picture.is-on img' : '.dvh-ed__art picture.is-on img').forEach(function (i) { if (!i.complete || !i.naturalWidth) i.fetchPriority = 'high'; i.loading = 'eager'; }); };
+    // (out: its place in the line while its part is out of the page. The visitor is still at the two: first. Gone down into the lens's part: after what is there.)
+    var ahead = function () {
+      line.add({ cv: $('.dvh-ed__art'), out: function () { return window.scrollY < 4 ? 0 : 3; }, need: 1, put: function () {}, todo: $$(phone.matches ? '.dvh-short img, .dvh-ed__art picture.is-on img' : '.dvh-ed__art picture.is-on img'),
+        get: function (i) { return new Promise(function (ok) { if (i.complete && i.naturalWidth) return ok(i); i.addEventListener('load', function () { ok(i); }); i.addEventListener('error', function () { ok(null); }); i.fetchPriority = 'high'; i.loading = 'eager'; }); } });
+    };
     var then = function () { whenCalm(ahead); };   // (the first lens first)
     if (document.readyState === 'complete') setTimeout(then); else window.addEventListener('load', then);
     var two = $('.dvh-two'), from = null;   // a swipe up on the two: the lit one comes in from the right; nothing scrolls
@@ -224,7 +228,8 @@
   // has moved on, pictures on their way to a part far off are called back.
   var line = (function () {
     var list = [], out = [], held = 0, wait = 0;
-    var far = function (q) { if (!q.cv.offsetWidth) return 99; var r = q.cv.getBoundingClientRect(), H = window.innerHeight; return r.top > H ? (r.top - H) / H : r.bottom < 0 ? -2 * r.bottom / H : 0; };   // in screens; 0: on the screen
+    var far = function (q) { if (!q.cv.offsetWidth) return q.out ? q.out() : 99; var r = q.cv.getBoundingClientRect(), H = window.innerHeight; if (r.top > H || r.bottom < 0) return .3 + (r.top > H ? r.top - H : -2 * r.bottom) / H;
+      return Math.max(0, .3 - .6 * (Math.min(r.bottom, H) - Math.max(r.top, 0)) / Math.min(r.height, H)); };   // in screens; 0: at least half of it is on the screen. An edge of it (the caps above the last lens) doesn't count as much
     var next = function () { var best = null, b = 1e9; list.forEach(function (q) { if (!q.todo.length) return; var s = far(q) + (q.got < q.need ? 0 : .5 + q.got / q.all); if (s < b) { b = s; best = q; } }); return best; };
     var send = function (q, i) {
       var o = { q: q, i: i, stop: new AbortController() }; out.push(o);
@@ -236,21 +241,26 @@
     };
     // What the nearest movement can start with comes alone, the rest three at a time: with more on a slow line, all of them came at the end and none early.
     var pump = function () {
-      for (var q; !held && out.length < 3 && (q = next()); ) {
+      for (var q; !held && out.filter(function (o) { return !o.back; }).length < 3 && (q = next()); ) {
         var start = q.all - q.todo.length < q.need, d = far(q); if (out.some(function (o) { return o.q.got < o.q.need && far(o.q) <= d && !(start && o.q === q); })) return;
         send(q, q.todo.shift());
       }
     };
     var back = function (from) { out.forEach(function (o) { if (!o.back && far(o.q) > from) { o.back = true; o.stop.abort(); } }); };
-    window.addEventListener('scroll', function () { if (!wait) wait = setTimeout(function () { wait = 0; var q = next(); if (q) back(far(q) + 1); }, 150); }, { passive: true });
+    var clear = function () { var q = next(); if (q && !held) back(q.got < q.need ? far(q) : far(q) + 1); };   // the nearest part has nothing yet: everything farther away steps back for it
+    window.addEventListener('scroll', function () { if (!wait) wait = setTimeout(function () { wait = 0; clear(); pump(); }, 150); }, { passive: true });
+    var drop = function (q) { var i = list.indexOf(q); if (i >= 0) list.splice(i, 1); out.forEach(function (o) { if (o.q === q) { o.back = true; o.stop.abort(); } }); };
     return {
-      add: function (q) { q.again = {}; q.got = 0; q.all = q.todo.length; list.push(q); pump(); },
-      drop: function (q) { var i = list.indexOf(q); if (i >= 0) list.splice(i, 1); out.forEach(function (o) { if (o.q === q) { o.back = true; o.stop.abort(); } }); },
+      add: function (q) { if (q.instead) drop(q.instead); q.again = {}; q.got = 0; q.all = q.todo.length; list.push(q); clear(); pump(); },
+      drop: drop,
       // something the visitor asked for (a color was picked): everything off the screen waits for it
       hold: function (p) { held++; back(0); var go = function () { held--; pump(); }; p.then(go, go); }
     };
   })();
+  // one picture for the line; called back, it stops loading
+  var picture = function (u, signal) { return new Promise(function (ok) { var i = new Image(); signal.addEventListener('abort', function () { i.onload = i.onerror = null; i.src = ''; ok(null); }); i.onload = function () { ok(i); }; i.onerror = function () { ok(null); }; i.src = u; }); };
   document.addEventListener('dv-first', function (e) { line.hold(e.detail); });   // (the camera viewer's own script says so)
+  (window.DVask || []).forEach(line.add); window.DVask = { push: line.add };   // (and asks here for its pictures)
 
   // ---------- a frame sequence on a canvas ----------
   var HOST = 'https://www.colorprecision.com/cdn/shop/files/';
@@ -366,6 +376,28 @@
     heroA.addEventListener('pointerleave', function () { heroOver = false; turnHero(); });
   }
 
+  // ---------- the colors' and the camera's first pictures: in the line as well (a browser asks for a "lazy" picture up to three screens ahead, in between everything else) ----------
+  whenCalm(function () {
+    $$('img[data-src]').forEach(function (i) {
+      if (i.closest('.dvh-row')) return; var u = i.getAttribute('data-src');
+      line.add({ cv: i, need: 1, todo: [0], put: function () {}, get: function (_, signal) {
+        return new Promise(function (ok) {
+          if (i.getAttribute('src')) return ok(i);   // a color was picked already
+          signal.addEventListener('abort', function () { if (i.getAttribute('src') === u && !i.complete) { i.removeAttribute('srcset'); i.removeAttribute('src'); } ok(null); });
+          i.addEventListener('load', function () { ok(i); }); i.addEventListener('error', function () { if (i.getAttribute('src') === u) i.removeAttribute('src'); ok(null); });
+          if (i.getAttribute('data-srcset')) i.srcset = i.getAttribute('data-srcset'); i.src = u;
+        });
+      } });
+    });
+  });
+
+  // ---------- the row of lenses under the two: in the line like everything else. Left to the browser, its 17 pictures (1.4 MB) came in between the first lens's on a slow line. (need: as many as fit across the screen) ----------
+  var row = $('.dvh-row__track');
+  if (row) whenCalm(function () {
+    var imgs = $$('img', row), urls = imgs.map(function (i) { return i.getAttribute('data-src'); });
+    line.add({ cv: row, need: Math.ceil(window.innerWidth / (imgs[0].offsetWidth * .7 || 200)) + 2, todo: urls.filter(function (u, k) { return urls.indexOf(u) === k; }), get: picture, put: function (u, i) { if (i) imgs.forEach(function (e, k) { if (urls[k] === u) e.src = u; }); } });
+  });
+
   // ---------- inside: the lens starts in pieces and comes together as the page scrolls ("don't change the animation just extend and
   //            reverse it"). The frames are numbered whole lens first, so the scroll runs through them from the last to the first. ----------
   var inCv = $('#dvh-in-seq'), inSec = $('.dvh-in');
@@ -374,8 +406,12 @@
     if (still) { parts.still('data-rest'); inSec.classList.add('is-apart'); }
     else {
       whenCalm(function () {
-        load(inCv.getAttribute('data-first')).then(function (img) { first = img; if (shown <= 0) { shown = -1; show(Math.round(at < 0 ? 0 : at)); } });
-        load(inCv.getAttribute('data-rest')).then(function (img) { last = img; if (shown === parts.n - 1) { shown = -1; show(parts.n - 1); } paint(); });
+        // first the lens in pieces, which it opens with; the whole one (the largest, for the end) once its movement is half there
+        line.add({ cv: inCv, need: 1, todo: ['data-rest', 'data-first'], get: function (a, signal) { return picture(inCv.getAttribute(a), signal).then(function (i) { return i && i.decode ? i.decode().then(function () { return i; }, function () { return i; }) : i; }); },
+          put: function (a, img) {
+            if (a === 'data-first') { first = img; if (shown <= 0) { shown = -1; show(Math.round(at < 0 ? 0 : at)); } }
+            else { last = img; if (shown === parts.n - 1) { shown = -1; show(parts.n - 1); } paint(); }
+          } });
       });
       var pin = $('.dvh-in__pin', inSec), art = $('.dvh-in__art', inSec), head = $('.dvh-in__head', inSec), spec = $('.dvh-in__spec', inSec), geo = null, ios = window.CSS && CSS.supports && CSS.supports('-webkit-touch-callout', 'none');
       // As the lens comes together it grows to fill the screen and pushes the headline out at the top ("As this grows, the text should be pushed out").
@@ -528,7 +564,7 @@
     new IntersectionObserver(function (e, io) {
       if (!e[0].isIntersecting) return; io.disconnect();
       line.add({ cv: stage, todo: buttons.map(src).filter(function (u) { return !kept[u]; }), need: 0, put: function (u, i) { if (i) { i.there = true; kept[u] = i; } },
-        get: function (u, signal) { return kept[u] ? Promise.resolve(kept[u]) : new Promise(function (ok) { var i = new Image(); signal.addEventListener('abort', function () { i.onload = i.onerror = null; i.src = ''; ok(null); }); i.onload = function () { ok(i); }; i.onerror = function () { ok(null); }; i.src = u; }); } });
+        get: function (u, signal) { return kept[u] ? Promise.resolve(kept[u]) : picture(u, signal); } });
     }, { rootMargin: '100% 0px' }).observe(stage);
   });
 
@@ -536,8 +572,8 @@
   // (Owen, 1-1: "The desktop editor should go from exp to contrast in the small screen. The first swipe should animate the image getting bigger".)
   var ed = $('.dvh-ed');
   if (ed && !still) (function () {
-    var pin = $('.dvh-ed__pin', ed), art = $('.dvh-ed__art', ed), pics = $$('.dvh-ed__art picture', ed), steps = $$('.dvh-ed__steps img', ed), zoom = pics[1].cloneNode(true), n = 0, lastTop = null, ios = window.CSS && CSS.supports && CSS.supports('-webkit-touch-callout', 'none');
-    zoom.className = 'dvh-ed__zoom'; $('img', zoom).alt = ''; pics[1].after(zoom);
+    var pin = $('.dvh-ed__pin', ed), art = $('.dvh-ed__art', ed), pics = $$('.dvh-ed__art picture', ed), steps = $$('.dvh-ed__steps img', ed), zoom = document.createElement('picture'), n = 0, lastTop = null, ios = window.CSS && CSS.supports && CSS.supports('-webkit-touch-callout', 'none');
+    zoom.className = 'dvh-ed__zoom'; pics[1].after(zoom); zoom.innerHTML = pics[1].innerHTML; $('img', zoom).alt = '';   // (a clone of it loaded the picture at once, on every visit)
     // AT: how far into the pin the photo grows, and turns black and white; WHEN: milliseconds to each step of the edit. done: steps shown, -1: not started. swiped: a new swipe since the edit started
     var AT = [.15, .6], WHEN = [700, 1150, 1850, 2450, 2900], done = -1, timer = 0, swiped = false, lastWheel = 0, grown = 0, later = 0, GROW = 1400, plays = 0;
     var step = function (i) { done = i; steps.forEach(function (e, j) { e.classList.toggle('is-on', j === i - 1); }); };
@@ -734,7 +770,7 @@
     // The logo and the icon are four small files. They are fetched once the page is there, long before anyone gets here: on a slow line these screens stayed empty until they came.
     var few = null, small = function () { return few || (few = Promise.all([fetch('/assets/home/morph.json?v=1').then(function (r) { return r.json(); }), load('/assets/dv-logo.svg?v=2', true), load('/assets/home/app-icon-off.webp?v=1', true), load('/assets/home/app-icon.webp?v=1', true)])); };
     var early = function () { small().then(function (got) { if (!got[1] || !got[2] || !got[3]) few = null; }, function () { few = null; }); };   // (one did not come: asked for again at the section)
-    if (document.readyState === 'complete') early(); else window.addEventListener('load', early);
+    var earlyOn = function () { whenCalm(early); }; if (document.readyState === 'complete') setTimeout(earlyOn); else window.addEventListener('load', earlyOn);
     new IntersectionObserver(function (e, io) {
       if (!e[0].isIntersecting) return; io.disconnect(); whenCalm(function () { [].forEach.call(phone.querySelectorAll('img'), function (i) { i.loading = 'eager'; });
       // The next scene's pictures go ahead of this one's hundred. Safari asks for a lazy picture only once it is on the screen: the Cloud's screens were black for nine seconds.
