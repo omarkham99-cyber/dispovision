@@ -225,6 +225,10 @@ html body .dvh .dvh-duo.is-live .dvh-say:not(:has(+ .dvh-say)) { margin-bottom: 
 .dvh-duo.is-live :is(.dvh-cloud__mac, .dvh-cloud__pad) { will-change: transform, opacity; }
 .dvh-duo.is-live .dvh-cloud__art .dvh-cloud__phone { visibility: hidden; }
 .dvh-duo:not(.is-live) .dvh-duo__hero { display: none; }
+/* THE FOOTER NEVER COMES UP BEFORE THE MOVEMENT ABOVE IT IS OVER (Owen, 1-1): until then the page ends there (home.js: hold, wait2) */
+html.dvh-wait:has(.dvh[data-on="software"]) .shopify-section-group-footer-group, html.dvh-spin:has(.dvh[data-on="lens"]) .shopify-section-group-footer-group { display: none !important; }
+/* as much room above the footer as the lens part has */
+#software { padding-bottom: clamp(46px, 8vw, 116px); }
 
 /* the bar's button on the home page goes to what is picked: the lens, or the software (the page where the app or the editor is chosen) */
 .dvh-ln__soft { display: none !important; }
@@ -340,9 +344,18 @@ html body .dvh [id*="dispovision_viewer"] .dvv { padding-bottom: 0 !important; }
 
 /* ---- the end ---- */
 .dvh-end { padding: clamp(56px, 8vw, 110px) 22px clamp(80px, 11vw, 150px); display: flex; flex-direction: column; align-items: center; text-align: center; overflow: hidden; overflow: clip; }
-.dvh-end__art { position: relative; margin-bottom: clamp(20px, 3vw, 36px); }
-.dvh-end__img { position: relative; width: min(70vw, 380px); }
+.dvh-end__art { position: relative; width: min(70vw, 380px); aspect-ratio: 1; margin-bottom: clamp(20px, 3vw, 36px); }
+.dvh-end__img { display: block; width: 100%; height: 100%; }
+.dvh-end__spin { position: absolute; inset: 0; width: 100%; height: 100%; visibility: hidden; }
+.dvh-end__art.is-turning .dvh-end__spin { visibility: visible; } html body .dvh .dvh-end__art.is-turning .dvh-end__img { opacity: 0; }
 .dvh-end__logo img { width: auto; height: clamp(84px, 10vw, 120px); }
+/* wide screens: the lens on the left, the words on the right, as at the top of the page (Owen, 1-1) */
+@media (min-width: 700px) and (min-aspect-ratio: 1/1) {
+  .dvh-end { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr auto auto auto 1fr; column-gap: clamp(24px, 4vw, 64px); align-items: center; justify-items: center; padding-left: max(22px, (100% - 1200px) / 2); padding-right: max(22px, (100% - 1200px) / 2); }
+  .dvh-end > * { grid-column: 2; } .dvh-end > .dvh-end__art { grid-column: 1; grid-row: 1 / -1; width: min(100%, 70vh, 560px); margin-bottom: 0; }
+  .dvh-end__logo { grid-row: 2; } .dvh-end__logo + * { grid-row: 3; } .dvh-end > .dvh-btn { grid-row: 4; }
+  .dvh-end__logo img { height: clamp(96px, 12vw, 160px); }
+}
 html body .dvh .dvh-end__price { margin: 18px 0 22px; font-size: clamp(18px, 1.6vw, 20px); color: var(--fg) !important; }
 
 /* ---- the phone app: held on screen like the pull-apart lens while the scroll unfolds the logo into the app's icon, switches the red dot on, and

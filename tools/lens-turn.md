@@ -15,3 +15,9 @@ The camera moves around the lens and the lights stay with the lens; never turn t
     python3 tools/lens_turn_encode.py turn rest/f047.png out                                          # needs PIL
 
 Look at all 56 pictures on one sheet before publishing. New pictures go in folders with a new name (`hero4-l`, `hero4-s`, `hero-rest3.webp`), so a browser never mixes two colors; then change the names in `src/home.html` (canvas and the picture at the bottom) and `assets/home.css` (three backgrounds).
+
+## The spin at the end of the lens part (`spin1-l`, `spin1-s`, January 1, 2027)
+
+One turn around the lens's own axis, leaning to the side and back, front always in view; 120 pictures evenly spaced in time (home.js plays them in 2 s), from blue (#0f5ea0) through yellow (#f0c940) to burnt orange (#b7561f), ending on `hero-rest3.webp`.
+`lens_spin_move.py 120` prints the poses (`colors(p)`: how much of each color a picture has). Each color is rendered with `lens_turn.sh` only where it is seen (blue 0-38, yellow 27-75, burnt orange 57-106 and 107-119; never more than 50 in one run), 130 %, 48 samples,
+`BORDER=0.2,0.2,0.8,0.8 ORBIT=1 PUPIL_R=6.95`, into `f-blue`, `f-yellow`, `f-burnt`. `lens_spin_mix.py <first> <last>`, run beside them, fades them together and saves the webp pictures. New pictures: a folder with a new name.

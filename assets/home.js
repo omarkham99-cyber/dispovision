@@ -95,14 +95,18 @@
       side.forEach(function (n, i) { var d = i ? 1 : -1; n.style.transform = 'translateX(' + px(d * geo.out * o) + ') rotate(' + (d * 7 * turn).toFixed(2) + 'deg) scale(' + (.8 + .2 * o).toFixed(4) + ')'; n.style.visibility = u ? 'visible' : 'hidden'; });
       A.style.visibility = t >= ZOOM ? 'hidden' : ''; A.style.pointerEvents = away ? '' : 'none'; B.style.pointerEvents = t >= ZOOM ? '' : 'none';
       hero.style.willChange = running ? '' : 'auto';   // at rest it is drawn anew at the size it has
+      hold();
     };
+    // NOTHING COMES AFTER THIS SCREEN UNTIL IT HAS PLAYED (Owen, 1-1: "if you scroll too fast, the footer comes up without the phone animation even finishing, that should never happen"):
+    // until then the page simply ends here (home.css: html.dvh-wait), so the fastest swipe stops at the scene, and what comes next is there the moment the two iPhones have landed.
+    var hold = function () { document.documentElement.classList.toggle('dvh-wait', !!geo && !!duo.offsetWidth && !(want && t === END)); };
     var still2 = function () { return (!over || a === (wantA ? IN : 0)) && t === (want ? END : 0); };
     // The app's iPhone has landed, and its second page has slid in and been seen: only then is it the same picture as this one. And every screen of the scene is here, unpacked: none flies out black.
     var shots = $$('img', duo), asked = false, here2 = false;
     var come = function () { if (!asked && shots.every(function (i) { return i.complete && i.naturalWidth; })) { asked = true; Promise.all(shots.map(function (i) { return i.decode ? i.decode().catch(function () {}) : 0; })).then(function () { here2 = true; }); } return here2; };
     var ready = function (y) { return y > over || phone.classList.contains('is-lit') && roll.classList.contains('is-on') && performance.now() - (phone.dvTurned || 0) > 1300 && come(); };
     var tick = function () {
-      if (!duo.offsetWidth) return; size(); if (!geo) return;
+      if (!duo.offsetWidth) return hold(); size(); if (!geo) return hold();
       var r = duo.getBoundingClientRect(), y = bar() - r.top, p = (y - over) / geo.far;
       if (ios && r.top !== lastTop) { var down = lastTop === null || r.top < lastTop; lastTop = r.top; pin.classList.toggle('is-off', y - (r.height - pin.offsetHeight) > (down ? 1 : 4)); }
       if (over && !a) { seat(); slip = Math.min(0, over - y); } low = Math.min(0, y);
@@ -110,6 +114,7 @@
       if (p >= GO) want = true; else if (p < BACK) want = false;
       if (over) { if (y < BACKA * over) wantA = false; else if (y >= GOA * over && !wantA) { if (a || ready(y)) wantA = true; else { clearTimeout(again); again = setTimeout(tick, 90); } } } else wantA = true;
       if (want) wantA = true;
+      hold();
       if (r.top > window.innerHeight || r.bottom < 0) { if (!still2()) { t = want ? END : 0; a = wantA ? IN : 0; draw(); } return; }   // out of sight: nothing to play
       if (running || still2()) return; running = true; var then = performance.now();
       requestAnimationFrame(function step(now) {
@@ -325,6 +330,31 @@
       new IntersectionObserver(function (e, io) { if (e[0].isIntersecting) { io.disconnect(); parts.fetch().then(function () { shown = -1; show(Math.round(at < 0 ? 0 : at)); }); } }, { rootMargin: '150% 0px' }).observe(inSec);
       tick();
     }
+  }
+
+  // ---------- the end of the lens part: the lens turns around once when it is reached, and goes through three colors on the way (Owen, 1-1) ----------
+  // Every time it is reached, not only the first. Its pictures (evenly spaced in time) come as it gets near. The footer waits for it: until it has played, the page ends here (home.css: html.dvh-spin).
+  var endCv = $('.dvh-end__spin'), endArt = $('.dvh-end__art');
+  if (endCv && endArt && !still && window.IntersectionObserver) {
+    var TURN = 2000, turn = null, seen = false, played = false, late = 0;
+    var wait2 = function (on) { document.documentElement.classList.toggle('dvh-spin', on); };
+    var over2 = function () { played = true; clearTimeout(late); endArt.classList.remove('is-turning'); wait2(false); if (turn) turn.drop(); };
+    var go = function () {
+      if (!seen || played || !turn || !turn.ready || turn.on) return; turn.on = true; clearTimeout(late); var t0 = null, me = turn;
+      requestAnimationFrame(function tick(now) {
+        if (turn !== me) return; if (t0 === null) t0 = now; var u = (now - t0) / TURN;
+        if (u >= 1) return over2(); me.frame(Math.round(u * (me.n - 1))); requestAnimationFrame(tick);
+      });
+    };
+    wait2(true);
+    new IntersectionObserver(function (e) {   // near: a screen and a half away
+      e = e[e.length - 1];
+      if (!e.isIntersecting) { if (turn) { turn.drop(); turn = null; } played = seen = false; clearTimeout(late); endArt.classList.remove('is-turning'); wait2(true); return; }
+      if (turn) return; var me = turn = new Seq(endCv);
+      me.onframe = function () { if (!me.up && me.has(0) && turn === me && !played) { me.up = true; me.frame(0); endArt.classList.add('is-turning'); } };
+      me.fetch().then(function (ok) { if (turn !== me || played) return; if (ok) go(); else over2(); });
+    }, { rootMargin: '150% 0px' }).observe(endArt);
+    new IntersectionObserver(function (e) { seen = e[e.length - 1].isIntersecting; if (seen && !played && turn && !turn.on) { clearTimeout(late); late = setTimeout(over2, 5000); go(); } }, { threshold: .55 }).observe(endArt);   // a slow line: after five seconds the lens simply stands there
   }
 
   // ---------- color pickers: the picture changes at once (every picture is fetched ahead, as the section comes near) ----------
