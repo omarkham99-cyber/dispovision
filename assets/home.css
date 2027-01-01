@@ -273,8 +273,8 @@ html body .dvh .dvh-hero__say { width: min(25em, 100% - 44px); margin: clamp(72p
 .dvh-seq { opacity: 0; transition: opacity .5s ease; }
 .dvh-seq.is-on { opacity: 1; }
 /* The lens at the top is there from the start: the turn's first picture stands in until the turn is loaded and plays on from it. */
-#dvh-hero-seq { opacity: 1; transition: none; background: url(/assets/home/hero5-l/00.webp) center / 100% 100% no-repeat; }
-@media (max-width: 699px) { #dvh-hero-seq { background-image: url(/assets/home/hero5-s/00.webp); } }
+#dvh-hero-seq { opacity: 1; transition: none; background: url(/assets/home/hero5-l/18.webp) center / 100% 100% no-repeat; }
+@media (max-width: 699px) { #dvh-hero-seq { background-image: url(/assets/home/hero5-s/18.webp); } }
 @media (prefers-reduced-motion: reduce) { #dvh-hero-seq { background-image: url(/assets/home/hero-rest4.webp); } }
 #dvh-hero-seq.is-on { background: none; }
 
@@ -364,7 +364,8 @@ html body .dvh [id*="dispovision_viewer"] .dvv { padding-bottom: 0 !important; }
 .dvh-end__art { position: relative; width: min(70vw, 380px); aspect-ratio: 1; margin-bottom: clamp(20px, 3vw, 36px); }
 .dvh-end__img { display: block; width: 100%; height: 100%; }
 .dvh-end__spin { position: absolute; inset: 0; width: 100%; height: 100%; visibility: hidden; }
-.dvh-end__art.is-turning .dvh-end__spin { visibility: visible; } html body .dvh .dvh-end__art.is-turning .dvh-end__img { opacity: 0; }
+.dvh-end__art.is-turning .dvh-end__spin { visibility: visible; animation: dvh-again .35s ease; } html body .dvh .dvh-end__art.is-turning .dvh-end__img { opacity: 0; transition: opacity 0s .35s; }   /* from black back into the spin; at the end the two are the same picture */
+@keyframes dvh-again { from { opacity: 0; } }
 .dvh-end__logo img { width: auto; height: clamp(84px, 10vw, 120px); }
 /* wide screens: the lens on the left, the words on the right, as at the top of the page (Owen, 1-1) */
 @media (min-width: 700px) and (min-aspect-ratio: 1/1) {

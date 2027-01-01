@@ -3,7 +3,7 @@
 import json, os, sys
 import lens_spin_move as m
 N, YAW = 19, 27.164
-if sys.argv[1] == '--poses': print(json.dumps([dict(yaw=round(YAW * (1 - i / (N - 1)), 4), color=[round(c, 5) for c in m.color(1)]) for i in range(N)])); sys.exit()
+if sys.argv[1] == '--poses': print(json.dumps([dict(yaw=round(YAW * (1 - i / (N - 1)), 4), color=[round(c, 5) for c in m.color(6 / 7 * .98)]) for i in range(N)])); sys.exit()
 from PIL import Image
 src, out = sys.argv[1:3]; w = json.load(open(src + '/where-0.json')); kb = {}
 for i in range(N):

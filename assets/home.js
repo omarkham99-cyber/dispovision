@@ -228,6 +228,7 @@
     this.light = !!light;
     // The canvas holds as many pixels as the picture is shown at on a sharp screen (data-px; the lighter set has its own, data-px-s).
     var px = +cv.getAttribute(light ? 'data-px-s' : 'data-px'); if (px) cv.width = cv.height = px;
+    var soft = +cv.getAttribute('data-soft') || 0;   // the pictures before this one pass too fast to need the large size
     var from = +cv.getAttribute('data-from') || 0;   // the movement starts at this picture; the ones before it are never asked for
     this.n = n; this.from = from; this.ready = false;
     this.draw = function (img, b) { if (!img) return; var g = cv.width / 300; x.clearRect(0, 0, cv.width, cv.height); if (b) x.drawImage(img, b[0] * g, b[1] * g, b[2] * g, b[3] * g); else x.drawImage(img, 0, 0, cv.width, cv.height); cv.classList.add('is-on'); };
@@ -244,7 +245,7 @@
       // Every 16th picture first, then the ones between, so the movement plays from the start and gets finer as more arrive. A few at a time, and a picture that fails is asked for once more.
       var order = [], seen = {}, next = 0, done = 0, good = 0; frames = new Array(n);
       for (var step = 16; step >= 1; step >>= 1) for (var i = from; i < n; i += step) if (!seen[i]) { seen[i] = 1; order.push(i); }
-      var one = function (i, again) { return get(dir + '/' + pad(i) + '.' + ext).then(function (img) { if (!img && !again) return one(i, true); frames[i] = img; if (img) good++; }); };
+      var one = function (i, again) { return get((i < soft ? cv.getAttribute('data-dir-s') : dir) + '/' + pad(i) + '.' + ext).then(function (img) { if (!img && !again) return one(i, true); frames[i] = img; if (img) good++; }); };
       return (self.loading = new Promise(function (ok) {
         var run = function () {
           if (next >= order.length) return;
@@ -263,23 +264,24 @@
       var spot = function (v, px, py, z) { var w = 1 + px * v[5] + py * v[8] + z * v[11]; return [(v[1] + px * v[3] + py * v[6] + z * v[9]) / w, (v[2] + px * v[4] + py * v[7] + z * v[10]) / w]; };
       // The middle and the two axes at depth z.
       var axes = function (v, z) { var w = 1 + z * v[11], m = spot(v, 0, 0, z); return [m[0], m[1], (v[3] - m[0] * v[5]) / w, (v[4] - m[1] * v[5]) / w, (v[6] - m[0] * v[8]) / w, (v[7] - m[1] * v[8]) / w]; };
-      this.at = function (u) { var T = self.move.turn, q = Math.max(0, Math.min(1, u)) * (T.length - 1), k = Math.min(T.length - 2, Math.floor(q)); self.to(T[k] + (T[k + 1] - T[k]) * (q - k)); };
-      // The lens at `a`: degrees around its own axis, or how far the camera has come around it (`side`: then the lens itself doesn't turn).
-      this.to = function (a) {
-        var m = self.move, P = m.at, i = 0, S = cv.width;
-        while (i < P.length - 2 && P[i + 1][0] <= a) i++;
-        var f = Math.max(0, Math.min(1, (a - P[i][0]) / (P[i + 1][0] - P[i][0]))), t = P[i].map(function (v, n) { return v + (P[i + 1][n] - v) * f; });   // the lens now
+      this.able = function () { if (!self.move) return false; for (var i = from; i < n; i += 8) if (!frames[i]) return false; return true; };   // every 8th picture is enough to start: it gets finer as the rest arrive
+      // The lens at `a`: degrees around its own axis, or how far the camera has come around it (`side`: then the lens itself doesn't turn). way: [angle, picture] in order; all of them unless the movement has several ways.
+      this.to = function (a, way) {
+        var m = self.move, P = m.at, S = cv.width, Y = way || m.way || (m.way = P.map(function (p, i) { return [p[0], i]; })), i = 0;
+        while (i < Y.length - 2 && Y[i + 1][0] <= a) i++;
+        var part = function (l, h) { return h === l ? 0 : Math.max(0, Math.min(1, (a - Y[l][0]) / (Y[h][0] - Y[l][0]))); }, f = part(i, i + 1), p0 = P[Y[i][1]], p1 = P[Y[i + 1][1]], t = p0.map(function (v, n) { return v + (p1[n] - v) * f; });   // the lens now
+        var lo = i, hi = i + 1; while (lo && !frames[Y[lo][1]]) lo--; while (hi < Y.length - 1 && !frames[Y[hi][1]]) hi++; if (!frames[Y[hi][1]]) hi = lo; f = part(lo, hi);   // the nearest pictures that have arrived
         x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, S, S);
         m.layers.forEach(function (L) {   // [depth, radius of its circle, the circle's own depth]
           var b = axes(t, L[0]), n, g; x.save(); x.setTransform(1, 0, 0, 1, 0, 0); x.beginPath();
           for (n = 0; n < 90; n++) { g = spot(t, L[1] * Math.cos(n * Math.PI / 45), L[1] * Math.sin(n * Math.PI / 45), L[2] || L[0]); x.lineTo(S * g[0], S * g[1]); }
           x.clip();
-          [[i, 1], [i + 1, f]].forEach(function (w) {
+          [[lo, 1], [hi, f]].forEach(function (w) {
             if (w[1] < .03) return;
-            var p = axes(P[w[0]], L[0]), r = m.side ? 0 : (a - P[w[0]][0]) * Math.PI / 180, c = Math.cos(r), s = Math.sin(r), D = p[2] * p[5] - p[4] * p[3], ax = b[2] * c + b[4] * s, ay = b[3] * c + b[5] * s, bx = b[4] * c - b[2] * s, by = b[5] * c - b[3] * s;   // the two axes, turned on by r
+            var p = axes(P[Y[w[0]][1]], L[0]), r = m.side ? 0 : (a - Y[w[0]][0]) * Math.PI / 180, c = Math.cos(r), s = Math.sin(r), D = p[2] * p[5] - p[4] * p[3], ax = b[2] * c + b[4] * s, ay = b[3] * c + b[5] * s, bx = b[4] * c - b[2] * s, by = b[5] * c - b[3] * s;   // the two axes, turned on by r
             var A = (ax * p[5] - bx * p[3]) / D, B = (ay * p[5] - by * p[3]) / D, C = (bx * p[2] - ax * p[4]) / D, E = (by * p[2] - ay * p[4]) / D;
-            x.globalAlpha = w[1]; x.globalCompositeOperation = w[0] === i ? 'source-over' : 'source-atop';   // the next picture only where the lens is: no gray edge
-            x.setTransform(A, B, C, E, S * (b[0] - A * p[0] - C * p[1]), S * (b[1] - B * p[0] - E * p[1])); x.drawImage(frames[w[0]], 0, 0, S, S);
+            x.globalAlpha = w[1]; x.globalCompositeOperation = w[0] === lo ? 'source-over' : 'source-atop';   // the next picture only where the lens is: no gray edge
+            x.setTransform(A, B, C, E, S * (b[0] - A * p[0] - C * p[1]), S * (b[1] - B * p[0] - E * p[1])); x.drawImage(frames[Y[w[0]][1]], 0, 0, S, S);
           });
           x.restore();
         });
@@ -292,11 +294,11 @@
   var heroCv = $('#dvh-hero-seq'), turnHero = null;
   // The pictures of the part below wait until the lens stands still: unpacking them took frames from its first turn to the side (Owen, 1-1: "it stutters"). A visitor on the way down gets them at once.
   var heroOn = false, waiting = [], calm = function () { waiting.splice(0).forEach(function (f) { f(); }); };
-  var whenCalm = function (f) { if (heroOn && heroCv.offsetWidth && window.scrollY < 4) waiting.push(f); else f(); };
+  var whenCalm = function (f) { if (heroCv && heroCv.offsetWidth && window.scrollY < 4 && (heroOn || (!still && !heroUp && !facing()))) waiting.push(f); else f(); };   // (also while it is about to turn away, as the page comes up)
   window.addEventListener('scroll', function () { if (waiting.length && window.scrollY >= 4) calm(); }, { passive: true });
   if (heroCv) {
     var hero = new Seq(heroCv), heroA = heroCv.closest('a'), restPic = null, sidePic = null, heroOver = false, heroUp = false;
-    var away = 1, pace = 0;   // how far it is turned away (1: as the page comes up, 0: flat), and how fast that changes. A spring, so a change of mind half way turns it around softly.
+    var away = 0, pace = 0;   // how far it is turned away (0: flat, as the page comes up; 1: to the side), and how fast that changes. A spring, so a change of mind half way turns it around softly.
     var facing = function () { return heroOver || root.getAttribute('data-on') !== 'software'; };
     var drawHero = function () { if (still) hero.draw(away ? sidePic : restPic); else hero.to(1 - Math.max(0, Math.min(1, away))); };   // at the very angle, between the pictures too: whole pictures jumped while it slowed down at the side (Owen, 1-1)
     turnHero = function () {
@@ -314,8 +316,7 @@
     var heroStill = load(heroCv.getAttribute('data-rest')).then(function (img) { restPic = img; if (heroUp) drawHero(); });
     if (still) load(heroCv.getAttribute('data-dir') + '/00.webp').then(function (img) { sidePic = img; return heroStill; }).then(function () { heroUp = true; away = facing() ? 0 : 1; drawHero(); });
     else {
-      var heroLate = setTimeout(function () { heroStill.then(function () { if (!heroUp && facing() && restPic) { away = 0; hero.draw(restPic); } }); }, 10000);   // a slow line: the lens from the front, without the turn
-      hero.fetch().then(function (ok) { return heroStill.then(function () { clearTimeout(heroLate); if (!ok) { if (restPic) hero.draw(restPic); return; } heroUp = true; turnHero(); }); });
+      hero.fetch().then(function (ok) { return heroStill.then(function () { if (!ok) { if (restPic) hero.draw(restPic); return calm(); } heroUp = true; drawHero(); heroCv.classList.add('is-on'); turnHero(); if (!heroOn) calm(); }); });
     }
     heroA.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') { heroOver = true; turnHero(); } });
     heroA.addEventListener('pointerleave', function () { heroOver = false; turnHero(); });
@@ -395,8 +396,8 @@
     }
   }
 
-  // ---------- the last scene of each part: the lens spins like a prize wheel, slower and slower, through seven colors that slow down with it (Owen, 1-1); a roll of film is loaded on the iPhone ----------
-  // Each plays every time it is reached, not only the first. Its pictures (evenly spaced in time) come as it gets near. The footer waits for it: until it has played,
+  // ---------- the last scene of the software part: a roll of film is loaded on the iPhone ----------
+  // It plays every time it is reached, not only the first. Its pictures (evenly spaced in time) come as it gets near. The footer waits for it: until it has played,
   // the page ends there (`wait`: a class on <html>, see home.css). cv: the canvas; art: what has to be in view; MS: how long it takes; near: what brings the pictures in, when that is not `art`.
   var finale = function (cv, art, MS, wait, near) {
     if (!cv || still || !window.IntersectionObserver) return;
@@ -405,8 +406,8 @@
     var go = function () {
       if (!seen || played || !run || !run.ready || run.on) return; run.on = true; clearTimeout(late); var t0 = null, me = run;
       requestAnimationFrame(function tick(now) {
-        if (run !== me) return; if (t0 === null) t0 = now; var u = (now - t0) / (me.move ? me.move.ms : MS);
-        if (u >= 1) return over(); if (me.at) me.at(u); else me.frame(Math.round(u * (me.n - 1))); requestAnimationFrame(tick);
+        if (run !== me) return; if (t0 === null) t0 = now; var u = (now - t0) / MS;
+        if (u >= 1) return over(); me.frame(Math.round(u * (me.n - 1))); requestAnimationFrame(tick);
       });
     };
     hold(true);
@@ -419,13 +420,48 @@
     }, { rootMargin: '150% 0px' }).observe(near || art);
     new IntersectionObserver(function (e) { seen = e[e.length - 1].isIntersecting; if (seen && !played && run && !run.on) { clearTimeout(late); late = setTimeout(over, 5000); go(); } }, { threshold: .55 }).observe(art);   // a slow line: after five seconds the last picture simply stands there
   };
-  finale($('.dvh-end__spin'), $('.dvh-end__art'), 4400, 'dvh-spin');
   var film = $('.dvh-lock__film'), lockArt = $('.dvh-lock__art');
   if (film) {   // the drawing lies on the display, which is turned: 30 drawings a second, twice as fast as in the app
     var flat = function () { var w = lockArt.offsetWidth, c = film.getAttribute('data-quad').split(',').map(function (v) { return v * w; }); if (w) film.style.transform = lay([[c[0], c[1]], [c[2], c[3]], [c[4], c[5]], [c[6], c[7]]], film.offsetWidth, film.offsetHeight); };
     if (window.ResizeObserver) new ResizeObserver(flat).observe(lockArt); flat();
     finale(film, lockArt, 3400, 'dvh-load', $('.dvh-lock'));
   }
+
+  // ---------- the last scene of the lens part: the lens spins like a prize wheel through the colors, and comes to rest on black ----------
+  // "The moment you see the last lens, it should be spinning and changing colors" (Owen, 1-1): it goes around at full speed from before its first edge shows, for as long as only a part of it does.
+  // Once it is well in view it slows down, and its colors with it, to rest on black. On the way up, with less than a quarter of it left on the screen, it starts anew ("if you scroll up a section, it should be reset").
+  // The footer waits for it (`dvh-spin` on <html>, see home.css). Pictures and ways: tools/lens_spin_move.py.
+  var wheelCv = $('.dvh-end__spin'), wheelArt = $('.dvh-end__art');
+  if (wheelCv && !still && window.IntersectionObserver) (function () {
+    var run = null, near = false, seen = 0, done = false, on = false, late = 0, low = false, FULL = 720;   // near: on the screen or about to be; seen: 0 off the screen, 1 a part of it, 2 well in view; low: less than a quarter of it, at the bottom
+    var hold = function (wait) { document.documentElement.classList.toggle('dvh-spin', wait); };
+    var rest = function () { done = true; clearTimeout(late); wheelArt.classList.remove('is-turning'); hold(false); };   // under the canvas lies the black lens
+    var anew = function () { done = false; clearTimeout(late); hold(true); if (run) { run.a = 0; run.from = -1; } if (run && run.has(0)) { run.frame(0); wheelArt.classList.add('is-turning'); } };
+    var go = function () {
+      if (on || done || !near || !run || !run.able()) return; on = true; clearTimeout(late);
+      var me = run, W = me.move, V = 2.25 * FULL / W.ms, then = 0;   // V: degrees in a millisecond at full speed; a: where it stands; from: where it began to slow down (-1: not yet)
+      requestAnimationFrame(function tick(now) {
+        if (run !== me || !near || done) { on = false; return; }
+        var d = then ? Math.min(50, now - then) : 0; then = now;
+        if (me.from < 0) { me.a = (me.a + V * d) % FULL; if (seen === 2 && me.a < FULL / 3) { me.from = me.a; me.t = 0; } me.to(me.a, W.ways.loop); }   // it slows down over more than a turn, so it may have to come around once more
+        else { me.t += V * d / 2.25 / (FULL - me.from); if (me.t >= 1) { on = false; rest(); if (low) { anew(); go(); } return; } me.a = me.from + (FULL - me.from) * (1 - Math.pow(1 - me.t, 2.25)); me.to(me.a, W.ways.end); }
+        requestAnimationFrame(tick);
+      });
+    };
+    hold(true);
+    new IntersectionObserver(function (e) {   // four screens away the pictures come, and further away they go
+      if (!e[e.length - 1].isIntersecting) { near = false; if (run) run.drop(); run = null; anew(); wheelArt.classList.remove('is-turning'); return; }
+      if (run) return; var me = run = new Seq(wheelCv); me.a = 0; me.from = -1;
+      me.onframe = function () { if (run !== me) return; if (!me.up && me.has(0)) { me.up = true; if (!done) { me.frame(0); wheelArt.classList.add('is-turning'); } } go(); };
+      me.fetch().then(function () { if (run === me) { if (me.able()) go(); else rest(); } });
+    }, { rootMargin: '400% 0px' }).observe(wheelArt);
+    new IntersectionObserver(function (e) { near = e[e.length - 1].isIntersecting; go(); }, { rootMargin: '15% 0px' }).observe(wheelArt);
+    new IntersectionObserver(function (e) {
+      e = e[e.length - 1]; var was = seen, below = e.boundingClientRect.top > 0; seen = !e.isIntersecting ? 0 : e.intersectionRatio >= .55 ? 2 : 1; low = below && e.intersectionRatio < .25;
+      if (was && !seen && !below) rest(); else if (was && below && (!seen || (low && done))) anew();   // off the top: over, and the footer may come; on the way out at the bottom: once more
+      if (seen === 2 && !done && !on) { clearTimeout(late); late = setTimeout(rest, 5000); } go();   // a slow line: after five seconds the black lens simply stands there
+    }, { threshold: [0, .25, .55] }).observe(wheelArt);
+  })();
 
   // ---------- color pickers: the picture changes at once (every picture is fetched ahead, as the section comes near) ----------
   $$('.dvh-stage').forEach(function (stage) {
@@ -648,13 +684,13 @@
     var early = function () { small().then(function (got) { if (!got[1] || !got[2] || !got[3]) few = null; }, function () { few = null; }); };   // (one did not come: asked for again at the section)
     if (document.readyState === 'complete') early(); else window.addEventListener('load', early);
     new IntersectionObserver(function (e, io) {
-      if (!e[0].isIntersecting) return; io.disconnect(); [].forEach.call(phone.querySelectorAll('img'), function (i) { i.loading = 'eager'; });
+      if (!e[0].isIntersecting) return; io.disconnect(); whenCalm(function () { [].forEach.call(phone.querySelectorAll('img'), function (i) { i.loading = 'eager'; });
       // The next scene's pictures go ahead of this one's hundred. Safari asks for a lazy picture only once it is on the screen: the Cloud's screens were black for nine seconds.
       $$('.dvh-duo img').forEach(function (i) { i.fetchPriority = 'high'; i.loading = 'eager'; }); var came = 0; seq.onframe = function () { if (++came > seq.n / 2) loaded = true; }; seq.fetch().then(function () { loaded = true; });   // every second picture is enough to start: the rest arrive while it plays
       small().then(function (got) {
         if (!got[1] || !got[2] || !got[3]) throw 0;
         pics = got.slice(1); size(); data = got[0]; tick(); app.classList.add('is-live');
-      }).catch(function () { data = null; app.classList.remove('is-live'); app.classList.add('is-plain'); [art, words, head, say, phone, stand, note].forEach(function (e) { e.style.cssText = ''; }); phone.classList.remove('is-moving'); });
+      }).catch(function () { data = null; app.classList.remove('is-live'); app.classList.add('is-plain'); [art, words, head, say, phone, stand, note].forEach(function (e) { e.style.cssText = ''; }); phone.classList.remove('is-moving'); }); });
     }, { rootMargin: '350% 0px' }).observe(app);
   })();
 })();
