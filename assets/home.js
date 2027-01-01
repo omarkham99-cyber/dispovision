@@ -228,13 +228,14 @@
     var next = function () { var best = null, b = 1e9; list.forEach(function (q) { if (!q.todo.length) return; var s = far(q) + (q.got < q.need ? 0 : .5 + q.got / q.all); if (s < b) { b = s; best = q; } }); return best; };
     var send = function (q, i) {
       var o = { q: q, i: i, stop: new AbortController() }; out.push(o);
-      q.get(i, o.stop.signal).then(function (img) {
+      q.get(i, o.stop.signal, q.again[i]).then(function (img) {
         out.splice(out.indexOf(o), 1); if (list.indexOf(q) < 0) return pump();
         if (!img && o.back) q.todo.unshift(i); else if (!img && !q.again[i]) { q.again[i] = 1; q.todo.unshift(i); } else { q.got++; q.put(i, img); }
         pump();
       });
     };
-    var pump = function () { for (var q; !held && out.length < 8 && (q = next()); ) send(q, q.todo.shift()); };
+    // (three at a time: with more, all of them came at the end, and none early)
+    var pump = function () { for (var q; !held && out.length < 3 && (q = next()); ) send(q, q.todo.shift()); };
     var back = function (from) { out.forEach(function (o) { if (!o.back && far(o.q) > from) { o.back = true; o.stop.abort(); } }); };
     window.addEventListener('scroll', function () { if (!wait) wait = setTimeout(function () { wait = 0; var q = next(); if (q) back(far(q) + 1); }, 150); }, { passive: true });
     return {
@@ -247,6 +248,7 @@
   document.addEventListener('dv-first', function (e) { line.hold(e.detail); });   // (the camera viewer's own script says so)
 
   // ---------- a frame sequence on a canvas ----------
+  var HOST = 'https://www.colorprecision.com/cdn/shop/files/';
   function Seq(cv) {
     var x = cv.getContext('2d'), n = +cv.getAttribute('data-n'), dir = cv.getAttribute('data-dir'), ext = cv.getAttribute('data-ext') || 'webp', frames = [], self = this;
     // Phones, and anyone who asked their browser to save data, get the lighter set: fewer and smaller pictures.
@@ -265,21 +267,21 @@
     // kept that way: unpacking one at the moment it is shown makes a movement that plays by itself stutter.
     var box = cv.getAttribute('data-box'); box = box && box.split(';').map(function (b) { return b.split(',').map(Number); });
     var move = cv.getAttribute('data-move'), flat = (box || move) && window.createImageBitmap;
-    var get = function (src, signal) { return fetch(src, { signal: signal }).then(function (r) { if (!r.ok) throw 0; return r.blob(); }).then(function (b) { return flat ? createImageBitmap(b) : load(URL.createObjectURL(b)); }).catch(function () { return null; }); };
+    var open = function (b) { return (flat ? createImageBitmap(b) : load(URL.createObjectURL(b))).catch(function () { return null; }); };
     // While the pictures are still arriving, the nearest one that has arrived stands in.
     this.frame = function (i) { i = Math.max(0, Math.min(n - 1, i)); for (var d = 0, f, j; d < n; d++) { j = frames[i - d] ? i - d : i + d; f = frames[j]; if (f) { self.draw(f, box && box[j]); return true; } } return false; };
     this.has = function (i) { return !!frames[i]; };
     this.still = function (attr) { return load(cv.getAttribute(attr)).then(function (img) { self.draw(img); return img; }); };
     this.fetch = function () {
       if (self.loading) return self.loading;
-      // Every 16th picture first, then the ones between, so the movement plays from the start and gets finer as more arrive. A picture that fails is asked for once more.
-      var order = [], seen = {}, done = 0, good = 0, need = 0; frames = new Array(n);
-      if (move) { seen[n - 1] = 1; order.push(n - 1); }
-      for (var step = 16; step >= 1; step >>= 1) { for (var i = from; i < n; i += step) if (!seen[i]) { seen[i] = 1; order.push(i); } if (step === (move ? 8 : 16)) need = order.length; }   // need: what a movement can start with (see able)
+      // The pictures come in bundles (tools/pack_pictures.py): every 16th first, then the ones between, so the movement plays from the start and gets finer as more arrive. In the first bundle or two
+      // (need) are those it can start with (see able). They lie on the store's fast host; a bundle that fails is asked for once more, from this site.
+      var packs = (window.DVpacks || {})[dir] || [], first = move ? 8 : 16, done = 0, good = 0, need = 0, todo = packs.map(function (p, k) { for (var j = 1; j < p.length; j += 3) if ((p[j] - from) % first === 0 || (move && p[j] === n - 1)) need = k + 1; return k; }); frames = new Array(n);
       return (self.loading = new Promise(function (ok) {
-        self.ask = { cv: cv, todo: order, need: need, get: function (i, signal) { return get((i < soft ? cv.getAttribute('data-dir-s') : dir) + '/' + pad(i) + '.' + ext, signal); },
-          put: function (i, img) { frames[i] = img; if (img) good++; done++; if (self.onframe) self.onframe(); if (done === n - from) { self.ready = good === done; ok(self.ready); } } };
-        line.add(self.ask);
+        self.ask = { cv: cv, todo: todo, need: need,
+          get: function (k, signal, again) { return fetch((again ? '/assets/home/packs/' : HOST) + packs[k][0], { signal: signal }).then(function (r) { if (!r.ok) throw 0; return r.blob(); }).then(function (b) { var p = packs[k], all = []; for (var j = 1; j < p.length; j += 3) all.push(open(b.slice(p[j + 1], p[j + 1] + p[j + 2], 'image/' + ext))); return Promise.all(all); }).catch(function () { return null; }); },
+          put: function (k, all) { var p = packs[k]; if (all) all.forEach(function (img, j) { frames[p[1 + 3 * j]] = img; if (img) good++; }); done++; self.here = good; if (self.onframe) self.onframe(); if (done === packs.length) { self.ready = good === n - from; ok(self.ready); } } };
+        if (packs.length) line.add(self.ask); else ok(false);
       }));
     };
     this.drop = function () { if (self.ask) line.drop(self.ask); frames.forEach(function (f) { if (f && f.close) f.close(); else if (f) URL.revokeObjectURL(f.src); }); frames = []; self.ready = false; };
@@ -720,7 +722,7 @@
     new IntersectionObserver(function (e, io) {
       if (!e[0].isIntersecting) return; io.disconnect(); whenCalm(function () { [].forEach.call(phone.querySelectorAll('img'), function (i) { i.loading = 'eager'; });
       // The next scene's pictures go ahead of this one's hundred. Safari asks for a lazy picture only once it is on the screen: the Cloud's screens were black for nine seconds.
-      $$('.dvh-duo img').forEach(function (i) { i.fetchPriority = 'high'; i.loading = 'eager'; }); var came = 0; seq.onframe = function () { if (++came > seq.n / 2) loaded = true; }; seq.fetch().then(function () { loaded = true; });   // every second picture is enough to start: the rest arrive while it plays
+      $$('.dvh-duo img').forEach(function (i) { i.fetchPriority = 'high'; i.loading = 'eager'; }); seq.onframe = function () { if (seq.here > seq.n / 2) loaded = true; }; seq.fetch().then(function () { loaded = true; });   // every second picture is enough to start: the rest arrive while it plays
       small().then(function (got) {
         if (!got[1] || !got[2] || !got[3]) throw 0;
         pics = got.slice(1); size(); data = got[0]; tick(); app.classList.add('is-live');

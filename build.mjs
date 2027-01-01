@@ -307,7 +307,7 @@ let homePage = mirror(await page(HOME), {title: 'DispoVision | Disposable Camera
   const homeVer = crypto.createHash('sha1').update(body).update(fs.readFileSync(HERE + 'assets/home.css')).update(fs.readFileSync(HERE + 'assets/home.js')).update(fs.readFileSync(HERE + 'assets/bar.js')).digest('hex').slice(0, 12);
   fs.writeFileSync(HERE + 'assets/home.ver', homeVer);
   // (fetchpriority: a browser asks for a deferred script last, so on a slow line the pictures came first and nothing moved for a long time)
-  homePage = homePage.replace('</head>', '<meta name="dv-home-ver" content="' + homeVer + '">\n</head>').replace(/<script defer fetchpriority="high" src="\/assets\/bar\.js[^>]*><\/script>/, bar => bar + '<script defer fetchpriority="high" src="/assets/home.js?v=' + STAMP + '"></script>');
+  homePage = homePage.replace('</head>', '<meta name="dv-home-ver" content="' + homeVer + '">\n</head>').replace(/<script defer fetchpriority="high" src="\/assets\/bar\.js[^>]*><\/script>/, bar => bar + '<script>window.DVpacks = ' + fs.readFileSync(HERE + 'assets/home/packs.json', 'utf8') + '</script><script defer fetchpriority="high" src="/assets/home.js?v=' + STAMP + '"></script>');   // (where each moving picture lies: tools/pack_pictures.py)
   if (!homePage.includes('/assets/home.js?v=')) throw new Error('the home page has no home.js');
 }
 // ---- the pages written here (12-20, on the About and Contact pages: "This looks like the color precision about page...", "THESE ARE
