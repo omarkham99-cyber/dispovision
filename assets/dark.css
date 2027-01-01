@@ -118,3 +118,5 @@ html body #dv-cart-err:not(#_) { color: #ff6b62 !important; }
 /* plain text pages (terms, privacy): the store colors their text black inline of the theme */
 html body .content-block--page, html body .content-block--page :is(p, li, strong, em, span), html body .shopify-policy__container, html body .shopify-policy__container :is(p, li, strong, em, span, h1, h2, h3) { color: var(--dv-fg) !important; }
 html body .content-block--page a, html body .shopify-policy__container a { color: var(--dv-fg) !important; text-decoration: underline; }
+/* the lens page on wide screens: as much room between the bar and the title as on the home page (home.css: --air) */
+@media (min-width: 768px) { html body.template-product .shopify-section[id$="__main"] { padding-top: clamp(44px, 11vh, 108px) !important; } }

@@ -25,6 +25,9 @@
     return 'matrix3d(' + [(c[1][0] - c[0][0] + g * c[1][0]) / w, (c[1][1] - c[0][1] + g * c[1][1]) / w, 0, g / w, (c[3][0] - c[0][0] + k * c[3][0]) / t, (c[3][1] - c[0][1] + k * c[3][1]) / t, 0, k / t, 0, 0, 1, 0, c[0][0], c[0][1], 0, 1].map(function (v) { return v.toFixed(9); }).join(',') + ')';
   };
 
+  // the room between the bar and a title, in pixels (home.css: --air)
+  var air = function () { return parseFloat(getComputedStyle($('.dvh-ln'), '::after').height) || 0; };
+
   // ---------- one iPhone through three scenes: the app's moves to its place in the Cloud while the computer and the tablet fly out from behind it; then it zooms in, and the live album's two phones fly out ----------
   // (Owen, 1-1: "Why are these two separate section? I told you the iPhone from the first should become one of the iPhones in the second".)
   // The Cloud and the live album hold on one screen (home.css: .dvh-duo), and that screen lies over the end of the app's, which is still held there: for
@@ -73,11 +76,11 @@
       var now = window.innerWidth + ' ' + document.documentElement.clientHeight + ' ' + joined(); if (!duo.offsetWidth || now === was) return; was = now;
       if (window.innerHeight < 480) return geo ? plain() : undefined;   // a phone on its side
       duo.classList.add('is-live'); artB.style.height = ''; artA.style.width = '1px'; var H = A.offsetHeight; artA.style.width = '';   // H: the screen under the bar
-      var W = pin.offsetWidth, shape = artA.offsetWidth / artA.offsetHeight, high = Math.min(artA.offsetHeight, H - (wrap[0].offsetHeight - artA.offsetHeight) - 28);
+      var W = pin.offsetWidth, shape = artA.offsetWidth / artA.offsetHeight, high = Math.min(artA.offsetHeight, H - (wrap[0].offsetHeight - artA.offsetHeight) - air() - 34);
       if (high < 150) return plain();
       artA.style.width = px(high * shape);
       // the middle phone: as high as the screen has room for. With no room for the button as well, that comes after it, and shows as the page goes on.
-      var words = wrap[1].offsetHeight - artB.offsetHeight, foot = last.offsetHeight + parseFloat(getComputedStyle(artB).marginBottom), tall = H - words - 40; if (tall < 380) tall = H - words + foot - 20;
+      var words = wrap[1].offsetHeight - artB.offsetHeight, foot = last.offsetHeight + parseFloat(getComputedStyle(artB).marginBottom), tall = H - words - air() - 34; if (tall < 320) tall = H - words + foot - air() - 20;
       var c = Math.min(tall, 640) * RATIO, gap = Math.min(56, W * .035); if (c * (1 + 2 * SIDE) + 2 * gap > W - 24) c = Math.min(c, Math.max(W < 600 ? .355 * W : 0, (W - 24 - 2 * gap) / (1 + 2 * SIDE)));   // on a phone there is no room for three in a row: the two look out from behind the one in the middle
       c = Math.round(Math.max(c, 130)); var s = Math.round(c * SIDE);
       artB.style.height = px(c / RATIO);
@@ -500,7 +503,7 @@
         ph = Math.min(P.height - 48 - under, 760); pw = ph * 1266 / 2682;
         g.phone = { l: P.width / 2 + room / 4 - pw / 2, t: (P.height - ph - under) / 2 }; top = Math.min(g.phone.t, a.t);
       } else {
-        var s = Math.max(52, Math.min(92, P.width * .14)), gap = s * .26, y = 15; k = Math.min(1, (P.width - 44 - s - gap) / w);
+        var s = Math.max(52, Math.min(92, P.width * .14)), gap = s * .26, y = air(); k = Math.min(1, (P.width - 44 - s - gap) / w);
         var left = (P.width - s - gap - w * k) / 2, row = Math.max(s, h.h * k);
         g.art = [left + s / 2 - (a.l + a.w / 2), y + row / 2 - (a.t + a.h / 2), s / a.w];
         g.head = [left + s + gap + w * k / 2 - (ink.l + ink.r) / 2, y + row / 2 - h.h * k / 2 - h.t, k];

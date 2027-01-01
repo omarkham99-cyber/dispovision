@@ -13,7 +13,7 @@
 @font-face { font-family: "DV Text"; src: url(/assets/fonts/dv-text-700.woff?v=1) format("woff"); font-weight: 700; font-style: normal; font-display: swap; ascent-override: 100%; descent-override: 36.6%; line-gap-override: 0%; }
 
 .dvh {
-  --hh: clamp(34px, min(6.8vw, 8.5vh), 88px); --k: var(--dv-bg, #161616); --fg: #f2f2f2; --dim: #a6a6a6; --red: #ff3b30; --ln: 62px;   /* --red: the app's accent, the red of its icon (Owen 12-23: "website accent should be red, like how it is on the app, not yellow"). The bar: 12px above and below its 38px logo (76 and 44 until 12-23: "the nav bar can be a little skinnier") */
+  --hh: clamp(34px, min(6.8vw, 8.5vh), 88px); --k: var(--dv-bg, #161616); --fg: #f2f2f2; --dim: #a6a6a6; --red: #ff3b30; --ln: 62px; --air: clamp(44px, 11vh, 108px);   /* --air: the room between the bar and a title, as on apple.com/mac (Owen, 1-1: "you are making the titles too close to the nav bar. I like the spacing of what Apple has"): 108 px on a screen as high as Owen's. --red: the app's accent, the red of its icon (Owen 12-23: "website accent should be red, like how it is on the app, not yellow"). The bar: 12px above and below its 38px logo (76 and 44 until 12-23: "the nav bar can be a little skinnier") */
   --head: "Futura-CondensedExtraBold", "Futura", Impact, Haettenschweiler, sans-serif-condensed, "Arial Narrow", sans-serif; --text: "Avenir Next Condensed", "DV Text", "Roboto Condensed", sans-serif-condensed, "Arial Narrow", sans-serif;
   background: var(--k); color: var(--fg); overflow-x: clip; font-family: var(--text); font-size: 16px; line-height: 1.75;
   -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
@@ -85,7 +85,10 @@ html body .dvh .dvh-ln__a { flex: none; display: flex; align-items: center; min-
 html body .dvh .dvh-ln__a { font-family: var(--text); font-size: 16px; font-weight: 500; line-height: 1; letter-spacing: .04em; text-transform: uppercase; }
 html body .dvh .dvh-ln__a:hover { opacity: .6; }
 .dvh-ln__logo img { width: auto; height: 38px; }
-@media (max-width: 699px) { .dvh { --ln: 58px; } .dvh-ln__logo img { height: 36px; } .dvh-ln__cp img { height: 36px; } .dvh-ln__in { gap: 16px; } }
+@media (max-width: 699px) { .dvh { --ln: 58px; --air: clamp(30px, 6.5vh, 56px); } .dvh-ln__logo img { height: 36px; } .dvh-ln__cp img { height: 36px; } .dvh-ln__in { gap: 16px; } }
+/* A scene held on screen stands in the middle of it, but its title never comes closer to the bar than --air: the two springs, above and below. (home.js reads --air off the bar's ::after.) */
+.dvh-ln::after { content: ""; position: absolute; height: var(--air); visibility: hidden; }
+.dvh-ed__pin::before, .dvh-duo.is-live .dvh-cloud::before { content: ""; flex: 1 1 0; min-height: var(--air); } .dvh-ed__pin::after, .dvh-duo.is-live .dvh-cloud::after { content: ""; flex: 1 1 0; min-height: clamp(20px, 3.4vh, 34px); }
 @media (max-width: 359px) { .dvh-ln__in { gap: 11px; } html body .dvh .dvh-ln .dvh-btn--s { padding: 0 11px; } html body .dvh .dvh-ln__a { font-size: 15px; } html body .dvh .dvh-ln .dvh-btn--s img { height: 11.9px; } }
 
 /* ---- the button: a white block; its word is a picture in the logo's lettering (tools/headlines.py) ---- */
@@ -154,12 +157,12 @@ html body .dvh .dvh-what .dvh-big { width: min(25em, 100% - 44px); margin: clamp
 
 /* ---- the editor: held on screen while the scroll goes through what it does (home.js) ---- */
 .dvh-ed { height: 190vh; }
-.dvh-ed__pin { position: sticky; top: var(--ln); height: calc(100vh - var(--ln)); height: calc(100svh - var(--ln)); display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 14px 22px; visibility: hidden; }
+.dvh-ed__pin { position: sticky; top: var(--ln); height: calc(100vh - var(--ln)); height: calc(100svh - var(--ln)); display: flex; flex-direction: column; align-items: center; text-align: center; padding: 0 22px; visibility: hidden; }
 .dvh-ed__pin > * { visibility: visible; flex: none; }
 .dvh-ed__pin.is-off { position: absolute; top: auto; bottom: 0; left: 0; right: 0; }
 html body .dvh .dvh-ed .dvh-h { font-size: clamp(34px, min(5vw, 7.4vh), 66px); max-width: none; }
 html body .dvh .dvh-ed .dvh-say { margin: clamp(6px, 1.2vh, 14px) auto clamp(12px, 2.4vh, 26px); text-wrap: balance; }
-.dvh-ed__art { position: relative; width: min(100%, 1180px, (100vh - var(--ln) - 270px) * 1.6); width: min(100%, 1180px, (100svh - var(--ln) - 270px) * 1.6); min-width: min(100%, 420px); aspect-ratio: 1.6; margin-bottom: clamp(14px, 2.6vh, 28px); border-radius: .85% / 1.36%; box-shadow: 0 0 0 1px rgba(255, 255, 255, .16), 0 24px 60px rgba(0, 0, 0, .45); overflow: hidden; }
+.dvh-ed__art { position: relative; width: min(100%, 1180px, (100vh - var(--ln) - var(--air) - 236px) * 1.6); width: min(100%, 1180px, (100svh - var(--ln) - var(--air) - 236px) * 1.6); min-width: min(100%, 420px); aspect-ratio: 1.6; margin-bottom: clamp(14px, 2.6vh, 28px); border-radius: .85% / 1.36%; box-shadow: 0 0 0 1px rgba(255, 255, 255, .16), 0 24px 60px rgba(0, 0, 0, .45); overflow: hidden; }
 .dvh-ed__art picture { position: absolute; inset: 0; opacity: .001; transition: opacity .6s ease; }   /* unseen, but kept unpacked, so the next one is there at once */
 .dvh-ed__art picture.is-on { opacity: 1; }
 /* The edit in the small view: the part of the window that changes, one picture a step, switched at once as the editor does it (home.js) */
@@ -175,7 +178,7 @@ html body .dvh .dvh-ed__steps img.is-on { opacity: 1; }
 .dvh-ed__art picture.dvh-ed__zoom.is-on { transform: none; transition: transform .8s cubic-bezier(.4, 0, .15, 1), opacity 0s; }
 html body .dvh .dvh-ed__art img { width: 100%; height: 100%; object-fit: cover; }
 @media (max-width: 699px) { .dvh-ed__pin { padding-inline: 12px; } }   /* phones show the Mac window too, as wide as fits (Owen 1-1, of the iPad that stood here: "Why is this the iPad") */
-@media (prefers-reduced-motion: reduce) { .dvh-ed { height: auto; padding: clamp(40px, 6vw, 90px) 0; } .dvh-ed__pin { position: static; height: auto; } }
+@media (prefers-reduced-motion: reduce) { .dvh-ed { height: auto; padding: 0 0 clamp(40px, 6vw, 90px); } .dvh-ed__pin { position: static; height: auto; } }
 
 /* ---- the cloud: the same photos on a computer, a tablet, and a phone ---- */
 .dvh-cloud { padding: clamp(64px, 9vw, 130px) 0 clamp(80px, 11vw, 150px); overflow: clip; }
@@ -212,9 +215,9 @@ html body .dvh .dvh-cloud__screen { position: absolute; left: 2.865%; top: .98%;
 .dvh-duo.is-live .dvh-duo__pin { position: sticky; top: var(--ln); visibility: hidden; }
 .dvh-duo.is-live .dvh-duo__pin.is-off { position: absolute; top: auto; bottom: 0; left: 0; right: 0; }
 .dvh-duo.is-live .dvh-duo__to { position: absolute; left: 0; }
-.dvh-duo.is-live .dvh-cloud { display: flex; flex-direction: column; justify-content: center; overflow: visible; padding: 0; visibility: visible; min-height: calc(100vh - var(--ln)); min-height: calc(100svh - var(--ln)); }
+.dvh-duo.is-live .dvh-cloud { display: flex; flex-direction: column; overflow: visible; padding: 0; visibility: visible; min-height: calc(100vh - var(--ln)); min-height: calc(100svh - var(--ln)); }
 .dvh-duo.is-live .dvh-cloud:not(.dvh-live) { position: absolute; top: 0; left: 0; right: 0; z-index: 0; }
-.dvh-duo.is-live .dvh-live { position: relative; z-index: 1; padding: 12px 0 34px; }
+.dvh-duo.is-live .dvh-live { position: relative; z-index: 1; } .dvh-duo.is-live .dvh-wrap { flex: none; }
 .dvh-duo.is-live :is(.dvh-cloud__art, .dvh-live__art) { margin-bottom: clamp(18px, 3vh, 40px); }
 .dvh-duo.is-live .dvh-live__art { position: relative; width: 100%; }
 html body .dvh .dvh-duo.is-live .dvh-say:not(:has(+ .dvh-say)) { margin-bottom: clamp(18px, 3.2vh, 36px) !important; }
@@ -229,8 +232,8 @@ html.dvh-wait .dvh-lock, :is(html.dvh-wait, html.dvh-load):has(.dvh[data-on="sof
 
 /* ---- the film lock: the iPhone on the left, turned toward the words on the right, as at the end of the lens part; on upright screens one under the other, like the
    live album. It is as high as the screen, and the room above the footer (as much as the lens part has) is in it. ---- */
-.dvh-lock { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: calc(100vh - var(--ln)); min-height: calc(100svh - var(--ln)); padding: clamp(20px, 4vh, 64px) 22px clamp(80px, 11vw, 150px); text-align: center; overflow: hidden; overflow: clip; }
-.dvh-lock__art { --tall: clamp(250px, 100svh - var(--ln) - 365px, 760px); position: relative; flex: none; order: 1; width: calc(var(--tall) / .845); aspect-ratio: 1; margin: calc(var(--tall) * -.0917) 0 calc(var(--tall) * -.0917 + clamp(18px, 3.2vh, 36px)); }   /* a square picture; the iPhone in it is .845 of its height */
+.dvh-lock { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: calc(100vh - var(--ln)); min-height: calc(100svh - var(--ln)); padding: var(--air) 22px clamp(80px, 11vw, 150px); text-align: center; overflow: hidden; overflow: clip; }
+.dvh-lock__art { --tall: clamp(250px, 100svh - var(--ln) - var(--air) - 330px, 760px); position: relative; flex: none; order: 1; width: calc(var(--tall) / .845); aspect-ratio: 1; margin: calc(var(--tall) * -.0917) 0 calc(var(--tall) * -.0917 + clamp(18px, 3.2vh, 36px)); }   /* a square picture; the iPhone in it is .845 of its height */
 html body .dvh .dvh-lock__art > * { position: absolute; left: 0; top: 0; }
 html body .dvh .dvh-lock__art > img { width: 100%; height: 100%; max-width: none; }
 .dvh-lock__film { width: 300px; height: 650px; border-radius: 15.4% / 7.1%; background: #000; transform-origin: 0 0; }
@@ -307,7 +310,7 @@ html body .dvh .dvh-sw button[aria-pressed="true"] { box-shadow: inset 0 0 0 1px
 /* ---- inside: the lens comes apart as the page scrolls ---- */
 .dvh-in { height: 280vh; overflow: clip; }
 .dvh-in__pin { position: sticky; top: var(--ln); height: calc(100vh - var(--ln)); height: calc(100svh - var(--ln)); display: flex; flex-direction: column; align-items: center; justify-content: center; padding: clamp(12px, 3vh, 40px) 0; }   /* nothing is cut off here: the growing lens pushes the headline out at the top of the screen (home.js) */
-.dvh-in__art { position: relative; flex: none; width: min(94vw, 820px, 100vh - var(--ln) - 250px); width: min(94vw, 820px, 100svh - var(--ln) - 250px); aspect-ratio: 1; margin-top: clamp(0px, 1vh, 12px); }
+.dvh-in__art { position: relative; flex: none; width: min(94vw, 820px, 100vh - var(--ln) - 2 * var(--air) - 74px); width: min(94vw, 820px, 100svh - var(--ln) - 2 * var(--air) - 74px); aspect-ratio: 1; margin-top: clamp(0px, 1vh, 12px); }
 .dvh-in__art canvas { width: 100%; height: 100%; }
 .dvh-in__art, .dvh-in__head { will-change: transform; }
 .dvh-in__pin { visibility: hidden; } .dvh-in__pin > * { visibility: visible; }   /* pinned too: the same Safari strip (see the bar) */
