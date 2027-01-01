@@ -3,7 +3,7 @@
 (function () {
   var still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var $ = function (s, r) { return (r || document).querySelector(s); }, $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
-  var load = function (src) { return new Promise(function (ok) { var i = new Image(); i.onload = function () { (i.decode ? i.decode() : Promise.resolve()).then(function () { ok(i); }, function () { ok(i); }); }; i.onerror = function () { ok(null); }; i.src = src; }); };
+  var load = function (src, soon) { return new Promise(function (ok) { var i = new Image(); if (soon) i.fetchPriority = 'high'; i.onload = function () { (i.decode ? i.decode() : Promise.resolve()).then(function () { ok(i); }, function () { ok(i); }); }; i.onerror = function () { ok(null); }; i.src = src; }); };
   var pad = function (n) { return (n < 10 ? '0' : '') + n; };
 
   // ---------- never an old copy ----------
@@ -129,7 +129,8 @@
     });
     phone.addEventListener('change', function () { if (phone.matches && !root.hasAttribute('data-open') && (window.scrollY || document.body.scrollTop) > window.innerHeight / 2) root.setAttribute('data-open', root.getAttribute('data-on')); });   // a phone turned upright again while reading
     // what each part opens with is fetched once the page is there, so it does not come in empty (a part that is out of the page loads nothing by itself)
-    var ahead = function () { if (phone.matches) $$('.dvh-short img, .dvh-ed__art picture.is-on img').forEach(function (i) { i.loading = 'eager'; }); };
+    // On a computer and a tablet that is the editor's window. It goes ahead of the lens's many pictures, or a slow line showed an empty window.
+    var ahead = function () { $$(phone.matches ? '.dvh-short img, .dvh-ed__art picture.is-on img' : '.dvh-ed__art picture.is-on img').forEach(function (i) { if (!i.complete || !i.naturalWidth) i.fetchPriority = 'high'; i.loading = 'eager'; }); };
     if (document.readyState === 'complete') ahead(); else window.addEventListener('load', ahead);
     var two = $('.dvh-two'), from = null;   // a swipe up on the two: the lit one comes in from the right; nothing scrolls
     two.addEventListener('touchstart', function (e) { var d = document.scrollingElement; from = phone.matches && e.touches.length === 1 && !sliding && d.scrollHeight - d.clientHeight - d.scrollTop < 3 ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : null; }, { passive: true });
@@ -418,7 +419,7 @@
       var seen = 1 - part(up ? [0, .13] : [.02, .2], q); say.style.opacity = seen.toFixed(3); say.style.visibility = seen < .02 ? 'hidden' : '';   // switched off once faded: Chrome could leave a ghost of the letters behind
       var i = Math.round(u * (LOW.length - 1)), lie = 1 - s, F = geo.phone, all = F.h / .8117, k = 1 + (F.big - 1) * lie;   // all: the side of the whole square picture
       var mid = F.t + F.h / 2, y = mid + (F.from - mid) * lie, over = y + LOW[i] * all * k - geo.H + 14;   // over: how far the phone still reaches past the bottom of the screen
-      var dx = (geo.W / 2 + all * k * .05 - F.l - F.w / 2) * (geo.wide ? .06 : 1) * lie + (up ? 0 : .08 * geo.W * lie);   // comes in from farther right on wide screens, clear of the headline's last letters
+      var dx = (geo.W / 2 + all * k * .05 - F.l - F.w / 2) * (geo.wide ? .06 : 1) * lie + (up ? 0 : (.08 + .18 * s) * geo.W * lie);   // comes in from farther right on wide screens, and keeps to the right until the headline has moved out of its way: clear of its last letters
       phone.style.transform = s === 1 || !q ? 'none' : 'translate(' + v(dx) + 'px,' + v(y - mid) + 'px) scale(' + k.toFixed(4) + ')';
       phone.classList.toggle('is-moving', s < 1); if (q && i !== drew) drew = seq.frame(i) && seq.ready ? i : -1;   // the last frame stays under the still picture: Safari showed the page through for a moment while it swapped them
       dusk.style.opacity = ios ? Math.max(0, Math.min(1, over / 50)).toFixed(3) : 0; phone.style.visibility = q > 0 || p > .6 ? 'visible' : 'hidden';   // already there, unseen, while the words are up: Safari unpacks the big pictures then, and the landing only has to show them
@@ -485,9 +486,13 @@
     var tick = function () { if (!app.offsetHeight) return; if (ios) unpin(); paint(); };   // no height: out of the page while Lens is picked
     document.addEventListener('scroll', tick, { passive: true, capture: true });
     window.addEventListener('resize', function () { if (!data || !app.offsetHeight) return; geo = null; size(); if (at >= 0) { drawn = -1; show(performance.now()); } tick(); });
+    // The logo and the icon are four small files. They are fetched once the page is there, long before anyone gets here: on a slow line these screens stayed empty until they came.
+    var few = null, small = function () { return few || (few = Promise.all([fetch('/assets/home/morph.json?v=1').then(function (r) { return r.json(); }), load('/assets/dv-logo.svg?v=1', true), load('/assets/home/app-icon-off.webp?v=1', true), load('/assets/home/app-icon.webp?v=1', true)])); };
+    var early = function () { small().then(function (got) { if (!got[1] || !got[2] || !got[3]) few = null; }, function () { few = null; }); };   // (one did not come: asked for again at the section)
+    if (document.readyState === 'complete') early(); else window.addEventListener('load', early);
     new IntersectionObserver(function (e, io) {
       if (!e[0].isIntersecting) return; io.disconnect(); [].forEach.call(phone.querySelectorAll('img'), function (i) { i.loading = 'eager'; }); var came = 0; seq.onframe = function () { if (++came > seq.n / 2) loaded = true; }; seq.fetch().then(function () { loaded = true; });   // every second picture is enough to start: the rest arrive while it plays
-      Promise.all([fetch('/assets/home/morph.json?v=1').then(function (r) { return r.json(); }), load('/assets/dv-logo.svg?v=1'), load('/assets/home/app-icon-off.webp?v=1'), load('/assets/home/app-icon.webp?v=1')]).then(function (got) {
+      small().then(function (got) {
         if (!got[1] || !got[2] || !got[3]) throw 0;
         pics = got.slice(1); size(); data = got[0]; tick(); app.classList.add('is-live');
       }).catch(function () { data = null; app.classList.remove('is-live'); app.classList.add('is-plain'); [art, words, head, say, phone, stand, note].forEach(function (e) { e.style.cssText = ''; }); phone.classList.remove('is-moving'); });

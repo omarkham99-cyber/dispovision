@@ -53,14 +53,16 @@ window.DVsite = (function () {
       .catch(function () { return soon('/assets/zones.json?v=1', {}, 5000).then(function (r) { return r.json(); }).then(function (z) { return keep(z[Intl.DateTimeFormat().resolvedOptions().timeZone]); }); })
       .catch(function () { return 'US'; });
   }
-  var usd = { lens: fmt(D.usd.lens, 'USD'), caps: fmt(D.usd.caps, 'USD'), soft: D.usd.soft && fmt(D.usd.soft, 'USD'), lic: D.usd.lic && fmt(D.usd.lic, 'USD') };   // (soft: the editor's license, once the store sells it; lic: the same with a lens)
+  var usd = { lens: fmt(D.usd.lens, 'USD'), caps: fmt(D.usd.caps, 'USD'), soft: D.usd.soft && fmt(D.usd.soft, 'USD'), lic: D.usd.lic && fmt(D.usd.lic, 'USD'), app: fmt('0.99', 'USD') };   // (soft: the editor's license, once the store sells it; lic: the same with a lens)
+  // The iPhone app's price is Apple's, not the store's: what the App Store asks in each of the store's currencies (read from App Store Connect, 2027-01-01; read it again if the app's price changes)
+  var APP = { USD: .99, EUR: .99, GBP: .99, CAD: .99, AUD: 1.99, NZD: 1.99, JPY: 150, CHF: 1, AED: 2.99, CZK: 29, HKD: 8, ILS: 2.9, DKK: 9, SEK: 9, SGD: .98, KRW: 1100, PLN: 4.99, MYR: 4.9 };
   var local = store('dv-prices');   // { country, currency, lens, caps, at }: what the last visit showed, so this page starts right
   if (local && !(local.at > Date.now() - 36e5)) local = null;
   function swap(node) {
     if (!local || local.lens === usd.lens && local.caps === usd.caps) return;   // (in dollars too: the price may have changed since this copy was made)
     var v = node.nodeValue; if (!v || v.indexOf('$') < 0) return;
     var p = node.parentNode; if (!p || /^(SCRIPT|STYLE|OPTION|TEXTAREA)$/.test(p.nodeName)) return;
-    var w = v.split(usd.lens).join(local.lens).split(usd.caps).join(local.caps); if (usd.soft && local.soft) w = w.split(usd.soft).join(local.soft); if (usd.lic && local.lic) w = w.split(usd.lic).join(local.lic);
+    var w = v.split(usd.lens).join(local.lens).split(usd.caps).join(local.caps); if (usd.soft && local.soft) w = w.split(usd.soft).join(local.soft); if (usd.lic && local.lic) w = w.split(usd.lic).join(local.lic); if (APP[local.currency]) w = w.split(usd.app).join(fmt(APP[local.currency], local.currency));
     if (w !== v) node.nodeValue = w;
   }
   function sweep(el) {
