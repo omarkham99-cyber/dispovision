@@ -8,3 +8,5 @@ The iPhone app's own screens (debug build, iPhone 17 Pro simulator), never drawn
   `album-join.webp` and `cloud.webp` were laid beside the same app that day, and what they show is unchanged.
 - No picture shows an album's code: one from a test server opens nothing.
 Take them again when the album page's look changes, and raise the ?v= numbers in src/home.html.
+
+**The date of "Long weekend" is the same on both screens, Dec. 31 ('26)** (January 1, 2027): the album list (`cloud.webp`) and the open album (`album.webp`) stand next to each other on the page. The app writes the day a picture is taken, so a new picture of one needs the same date as the other: take both on one day, or set the simulator up with that day.
