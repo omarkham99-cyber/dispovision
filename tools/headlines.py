@@ -30,7 +30,7 @@ LINES = {
     "pg-lens": "DISPOVISION LENS", "pg-app": "MOBILE APP", "pg-editor": "DESKTOP EDITOR", "pg-cart": "YOUR CART.", "pg-about": "ABOUT DISPOVISION.", "pg-contact": "CONTACT US.",
     "pg-returns": "RETURN POLICY.", "pg-terms": "TERMS OF USE.", "pg-privacy": "PRIVACY POLICY.",
     "pg-missing": "PAGE NOT FOUND.",                       # 404.html: an address the site does not have
-    "btn-upload": "UPLOAD", "btn-check-out": "CHECK OUT", "btn-shop-now": "SHOP NOW", "btn-continue": "CONTINUE SHOPPING", "btn-add": "ADD",
+    "btn-upload": "UPLOAD", "btn-send": "SEND", "btn-check-out": "CHECK OUT", "btn-shop-now": "SHOP NOW", "btn-continue": "CONTINUE SHOPPING", "btn-add": "ADD",
     "ft-info": "INFO",                                     # the footer's list title, in white
 }
 XS = 0.6        # each letter's width, as in the logo

@@ -305,9 +305,19 @@ const section = inner => '\n  <section class="dvh-pg__sec">\n    <div class="dvh
 // another upload system; if the About page's link changes, this follows it.
 const storeAbout = await page('/pages/about'), upload = storeAbout.match(/<a href="(https:\/\/we\.tl\/[^"]+)" class="btn btn-theme">\s*Upload\s*<\/a>/);
 if (!upload) throw new Error('the Upload button was not found on the store\'s About page');
+// The form (Owen, 1-1). Its script sends it; without one it stays away, and the address above does the work. `website` is a box nobody sees: only a program fills it in.
+const FORM = `<form class="dvh-form" data-to="https://cloud.dispovision.com/v1/contact" method="post" novalidate hidden>
+        <label>Name<input type="text" name="name" autocomplete="name" maxlength="80" required></label>
+        <label>Email<input type="email" name="email" autocomplete="email" inputmode="email" autocapitalize="off" spellcheck="false" maxlength="254" required></label>
+        <label class="dvh-form__all">Message<textarea name="message" rows="6" maxlength="5000" required></textarea></label>
+        <label class="dvh-form__not" aria-hidden="true">Website<input type="text" name="website" autocomplete="off" tabindex="-1"></label>
+        <button class="dvh-btn" type="submit"><span class="dvh-vh">Send</span>${pic('btn-send')}</button>
+        <p class="dvh-form__line" role="status"></p>
+      </form><script>document.querySelector('.dvh-form').hidden = false;</script><script defer src="/assets/contact.js?v=${STAMP}"></script>`;
 const contactPage = written(mirror(await page('/pages/contact'), {title: 'Contact DispoVision', canonical: 'https://dispovision.com/contact/', at: 'contact'}), 'contact', section(`      ${head1('Contact us.', 'pg-contact')}
       <p class="dvh-big">For questions about your DispoVision Lens or your pre-order, please contact us via the email below.</p>
       ${MAILTO}
+      ${FORM}
       <p class="dvh-say">Also, if you take photos with your DispoVision Lens and would like to be featured, please reach out to us. We love seeing what the photography community makes with it.</p>
       <p class="dvh-say">You can upload your work below! Follow the instructions on the upload page and email us if you have any questions. Please note that by uploading you are also consenting to us using your images for social media use.</p>
       <a class="dvh-btn" href="${upload[1]}" target="_blank" rel="noopener"><span class="dvh-vh">Upload</span>${pic('btn-upload')}</a>`));
