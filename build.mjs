@@ -47,12 +47,12 @@ const price = p => p.variants.nodes[0].price;
 const usd = p => formats.USD.replace(/\{\{\s*\w+\s*\}\}/, Number(price(p).amount).toFixed(2));
 if (price(d.lens).currencyCode !== 'USD') throw new Error('the store did not answer in US dollars');
 // THE EDITOR IS FREE TO DOWNLOAD, on desktop and iPad; what is sold is its license, for saving, exporting, and logging in to the cloud (Owen 12-30: "like film effects"). So the price is never called the editor's.
-// The license: $39.99 on its own, $19.99 with a lens. The store shows it only once it is on sale there: until then the page says it is coming, and from then on it has the store's price and a button.
+// The license: $39.99 on its own, $29.99 with a lens (Owen, 1-1; $19.99 until then). The store shows it only once it is on sale there: until then the page says it is coming, and from then on it has the store's price and a button.
 const soft = d.soft && d.soft.variants.nodes[0].availableForSale ? d.soft.variants.nodes[0] : null;
 
-// THE LICENSE WITH A LENS, A PRE-ORDER (Owen, 12-31: "Where is the option to get any of the software add ons?", then "Pre-order with lens"): a product of its own at $19.99, so its
+// THE LICENSE WITH A LENS, A PRE-ORDER (Owen, 12-31: "Where is the option to get any of the software add ons?", then "Pre-order with lens"): a product of its own at $29.99, so its
 // price is a round one in every currency, and the key service (which knows the other product) sends no key before the editor is out. Its box is on the lens page while the store sells it.
-// LICENSE_PREVIEW=19.99 shows the box without the product, to look at it; never set it for a build that goes online.
+// LICENSE_PREVIEW=29.99 shows the box without the product, to look at it; never set it for a build that goes online.
 const lic = d.lic && d.lic.variants.nodes[0].availableForSale ? d.lic.variants.nodes[0]
   : process.env.LICENSE_PREVIEW ? {id: 'gid://shopify/ProductVariant/0', price: {amount: process.env.LICENSE_PREVIEW, currencyCode: 'USD'}} : null;
 
@@ -92,8 +92,7 @@ const pics = s => s.replace(/\{\{pic:([\w-]+)\}\}/g, (all, n) => pic(n));
 const BAR = fs.readFileSync(HERE + 'src/bar.html', 'utf8').replace(/<!--[\s\S]*?-->\s*/, '');
 const bar = at => pics(BAR.replace('{{top}}', at === 'home' ? '#top' : '/').replace('{{aboutNow}}', at === 'about' ? ' aria-current="page"' : '').replace('{{contactNow}}', at === 'contact' ? ' aria-current="page"' : '')
   .replace('{{pre}}', (at === 'home' ? '<a class="dvh-btn dvh-btn--s dvh-ln__soft" href="/software/' + (solo && !soft ? '#editor"><span class="dvh-vh">Pre-order the DispoVision editor</span>' + pic('btn-pre-order') : '"><span class="dvh-vh">Get DispoVision software</span>' + pic('btn-software')) + '</a>' : '')
-    + (at === 'lens' || at === 'software' ? '' : '<a class="dvh-btn dvh-btn--s dvh-ln__pre" href="/lens/"><span class="dvh-vh">Pre-order</span>' + pic('btn-pre-order') + '</a>')
-    + (at === 'cart' ? '' : '<a class="dvh-btn dvh-btn--s dvh-ln__cart" href="/cart/"><span class="dvh-vh">Cart</span>' + pic('btn-cart') + '</a>')));
+    + (at === 'lens' || at === 'software' ? '' : '<a class="dvh-btn dvh-btn--s dvh-ln__pre" href="/lens/"><span class="dvh-vh">Pre-order</span>' + pic('btn-pre-order') + '</a>')));   // always PRE-ORDER, never CART (Owen, 1-1)
 // A mirrored page's own content: everything inside <main>'s first block, up to the footer. Returns [before, content, after].
 const frame = (html, what) => { const open = '<div class="z-index-2">', m = html.indexOf('<main'), z = html.indexOf(open, m), fg = html.indexOf('<!-- BEGIN sections: footer-group -->'), end = html.lastIndexOf('</div>', fg);
   if (m < 0 || z < m || fg < z || end < z || html.slice(end, fg).trim() !== '</div>') throw new Error(what + ' changed shape'); return [html.slice(0, z + open.length), html.slice(z + open.length, end), html.slice(end)]; };
@@ -238,6 +237,8 @@ function mirror(html, {title, canonical, at}) {
 let lensPage = mirror(await page(LENS), {title: 'DispoVision Lens for Sony E, Canon RF, Nikon Z, Fujifilm X', canonical: 'https://dispovision.com/lens/', at: 'lens'});
 // Not only for iPhone (Owen, 1-1); the store's own page still has the old words.
 lensPage = lensPage.replace('add-on for iPhone', 'add-on for phone');
+// The editor's line has the price the license has with a lens, whatever the store's own page says.
+if (lic) lensPage = lensPage.replace(/\$\d+\.\d\d(?= add-on for desktop and tablet)/, '$$' + Number(lic.price.amount).toFixed(2));
 let homePage = mirror(await page(HOME), {title: 'DispoVision | Disposable Camera Lens for Mirrorless Cameras', canonical: 'https://dispovision.com/', at: 'home'});
 // ---- the home page (Owen 12-19: "make the dispo home page look like this https://www.apple.com/ipad-pro/ ... make some animations then
 //      with the 3d renders"): src/home.html inside the store's frame (top bar, footer, theme), with the store's own camera viewer section
@@ -267,7 +268,7 @@ let homePage = mirror(await page(HOME), {title: 'DispoVision | Disposable Camera
   const mounts = [...new Set([...lensPage.matchAll(/<option[^>]*>\s*[^<\/]+ \/ ([^<]+?) - \$[\d.]+ USD\s*<\/option>/g)].map(m => un(m[1]).trim()))];
   need(mounts.length >= 5, 'the mounts were not found (' + mounts.length + ')');
   const flat = lensPage.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
-  for (const words of ['28mm - f/10 - Fixed focus', 'DispoVision Editor $19.99 add-on for desktop and tablet - Coming soon', 'DispoVision App $0.99 add-on for phone - Coming soon'])
+  for (const words of ['28mm - f/10 - Fixed focus', 'add-on for desktop and tablet - Coming soon', 'DispoVision App $0.99 add-on for phone - Coming soon'])
     need(flat.includes(words), 'the lens page no longer says "' + words + '": update src/home.html to match it');
   const capimg = lensPage.match(/data-capimg="([^"]*)"/); need(capimg, 'the cap pictures were not found');
   const pics = JSON.parse(un(capimg[1]));
@@ -398,7 +399,7 @@ const appPrivacy = `
 <p><strong>Your photos.</strong> Photos stay on your phone, in your camera roll or in the app, unless you use DispoVision Cloud or a shared album, or share a photo yourself.</p>
 <p><strong>Shared albums.</strong> When you start or join a shared album, your phone sends the photos you take or add for the album to our server, so everyone in the album can see them. Your phone encrypts each photo first, with a key that is only in the album's link and code, so we can't open the photos. The album's key is also in your iCloud Keychain, if iCloud Keychain is on. The copies have no location and no camera details. We do store the album's name and dates, the names people type, and the time, size, and sender of each photo. An anonymous album asks for no names. We store the notification address that Apple gives your phone until your phone was told that the album ended, at most a day after its end. Backblaze stores the photos, and Cloudflare stores the names, dates, and other details, on servers in the eastern United States. An album is deleted 30 days after it ends, or when the host deletes it. A code made from the host's phone, with no name and no photo in it, stays after that, so the one free live album is counted once. If the host has a DispoVision Cloud plan with enough space, the album stays for as long as the plan does.</p>
 <p><strong>Location.</strong> If you allow it, the app saves where a photo was taken in the photo itself. We receive the location only if you store the photo in DispoVision Cloud.</p>
-<p><strong>Messages to us.</strong> If you write to us in the app, we receive your message, your email address if you add it, your iPhone model, your iOS version, and the app version. We use these only to answer you and to fix problems. Amazon delivers the message to our inbox. To have a message deleted, email <a href="mailto:dispo@colorprecision.com">dispo@colorprecision.com</a>.</p>
+<p><strong>Messages to us.</strong> If you write to us in the app, we receive your message, your email address if you add it, your iPhone model, your iOS version, and the app version. If you write to us on our website, we receive your name, your email address, and your message. We use these only to answer you and to fix problems. Amazon delivers the message to our inbox. To have a message deleted, email <a href="mailto:dispo@colorprecision.com">dispo@colorprecision.com</a>.</p>
 <p><strong>Ads.</strong> The app shows no ads and does not track you. When you first open the app, it asks Apple if the download came from one of our App Store ads. Apple's answer says which ad, and never who you are. The answer stays on your phone.</p>
 <p>The app needs an account only for DispoVision Cloud. We do not sell any information from the app.</p>`;
 const cloudPrivacy = `

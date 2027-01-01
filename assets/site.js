@@ -94,10 +94,7 @@ window.DVsite = (function () {
   var CART = 'id checkoutUrl note totalQuantity buyerIdentity { countryCode } cost { subtotalAmount { amount currencyCode } } lines(first: 100) { nodes { id quantity attributes { key value } cost { totalAmount { amount currencyCode } } merchandise { ... on ProductVariant { id title image { url } selectedOptions { name value } product { title handle } } } } }';
   var cartId = function () { try { return localStorage.getItem('dv-cart'); } catch (e) { return null; } };
   // (and how many things are in it: see `add`)
-  var remember = function (cart) { try { if (cart) localStorage.setItem('dv-cart', cart.id); else localStorage.removeItem('dv-cart'); } catch (e) {} store('dv-cart-n', cart ? cart.totalQuantity : 0); full(); return cart; };
-  // Something is in it: the bar's button leads back to it (home.css). Known before the page is drawn, and again when the browser's Back brings a page up as it was.
-  var full = function () { root.classList.toggle('dv-has-cart', store('dv-cart-n') > 0); };
-  full(); window.addEventListener('pageshow', full);
+  var remember = function (cart) { try { if (cart) localStorage.setItem('dv-cart', cart.id); else localStorage.removeItem('dv-cart'); } catch (e) {} store('dv-cart-n', cart ? cart.totalQuantity : 0); return cart; };
   // A PAGE OPENED AT A PART OF IT (/software/#editor): Safari works out where that is while the page is still coming in. With no footer yet there was not enough page to scroll, so it stopped 250 px
   // short, and glided back there when it was put right. So nothing glides until the page is in (dv-in: home.css), and then it is taken there again, after Safari. (The home page does its own: home.js.)
   window.addEventListener('load', function () {
