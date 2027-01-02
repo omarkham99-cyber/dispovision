@@ -20,6 +20,9 @@ DispoVision Cloud's own server, run on this Mac alone, with 13 of Owen's own pho
 
 - Mac: a check in a scratch copy signs in, waits for the photos, and calls `Sync.shared?.fetchAll()` (a cloud with an arrow is a photo that is not on this device yet).
 - iPad: the same, in an iPad Pro 13-inch simulator, with the iPhone's albums handed over by `-dvHands=FILE`.
+- January 2: taken again with the "iPhone gallery" row (editor 8f66f8d). 9 of the 13 photos say that an iPhone sent them (`info.from` = "iPhone"). The Mac has no live or shared albums, so its list has neither; the iPad's has both.
+  The iPad's page is what the app itself draws (`drawHierarchy`), so nothing of iPadOS lies over it (17.5 puts three dots at the top). It is rendered as `pad` in `devices.md`.
+  On a hotspot, or with Low Data Mode on, the editor fetches no photos: the scratch copies call `Net.shared.still()` after signing in.
 - iPhone: Gallery, then the cloud at the bottom, "Shared albums" folded. The simulator build must be signed for this Mac (`CODE_SIGN_IDENTITY=-`), or it has no keychain and the live album stays empty.
 
 ## The SOFTWARE pick (`assets/home/software.webp`)

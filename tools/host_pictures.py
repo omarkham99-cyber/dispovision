@@ -2,7 +2,8 @@
 """The home page's still pictures come from the Color Precision store's Files (Owen's yes, 2027-01-02): 2 to 4 times as fast as GitHub on a slow line, and sent as AVIF.
    python3 tools/host_pictures.py          writes assets/home/hosted.json: each picture of the pages and the name it has in Files (with a code made from its bytes)
    python3 tools/host_pictures.py missing  also asks the store for each one, and lists those that are not there yet
-   A picture changed or is new: run it, upload the missing ones to Files (fileCreate: originalSource https://dispovision.com/<path>, filename <name>), then publish. The build stops if a
+   A picture changed or is new: run it, upload the missing ones to Files, then publish. The store fetches a picture from an address, and the site still has the old
+   one: push the commit to a branch first, fileCreate with originalSource https://raw.githubusercontent.com/omarkham99-cyber/dispovision/<commit>/<path> and filename <name>, wait for READY, push to main. The build stops if a
    picture and its name don't belong together, so an old picture can never go on showing.
    The camera viewer's pictures (assets/dvv, without the -480 and -800 ones: the store makes those widths itself) are in Files under their own names, beside the store's own .jpg
    ones with a white background. They change: replace them there (fileUpdate with originalSource) and raise DVV in build.mjs."""
