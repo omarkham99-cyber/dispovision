@@ -152,7 +152,7 @@ html[data-slide="out"]::view-transition-new(root) { animation-name: dv-from-left
 html body .dvh .dvh-what .dvh-h { flex-direction: column; align-items: center; flex-wrap: nowrap; gap: .084em; font-size: clamp(34px, min(6.8vw, 9vh), 84px); max-width: none; }
 html body .dvh .dvh-what .dvh-big { width: min(25em, 100% - 44px); margin: clamp(20px, 3vh, 34px) auto clamp(26px, 4vh, 40px); }
 /* a Mac window has round corners and a thin light edge of its own */
-.dvh-win { border-radius: .85% / 1.36%; box-shadow: 0 0 0 1px rgba(255, 255, 255, .16), 0 24px 60px rgba(0, 0, 0, .45); }
+.dvh-win { border-radius: .85% / 1.36%; box-shadow: 0 0 0 1px rgba(255, 255, 255, .16); }
 
 /* ---- the editor: held on screen while the scroll goes through what it does (home.js) ---- */
 .dvh-ed { height: 190vh; }
@@ -161,7 +161,7 @@ html body .dvh .dvh-what .dvh-big { width: min(25em, 100% - 44px); margin: clamp
 .dvh-ed__pin.is-off { position: absolute; top: auto; bottom: 0; left: 0; right: 0; }
 html body .dvh .dvh-ed .dvh-h { font-size: clamp(34px, min(5vw, 7.4vh), 66px); max-width: none; }
 html body .dvh .dvh-ed .dvh-say { margin: clamp(6px, 1.2vh, 14px) auto clamp(12px, 2.4vh, 26px); text-wrap: balance; }
-.dvh-ed__art { position: relative; width: min(100%, 1180px, (100vh - var(--ln) - var(--air) - 236px) * 1.6); width: min(100%, 1180px, (100svh - var(--ln) - var(--air) - 236px) * 1.6); min-width: min(100%, 420px); aspect-ratio: 1.6; margin-bottom: clamp(14px, 2.6vh, 28px); border-radius: .85% / 1.36%; box-shadow: 0 0 0 1px rgba(255, 255, 255, .16), 0 24px 60px rgba(0, 0, 0, .45); overflow: hidden; }
+.dvh-ed__art { position: relative; width: min(100%, 1180px, (100vh - var(--ln) - var(--air) - 236px) * 1.6); width: min(100%, 1180px, (100svh - var(--ln) - var(--air) - 236px) * 1.6); min-width: min(100%, 420px); aspect-ratio: 1.6; margin-bottom: clamp(14px, 2.6vh, 28px); border-radius: .85% / 1.36%; box-shadow: 0 0 0 1px rgba(255, 255, 255, .16); overflow: hidden; }
 .dvh-ed__art picture { position: absolute; inset: 0; opacity: .001; transition: opacity .6s ease; }   /* unseen, but kept unpacked, so the next one is there at once */
 .dvh-ed__art picture.is-on { opacity: 1; }
 /* The edit in the small view: the part of the window that changes, one picture a step, switched at once as the editor does it (home.js) */
