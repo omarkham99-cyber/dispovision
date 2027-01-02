@@ -1,4 +1,4 @@
-# the device pictures of the home page, from what tools/phones.py saved: phones_save.py <its folder> <assets/home> still|turn|rise [first last]. Prints what goes into src/home.html (data-box, data-quads).
+# the device pictures of the home page, from what tools/phones.py saved: phones_save.py <its folder> <assets/home> still|turn|lturn|rise [first last]. Prints what goes into src/home.html (data-box, data-quads).
 import sys,os,json
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from phones_finish import over,put,image,Image
@@ -13,7 +13,7 @@ if what=='still':
     for n,f,w,s in (('cloud','cloud-phone',1400,640),('left','live-left',1500,760),('right','live-right',1500,760),('pad','cloud-ipad',1600,720)):
         i=image(put(f'{src}/{n}'));web(i,f+'.webp',w,88);web(i,f+'-s.webp',s,84)
 else:
-    a,b=map(int,sys.argv[4:6]);N={'turn':('turn2',(('l',1200,84),('s',600,78)),over),'rise':('phone10',(('x',1500,82),('l',1200,80)),put)}[what];B={}
+    a,b=map(int,sys.argv[4:6]);N={'turn':('turn2',(('l',1200,84),('s',600,78)),over),'lturn':('turn3',(('l',1200,84),('s',600,78)),over),'rise':('phone10',(('x',1500,82),('l',1200,80)),put)}[what];B={}
     for d,_,_ in N[1]: os.makedirs(f'{out}/{N[0]}-{d}',exist_ok=True)
     for i in range(a,b+1):
         im=image(N[2](f'{src}/{what}{i:02d}'));bx=box(im);B[i]=bx

@@ -160,16 +160,27 @@ html body .dvh .dvh-what .dvh-big { width: min(25em, 100% - 44px); margin: clamp
 /* a Mac window has round corners and a thin light edge of its own */
 .dvh-win { border-radius: .85% / 1.36%; box-shadow: 0 0 0 1px rgba(255, 255, 255, .16); }
 
-/* ---- the editor: held on screen while the scroll goes through what it does (home.js) ---- */
-.dvh-ed { height: 190vh; }
-.dvh-ed__pin { position: sticky; top: var(--ln); height: calc(100vh - var(--ln)); height: calc(100svh - var(--ln)); display: flex; flex-direction: column; align-items: center; text-align: center; padding: 0 22px; visibility: hidden; }
+/* ---- the scenes: one screen each, one under the other (home.js: Stack). What has been reached is a plain piece of the page (.is-past). The one that is on and has something left to play stands still while
+   the page scrolls into the empty room below it (.is-now). The next one, if it takes over by a movement, lies over it, unseen until then (.is-over, .is-on). Those after it are not in the page yet (.is-parked).
+   .is-now: a hidden box with visible contents, or Safari on an iPhone paints a strip behind the clock. Without the script, and with reduced motion, all of them are plain. ---- */
+.dvh-sc { position: relative; scroll-margin-top: var(--ln); }
+.dvh-sc > :first-child { position: relative; }
+.dvh-sc.is-now > :first-child { position: sticky; top: var(--ln); }
+.dvh-sc.is-over > :first-child { position: fixed; z-index: 3; top: var(--ln); left: 0; right: 0; opacity: .001; pointer-events: none; }
+.dvh-sc.is-over.is-on > :first-child { opacity: 1; }
+.dvh-sc:is(.is-over, .is-parked) { height: 0; }
+.dvh-sc.is-parked { overflow: hidden; overflow: clip; }
+.dvh-held .dvh { touch-action: none; }   /* the page is held while something plays: swipes are not even looked at */
+
+/* ---- the editor ---- */
+.dvh-ed__pin { height: calc(100vh - var(--ln)); height: calc(100svh - var(--ln)); display: flex; flex-direction: column; align-items: center; text-align: center; padding: 0 22px; visibility: hidden; }
 .dvh-ed__pin > * { visibility: visible; flex: none; }
-.dvh-ed__pin.is-off { position: absolute; top: auto; bottom: 0; left: 0; right: 0; }
 html body .dvh .dvh-ed .dvh-h { font-size: clamp(34px, min(5vw, 7.4vh), 66px); max-width: none; }
 html body .dvh .dvh-ed .dvh-say { margin: clamp(6px, 1.2vh, 14px) auto clamp(12px, 2.4vh, 26px); text-wrap: balance; }
 .dvh-ed__art { position: relative; width: min(100%, 1180px, (100vh - var(--ln) - 2 * var(--room) - 206px) * 1.6); width: min(100%, 1180px, (100svh - var(--ln) - 2 * var(--room) - 206px) * 1.6); min-width: min(100%, 420px); aspect-ratio: 1.6; margin-bottom: clamp(14px, 2.6vh, 28px); border-radius: .85% / 1.36%; box-shadow: 0 0 0 1px rgba(255, 255, 255, .16); overflow: hidden; }
 .dvh-ed__art picture { position: absolute; inset: 0; opacity: .001; transition: opacity .6s ease; }   /* unseen, but kept unpacked, so the next one is there at once */
 .dvh-ed__art picture.is-on { opacity: 1; }
+.dvh-ed__art.is-quick * { transition: none !important; }
 /* The edit in the small view: the part of the window that changes, one picture a step, switched at once as the editor does it (home.js) */
 .dvh-ed__steps { position: absolute; left: 16.875%; top: 49%; width: 18.75%; height: 37%; }
 html body .dvh .dvh-ed__steps img { position: absolute; inset: 0; opacity: .001; }
@@ -183,7 +194,7 @@ html body .dvh .dvh-ed__steps img.is-on { opacity: 1; }
 .dvh-ed__art picture.dvh-ed__zoom.is-on { transform: none; transition: transform .8s cubic-bezier(.4, 0, .15, 1), opacity 0s; }
 html body .dvh .dvh-ed__art img { width: 100%; height: 100%; object-fit: cover; }
 @media (max-width: 699px) { .dvh-ed__pin { padding-inline: 12px; } }   /* phones show the Mac window too, as wide as fits (Owen 1-1, of the iPad that stood here: "Why is this the iPad") */
-@media (prefers-reduced-motion: reduce) { .dvh-ed { height: auto; padding: 0 0 clamp(40px, 6vw, 90px); } .dvh-ed__pin { position: static; height: auto; } }
+@media (prefers-reduced-motion: reduce), (max-height: 479px) { .dvh-ed { padding: 0 0 clamp(40px, 6vw, 90px); } .dvh-ed__pin { height: auto; } }   /* (479px: a phone on its side; home.js plays nothing there) */
 
 /* ---- the cloud: the same photos on a computer, a tablet, and a phone ---- */
 .dvh-cloud { padding: clamp(64px, 9vw, 130px) 0 clamp(80px, 11vw, 150px); overflow: clip; }
@@ -208,32 +219,23 @@ html body .dvh .dvh-cloud__screen { position: absolute; left: 2.865%; top: .98%;
 /* ---- a live album: two phones side by side ---- */
 .dvh-live { padding-top: 0; }
 .dvh-live__art { display: flex; justify-content: center; gap: clamp(18px, 5vw, 72px); margin-bottom: clamp(30px, 4vw, 56px); }
-.dvh-duo, .dvh-duo__to { scroll-margin-top: var(--ln); }
-.dvh-duo__to { display: block; }
 .dvh-live__art .dvh-cloud__phone { position: relative; right: auto; bottom: auto; flex: none; width: min(42vw, 300px, max(210px, (100vh - var(--ln) - 330px) * .4781)); }
-/* The Cloud's iPhone becomes the live album's (Owen 12-31: "the phone from the previous section should just zoom in and then the other two fly out"). Both
-   sections share one pinned screen, and home.js gives the phones their places and sizes. Hidden box with visible contents, and .is-off: the two Safari
-   cures of the lens. Without the script, with reduced motion, or on a screen too low for it, they are the two plain sections above. */
-.dvh-duo.is-live { position: relative; pointer-events: none; }   /* it lies over the end of the app's screen, whose button must take its clicks */
-.dvh-duo.is-live .dvh-cloud { pointer-events: auto; }
+/* The app's iPhone becomes the Cloud's, the live album's, and the film lock's (Owen 12-31: "the phone from the previous section should just zoom in and then the other two fly out"). home.js gives the phones their places and sizes.
+   Without the script, with reduced motion, or on a screen too low for it, they are the plain sections above. */
 .dvh-app.is-handed .dvh-app__phone { opacity: 0 !important; }   /* the Cloud's iPhone has taken its place (home.js) */
-.dvh-duo.is-live .dvh-duo__pin { position: sticky; top: var(--ln); visibility: hidden; }
-.dvh-duo.is-live .dvh-duo__pin.is-off { position: absolute; top: auto; bottom: 0; left: 0; right: 0; }
-.dvh-duo.is-live .dvh-duo__to { position: absolute; left: 0; }
-.dvh-duo.is-live .dvh-cloud { display: flex; flex-direction: column; overflow: visible; padding: 0; visibility: visible; min-height: calc(100vh - var(--ln)); min-height: calc(100svh - var(--ln)); }
-.dvh-duo.is-live .dvh-cloud:not(.dvh-live) { position: absolute; top: 0; left: 0; right: 0; z-index: 0; }
-.dvh-duo.is-live .dvh-live { position: relative; z-index: 1; } .dvh-duo.is-live .dvh-wrap { flex: none; }
+.dvh-duo.is-live .dvh-cloud { display: flex; flex-direction: column; overflow: visible; padding: 0; visibility: hidden; min-height: calc(100vh - var(--ln)); min-height: calc(100svh - var(--ln)); }
+.dvh-duo.is-live .dvh-wrap { flex: none; visibility: visible; }
 .dvh-duo.is-live :is(.dvh-cloud__art, .dvh-live__art) { margin-bottom: clamp(18px, 3vh, 40px); }
 .dvh-duo.is-live .dvh-live__art { position: relative; width: 100%; }
 html body .dvh .dvh-duo.is-live .dvh-say:not(:has(+ .dvh-say)) { margin-bottom: clamp(18px, 3.2vh, 36px) !important; }
 .dvh-duo.is-live .dvh-live__art .dvh-cloud__phone { position: absolute; left: 50%; top: 0; will-change: transform; backface-visibility: hidden; }
 .dvh-duo.is-live .dvh-live__art .dvh-duo__hero { z-index: 2; }
 .dvh-duo.is-live :is(.dvh-cloud__mac, .dvh-cloud__pad) { will-change: transform, opacity; }
-.dvh-duo.is-live .dvh-cloud__art .dvh-cloud__phone { visibility: hidden; }
 .dvh-duo:not(.is-live) .dvh-duo__hero { display: none; }
-.dvh-duo__hero .dvh-app__screen { transform-origin: 0 0; } .dvh-duo__hero .dvh-duo__turn { opacity: .001; }
-/* THE FOOTER NEVER COMES UP BEFORE THE MOVEMENT ABOVE IT IS OVER (Owen, 1-1): until then the page ends there (home.js: hold, finale). The film lock waits for the three iPhones the same way. */
-html.dvh-wait .dvh-lock, :is(html.dvh-wait, html.dvh-load):has(.dvh[data-on="software"]) .shopify-section-group-footer-group, html.dvh-spin:has(.dvh[data-on="lens"]) .shopify-section-group-footer-group { display: none !important; }
+.dvh-duo__hero .dvh-app__screen { transform-origin: 0 0; } .dvh-duo__hero .is-dark { background: #000; } .dvh-duo__hero .is-dark > :first-child { opacity: 0 !important; }   /* (.is-dark: on the way to the film lock the Cloud's page slides away, and the display is black for the film) */
+ .dvh-duo__hero .dvh-duo__turn { opacity: .001; }
+/* THE FOOTER NEVER COMES UP BEFORE THE MOVEMENT ABOVE IT IS OVER (Owen, 1-1): until then the page ends there (home.js: foot). */
+html.dvh-wait:has(.dvh[data-on="software"]) .shopify-section-group-footer-group, html.dvh-spin:has(.dvh[data-on="lens"]) .shopify-section-group-footer-group { display: none !important; }
 
 /* ---- the film lock: the iPhone on the left, turned toward the words on the right, as at the end of the lens part; on upright screens one under the other, like the
    live album. It is as high as the screen, and the room above the footer (as much as the lens part has) is in it. ---- */
@@ -315,24 +317,19 @@ html body .dvh .dvh-sw button[aria-pressed="true"] { box-shadow: inset 0 0 0 1px
 @media not all and (min-width: 700px) and (min-aspect-ratio: 1/1) { html body .dvh .dvh-stage__ui > .dvh-btn { margin-top: 16px; } }
 
 /* ---- inside: the lens comes apart as the page scrolls ---- */
-.dvh-in { height: 280vh; overflow: clip; }
-.dvh-in__pin { position: sticky; top: var(--ln); height: calc(100vh - var(--ln)); height: calc(100svh - var(--ln)); display: flex; flex-direction: column; align-items: center; justify-content: center; padding: clamp(12px, 3vh, 40px) 0; }   /* nothing is cut off here: the growing lens pushes the headline out at the top of the screen (home.js) */
+.dvh-in { overflow: clip; }
+.dvh-in__pin { height: calc(100vh - var(--ln)); height: calc(100svh - var(--ln)); display: flex; flex-direction: column; align-items: center; justify-content: center; padding: clamp(12px, 3vh, 40px) 0; }   /* nothing is cut off here: the growing lens pushes the headline out at the top of the screen (home.js) */
 .dvh-in__art { position: relative; flex: none; width: min(94vw, 820px, 100vh - var(--ln) - 2 * var(--air) - 74px); width: min(94vw, 820px, 100svh - var(--ln) - 2 * var(--air) - 74px); aspect-ratio: 1; margin-top: clamp(0px, 1vh, 12px); }
 .dvh-in__art canvas { width: 100%; height: 100%; }
 .dvh-in__art, .dvh-in__head { will-change: transform; }
 .dvh-in__pin { visibility: hidden; } .dvh-in__pin > * { visibility: visible; }   /* pinned too: the same Safari strip (see the bar) */
-/* iPhone and iPad Safari cut anything pinned off at the clock line, even after it has let go, so the lens was sliced flat as it left the screen.
-   Once the section has let go at its end, home.js takes the pin off (.is-off): it then sits at the bottom of the section, exactly where the pin had
-   left it, as ordinary page content, and passes under the clock whole. It is pinned again on the way back, before it reaches its holding place. */
-.dvh-in { position: relative; }
-.dvh-in__pin.is-off { position: absolute; top: auto; bottom: 0; left: 0; right: 0; }
 html body .dvh .dvh-tag { position: absolute; transform: translate(-50%, 0); font-size: clamp(15px, 1.45vw, 18px); line-height: 1.25; font-weight: 500; color: var(--fg); white-space: nowrap; opacity: 0; transition: opacity .35s ease; pointer-events: none; }
 .dvh-in.is-apart .dvh-tag { opacity: 1; }
 .dvh-tag--a { left: 14.4%; top: 74%; }
 .dvh-tag--b { left: 38.3%; top: 60.5%; text-align: center; }
 .dvh-tag--c { left: 73.5%; top: 78%; }
 @media (prefers-reduced-motion: reduce) {
-  .dvh-in { height: auto; } .dvh-in__pin { position: static; height: auto; } .dvh-in__art { width: min(94vw, 760px); }
+  .dvh-in__pin { height: auto; } .dvh-in__art { width: min(94vw, 760px); }
   .dvh-seq, .dvh-tag { transition: none; }
 }
 
@@ -384,12 +381,10 @@ html body .dvh [id*="dispovision_viewer"] .dvv { padding-bottom: 0 !important; }
 }
 html body .dvh .dvh-end__price { margin: 18px 0 22px; font-size: clamp(18px, 1.6vw, 20px); color: var(--fg) !important; }
 
-/* ---- the phone app: held on screen like the pull-apart lens while the scroll unfolds the logo into the app's icon, switches the red dot on, and
-        brings in the words (home.js, tools/morph.py). Hidden box with visible contents, and .is-off: the same two Safari cures as the lens. ---- */
-.dvh-app { position: relative; height: 420vh; text-align: center; overflow: clip; }
-.dvh-app__pin { position: sticky; top: var(--ln); height: calc(100vh - var(--ln)); height: calc(100svh - var(--ln)); display: flex; flex-direction: column; align-items: center; justify-content: center; visibility: hidden; }
+/* ---- the phone app: the logo unfolds into the app's icon, the red dot switches on, and the words come in (home.js, tools/morph.py) ---- */
+.dvh-app { text-align: center; overflow: clip; }
+.dvh-app__pin { height: calc(100vh - var(--ln)); height: calc(100svh - var(--ln)); display: flex; flex-direction: column; align-items: center; justify-content: center; visibility: hidden; }
 .dvh-app__pin > * { visibility: visible; will-change: transform; }
-.dvh-app__pin.is-off { position: absolute; top: auto; bottom: 0; left: 0; right: 0; }
 .dvh-app__art { position: relative; flex: none; width: clamp(110px, min(20vw, 100vh - var(--ln) - 270px), 260px); aspect-ratio: 1; margin-bottom: clamp(20px, 5vh, 48px); }
 @media (max-width: 999px) { .dvh-app__art { width: clamp(110px, 100vh - var(--ln) - 270px, 200px); } }
 .dvh-app__words { width: 100%; }
@@ -433,10 +428,8 @@ html body .dvh .dvh-app.is-live .dvh-app__note { position: absolute; margin: 0; 
 html body .dvh .dvh-app.is-live .dvh-app__note.is-on { opacity: 1; }
 html body .dvh .dvh-btn.is-soon { background: #2b2b2b; cursor: default; transform: none; }   /* nothing to open yet, so it does not look like the white buttons */
 @media (scripting: enabled) and (prefers-reduced-motion: no-preference) { .dvh-app:not(.is-live):not(.is-plain) :is(.dvh-app__phone, .dvh-app__does, .dvh-app__note) { position: absolute; opacity: 0; } }
-@media (prefers-reduced-motion: reduce) { .dvh-app { height: auto; margin-top: 0; padding: clamp(40px, 6vw, 90px) 0; } .dvh-app__pin { position: static; height: auto; } }
-.dvh-app__pin.is-held { position: fixed; left: 0; right: 0; }
-.dvh-held .dvh-app { touch-action: none; }   /* the page holds still while the phone plays (home.js): swipes are not even looked at */
-.dvh-app.is-plain { height: auto; } .dvh-app.is-plain .dvh-app__pin { position: static; height: auto; }
+@media (prefers-reduced-motion: reduce), (max-height: 479px) { .dvh-app { padding: clamp(40px, 6vw, 90px) 0; } .dvh-app__pin { height: auto; } }
+.dvh-app.is-plain .dvh-app__pin { height: auto; }
 
 /* ---- every page: the parts that come from the store (the footer everywhere; the options and cart on the lens and cart pages) in
         DispoVision's type and buttons (12-20: "THESE ARE DIFFERENT WEBSITES. THEY SHOULD LOOK DIFFERENT") ---- */
