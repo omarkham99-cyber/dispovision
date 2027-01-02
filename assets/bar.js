@@ -2,8 +2,8 @@
 (function () {
   var $ = function (s) { return document.querySelector(s); };
 
-  // ---------- the Color Precision logo under the DispoVision logo ----------
-  // It drops down on hover (home.css). A finger cannot hover: the first tap on the DispoVision logo drops it down, the next tap goes to the top
+  // ---------- the Color Precision logo beside the DispoVision logo ----------
+  // It slides out on hover (home.css). A finger cannot hover: the first tap on the DispoVision logo brings it out, the next tap goes to the top
   // of the home page, and a tap anywhere else puts it away. This file loads before home.js, so this listener is added before the home page's jump links' one, which stops the click.
   var logos = $('.dvh-ln__logos'), touch = false;
   if (logos) {
