@@ -16,13 +16,14 @@ for tag in re.findall(r'<canvas[^>]*>', html):
         d = at(kind)
         if not d or d in sets: continue
         n = int(at('data-n-s') or at('data-n')) if kind == 'data-dir-s' else int(at('data-n')); order = [n - 1] if move else []; need = 0
+        if at('data-keys'): order, need = list(range(n)), n   # all of them are needed from the start (home.js: Solid)
         for step in (16, 8, 4, 2, 1):
             order += [i for i in range(first, n, step) if i not in order]
-            if step == (8 if move else 16): need = len(order)
+            if step == (8 if move else 16) and not at('data-keys'): need = len(order)
         packs, now = [], []
         for k, i in enumerate(order):
             p = ROOT + (at('data-dir-s') if i < soft else d).strip('/') + '/%02d.%s' % (i, ext); b = open(p, 'rb').read()
-            if now and (k == need or sum(len(x[1]) for x in now) + len(b) > MOST): packs.append(now); now = []
+            if now and (k == need or sum(len(x[1]) for x in now) + len(b) > MOST and not at('data-keys')): packs.append(now); now = []
             now.append((i, b))
         packs.append(now); key = d.strip('/').split('/')[-1]; h = hashlib.sha1(b''.join(b for q in packs for _, b in q)).hexdigest()[:6]; rows = []
         for k, q in enumerate(packs):

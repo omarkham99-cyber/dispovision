@@ -107,7 +107,7 @@
     };
     var see = function (k) { if (S[k].here) return; S[k].here = true; if (S[k].seen) S[k].seen(); };
     var anew = function (k) { S[k].here = S[k].armed = false; S[k].first(); };
-    var bring = function () { if (S[0].cell.getBoundingClientRect().top < winH() * 2.5) for (var k = 0; k <= Math.min(S.length - 1, cur + 2); k++) if (S[k].load) S[k].load(); };
+    var bring = function () { if (S[0].cell.getBoundingClientRect().top < winH() * 2.5) for (var k = 0; k <= Math.min(S.length - 1, cur + 3); k++) if (S[k].load) S[k].load(); };
     var look = function () {
       if (!live || !part.offsetWidth) return foot(); if (held) { if (Math.abs(window.scrollY - held.y) > 60) to(held.y); return; } if (zoomed()) return;
       var h = winH(), b;
@@ -176,16 +176,17 @@
     var app = $('.dvh-app'), stage = $('.dvh-app__pin', app), phone = $('.dvh-app__phone', app);
     // The iPhone of all of them: the app's page it comes with lies under the Cloud's page, which slides in over it as pages do in the app, and both lie under the
     // phone (its display is see-through). On the way to the Cloud it turns in toward the computer, on the way to the live album back to the front, and on the way to the film lock the other way:
-    // a canvas plays each turn (`turns`), one still picture each stands at the first two ends, and `quads` says where the corners of the display are (tools/phones.py).
+    // Phone draws each turn and says where the corners of the display are; one still picture each stands at the first two ends.
     var hero = $('.dvh-duo__hero', artB), screen = $('.dvh-app__screen', hero), page = screen.lastElementChild, ends = $$('img.dvh-cloud__body', hero), seen = '';
-    var turns = $$('.dvh-duo__turn', hero).map(function (cv, i) { return { cv: cv, seq: new Seq(cv), end: ends[i + 1], there: false, quads: cv.getAttribute('data-quads').split(';').map(function (q) { return q.split(',').map(Number); }) }; });
+    // `phone3`: its two turns, 0 in toward the computer, 1 toward the film lock's words; each ends like the still picture there (tools/devices.md)
+    var body = $('.dvh-duo__turn', hero), slab = new Phone(body, function (v, k) { return { yaw: (k ? 27 : -27) * v, up: 12 * v, lean: 4.7 * v, roll: (k ? 8 : -8) * v, dist: 1 / (1 / 2.1 + (1 / 11 - 1 / 2.1) * v) }; }, [[0, 1, 2, 3], [0, 4, 5, 6]]);
     var fit = function (q, W) {   // lays the flat page on the display: the four corners, in a phone W wide
-      var H = W / RATIO; return lay([0, 2, 4, 6].map(function (i) { return [(q[i] * 2.5767 - .7883 - .02865) * W, (q[i + 1] * 1.232 - .116 - .0098) * H]; }), .9429 * W, .9779 * H);
+      return lay(q.map(function (c) { return [(c[0] * 2.5767 - .7883 - .02865) * W, (c[1] * 1.232 - .116 - .0098) * W / RATIO]; }), .9429 * W, .9779 * W / RATIO);
     };
-    var face = function (v, k) {   // how far it is turned, 0 (front) to 1, and which way (0: in toward the computer, 1: toward the film lock's words)
-      var T = turns[k || 0], LAST = T.quads.length - 1, i = Math.round(v * LAST), key = i + ' ' + base + ' ' + (i ? k || 0 : ''); if (key === seen) return; seen = key;
-      var whole = i === LAST && T.end; if (i && !whole) T.seq.frame(i);
-      screen.style.transform = i ? fit(T.quads[i], base) : ''; ends[0].style.opacity = i ? .001 : 1; ends[1].style.opacity = whole ? 1 : .001; turns.forEach(function (o) { o.cv.style.opacity = o === T && i && !whole ? 1 : .001; });   // what is not shown stays unpacked
+    var face = function (v, k) {   // how far it is turned, 0 (front) to 1, and which way
+      k = k || 0; var on = v > .0005, whole = v > .9995 && !k, key = v.toFixed(4) + ' ' + base + ' ' + k; if (key === seen) return; seen = key;
+      if (on && !whole) slab.to(v, k);
+      screen.style.transform = on ? fit(slab.corners(v, k), base) : ''; ends[0].style.opacity = on ? .001 : 1; ends[1].style.opacity = whole ? 1 : .001; body.style.opacity = on && !whole ? 1 : .001;   // what is not shown stays unpacked
     };
     var rest = function (w) { return [].filter.call(w.children, function (e) { return e !== artA && e !== artB; }); }, saysA = rest(wrap[0]), saysB = rest(wrap[1]), saysC = [].slice.call($('.dvh-lock__words', C).children), last = saysB[saysB.length - 1];
     // Milliseconds. To the Cloud: MOVE: the iPhone's way, OUT: when the computer and the tablet start, SPREAD: how long each takes. To the live album: ZOOM: the iPhone's way, WAIT: when the two fly out, FLY: how long they take.
@@ -209,7 +210,7 @@
       artB.style.height = px(c / RATIO); side.forEach(function (e) { e.style.width = px(s); e.style.marginLeft = px(-s / 2); e.style.top = px((c - s) / RATIO / 2); });
       var mid = exact(artB, B), at = exact(lockArt, C), on = phone.style; geo = { from: exact(own, A), at: { x: mid.x, y: mid.y, w: c }, to: { x: at.x, y: at.y, w: at.w / 2.5767 }, app: joined() ? { x: parseFloat(on.left) + parseFloat(on.height) * RATIO / 2, y: parseFloat(on.top) + parseFloat(on.height) / 2, w: parseFloat(on.height) * RATIO } : null, mac: box(mac, A), tab: box(tab, A), out: Math.min((c + s) / 2 + gap, (W - s) / 2 - 7), drop: Math.max(0, B.offsetHeight - H) };
       // The iPhone is laid out as large as it ever gets, and only ever made smaller from there: made larger, it would be blurred.
-      var w = Math.ceil(Math.max(geo.at.w, geo.to.w, geo.app ? geo.app.w : 0)); if (w !== base) { base = w; seen = ''; hero.style.width = px(w); hero.style.marginLeft = px(-w / 2); hero.style.top = px((geo.at.w - w) / RATIO / 2); }
+      var w = Math.ceil(Math.max(geo.at.w, geo.to.w, geo.app ? geo.app.w : 0)); if (w !== base) { base = w; seen = ''; hero.style.width = px(w); hero.style.marginLeft = px(-w / 2); hero.style.top = px((geo.at.w - w) / RATIO / 2); slab.size(w * 2.5767 * Math.min(3, window.devicePixelRatio || 1)); }
     };
     var put = function (x, y, w) { hero.style.transform = 'translate(' + px(x - geo.at.x) + ',' + px(y - geo.at.y) + ') scale(' + (w / base).toFixed(5) + ')'; };
     var say = function (list, p, from) { list.forEach(function (n) { n.style.opacity = p.toFixed(3); n.style.transform = p < 1 ? 'translateY(' + px(from * (1 - p)) + ')' : ''; }); };
@@ -246,18 +247,18 @@
       if (pics) return; pics = $$('.dvh-duo img, .dvh-lock img'); pics.forEach(function (i) { i.fetchPriority = 'high'; i.loading = 'eager'; });
       Promise.all(pics.map(function (i) { return i.decode ? i.decode().catch(function () {}) : 0; })).then(function () { there = true; });
     };
-    var turn = function (k) { var T = turns[k]; if (T.asked) return; T.asked = true; T.seq.fetch().then(function () { T.there = true; }); };
-    var all = function (k) { return function () { return there && turns[k].there; }; };
+    var turn = function () { if (!slab.asked) { slab.asked = true; slab.fetch(); } };
+    var all = function () { return there && slab.ready; };
     // (arm: it waits unseen over the scene before it, laid out the way its movement starts)
     var is = function (k, as) { return cells[k].classList.contains(as); }, arm = function () { if (!geo) return; if (is(0, 'is-over')) { if (geo.app) toCloud(0); } else if (is(1, 'is-over')) toAlbum(0); else if (is(2, 'is-over')) toLock(0); };
-    shot.cloud = { cell: cells[0], pin: A, steps: [], load: function () { got(); turn(0); }, size: function () { size(); if (is(1, 'is-now') || is(1, 'is-past')) restB(); arm(); },
+    shot.cloud = { cell: cells[0], pin: A, steps: [], load: function () { got(); turn(); }, size: function () { size(); if (is(1, 'is-now') || is(1, 'is-past')) restB(); arm(); },
       plain: function () { geo = null; seen = ''; screen.style.transform = ''; duo.classList.remove('is-live'); [artA, artB, hero, lockArt, stage, own, mac, tab].concat(wrap, side, saysA, saysB, saysC).forEach(function (e) { e.style.cssText = ''; }); app.classList.remove('is-handed'); roll.finish(); },
-      enter: function (over, no) { if (!geo.app) return no(); until(all(0), 4000, function () { cells[0].classList.add('is-on'); cells[1].classList.add('is-on'); play(IN, toCloud, over); }, no); },
+      enter: function (over, no) { if (!geo.app || slab.lost) return no(); until(all, 4000, function () { cells[0].classList.add('is-on'); cells[1].classList.add('is-on'); play(IN, toCloud, over); }, no); },
       arm: arm, first: function () { restA(); bare([stage]); app.classList.remove('is-handed'); cells[1].classList.remove('is-on'); }, last: restA };
     shot.album = { cell: cells[1], pin: B, steps: [], along: true,   // (along: it lies over the app's screen too, as the iPhone that moves is in it)
-      enter: function (over, no) { until(all(0), 4000, function () { cells[1].classList.add('is-on'); play(END, toAlbum, over); }, no); }, arm: arm, first: function () { if (geo) restB(); }, last: function () { if (geo) restB(); } };
-    shot.lock = { cell: cells[2], pin: C, steps: [], load: function () { turn(1); roll.load(); }, over: roll.isOver, arm: arm,
-      enter: function (over, no) { until(all(1), 4000, function () { cells[2].classList.add('is-on'); play(LAND, toLock, over); }, no); }, first: function () { roll.blank(); restC(); }, last: function () { restC(); roll.finish(); }, seen: function () { roll.play(function () { stacks.forEach(function (s) { s.foot(); }); }); } };
+      enter: function (over, no) { if (slab.lost) return no(); until(all, 4000, function () { cells[1].classList.add('is-on'); play(END, toAlbum, over); }, no); }, arm: arm, first: function () { if (geo) restB(); }, last: function () { if (geo) restB(); } };
+    shot.lock = { cell: cells[2], pin: C, steps: [], load: function () { roll.load(); }, over: roll.isOver, arm: arm,
+      enter: function (over, no) { if (slab.lost) return no(); until(all, 4000, function () { cells[2].classList.add('is-on'); play(LAND, toLock, over); }, no); }, first: function () { roll.blank(); restC(); }, last: function () { restC(); roll.finish(); }, seen: function () { roll.play(function () { stacks.forEach(function (s) { s.foot(); }); }); } };
   })();
 
   // ---------- the bar's jump links ----------
@@ -382,7 +383,7 @@
   // ---------- a frame sequence on a canvas ----------
   var HOST = 'https://www.colorprecision.com/cdn/shop/files/';
   function Seq(cv) {
-    var x = cv.getContext('2d'), n = +cv.getAttribute('data-n'), dir = cv.getAttribute('data-dir'), ext = cv.getAttribute('data-ext') || 'webp', frames = [], self = this;
+    var keys = cv.getAttribute('data-keys'), x = keys ? null : cv.getContext('2d'), n = +cv.getAttribute('data-n'), dir = cv.getAttribute('data-dir'), ext = cv.getAttribute('data-ext') || 'webp', frames = [], self = this;
     // Phones, and anyone who asked their browser to save data, get the lighter set: fewer and smaller pictures.
     var net = navigator.connection, light = cv.getAttribute('data-dir-s') && (winW() < 700 || (window.matchMedia('(pointer: coarse)').matches && winH() < 500) || (net && net.saveData));
     if (light) { dir = cv.getAttribute('data-dir-s'); n = +cv.getAttribute('data-n-s') || n; }
@@ -408,14 +409,14 @@
       if (self.loading) return self.loading;
       // The pictures come in bundles (tools/pack_pictures.py): every 16th first, then the ones between, so the movement plays from the start and gets finer as more arrive. In the first bundle or two
       // (need) are those it can start with (see able). They lie on the store's fast host; a bundle that fails is asked for once more, from this site.
-      var packs = (window.DVpacks || {})[dir] || [], first = move ? 8 : 16, done = 0, good = 0, need = 0, todo = packs.map(function (p, k) { for (var j = 1; j < p.length; j += 3) if ((p[j] - from) % first === 0 || (move && p[j] === n - 1)) need = k + 1; return k; }); frames = new Array(n);
+      var packs = (window.DVpacks || {})[dir] || [], first = move ? 8 : 16, done = 0, good = 0, need = 0, todo = packs.map(function (p, k) { for (var j = 1; j < p.length; j += 3) if (keys || (p[j] - from) % first === 0 || (move && p[j] === n - 1)) need = k + 1; return k; }); frames = new Array(n);
       return (self.loading = new Promise(function (ok) {
         self.ask = { cv: cv, todo: todo, need: need,
           // Each picture is taken out as soon as it has arrived; the bundle may still be on its way.
           get: function (k, signal, again) {
             var p = packs[k], j = 1, had = [], size = 0, all = [], mine = frames;
             var take = function () { for (; j < p.length && size >= p[j + 1] + p[j + 2]; j += 3) if (!mine[p[j]]) all.push(one(p[j], new Blob(had).slice(p[j + 1], p[j + 1] + p[j + 2], 'image/' + ext))); };
-            var one = function (i, b) { return open(b).then(function (img) { if (!img) return; if (mine !== frames || mine[i]) { if (img.close) img.close(); return; } mine[i] = img; self.here = ++good; if (self.onframe) self.onframe(); }); };
+            var one = function (i, b) { if (keys) { if (mine[i]) return; mine[i] = true; self.here = ++good; return self.onpic(i, b); } return open(b).then(function (img) { if (!img) return; if (mine !== frames || mine[i]) { if (img.close) img.close(); return; } mine[i] = img; self.here = ++good; if (self.onframe) self.onframe(); }); };
             return fetch((again ? '/assets/home/packs/' : HOST) + p[0], { signal: signal }).then(function (r) {
               if (!r.ok) throw 0; if (!r.body || !r.body.getReader) return r.blob().then(function (b) { had = [b]; size = b.size; take(); });
               var from = r.body.getReader(); return (function more() { return from.read().then(function (c) { if (c.done) return; had.push(c.value); size += c.value.length; take(); return more(); }); })();
@@ -458,6 +459,85 @@
         });
       };
     }
+  }
+
+  // ---------- an object drawn from a few sharp pictures of it ----------
+  // Its real shape is known (tools/solid.md), and where the camera stood for each picture. So each picture can be laid back on the shape, and the shape shown in any pose between two of them, the one fading
+  // into the other: even at every speed, as sharp as the pictures, and a tenth of the data of a frame for every moment (Owen, 1-2: the movements "need to play"; on a slow line the frames came too late for it).
+  // faces: triangles, seven numbers a corner (where it is, which way it faces, its kind). draw(list, f): [first corner, corners, pose now, pose of picture a, pose of b, a, b] for each part, from back to front; f: 0 all a, 1 all b.
+  function Solid(cv, faces) {
+    var gl = cv.getContext('webgl', { alpha: true, antialias: true, depth: true, powerPreference: 'high-performance' }), U, pics = {}, blobs = {}, turn = Promise.resolve(); if (!gl) return null;
+    var V = 'attribute vec3 p;attribute vec4 n;uniform mat4 T,A,B;varying vec3 a,b,q;varying vec4 m;void main(){vec4 P=vec4(p,1.);vec3 t=(T*P).xyz;a=(A*P).xyz;b=(B*P).xyz;q=p;m=n;gl_Position=vec4(2.*t.x-t.z,t.z-2.*t.y,1.2222*t.z-.6667,t.z);}';
+    var F = 'precision highp float;varying vec3 a,b,q;varying vec4 m;uniform sampler2D s,u;uniform vec4 ba,bb;uniform vec3 ea,eb;uniform float f;' +
+      'vec4 g(sampler2D t,vec3 h,vec4 b){vec2 c=(h.xy/h.z-b.xy)/b.zw;vec2 o=step(vec2(0.),c)*step(c,vec2(1.));return texture2D(t,c)*o.x*o.y;}' +
+      'float see(vec3 e){return smoothstep(0.,.12,dot(normalize(m.xyz),normalize(e-q)));}' +   // a picture counts for what faced its camera
+      'void main(){float x=(1.-f)*see(ea)+.0005*(1.-f),y=f*see(eb)+.0005*f;vec4 c=(g(s,a,ba)*x+g(u,b,bb)*y)/(x+y);if(c.a<.004)discard;gl_FragColor=c;}';
+    var start = function () {
+      var pr = gl.createProgram(); [[gl.VERTEX_SHADER, V], [gl.FRAGMENT_SHADER, F]].forEach(function (k) { var o = gl.createShader(k[0]); gl.shaderSource(o, k[1]); gl.compileShader(o); gl.attachShader(pr, o); });
+      gl.bindAttribLocation(pr, 0, 'p'); gl.bindAttribLocation(pr, 1, 'n'); gl.linkProgram(pr); gl.useProgram(pr); U = {}; ['T', 'A', 'B', 's', 'u', 'ba', 'bb', 'ea', 'eb', 'f'].forEach(function (n) { U[n] = gl.getUniformLocation(pr, n); }); gl.uniform1i(U.s, 0); gl.uniform1i(U.u, 1);
+      gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(faces), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.enableVertexAttribArray(1); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 28, 0); gl.vertexAttribPointer(1, 4, gl.FLOAT, false, 28, 12);
+      gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL);
+    };
+    // where the camera is, seen from the object
+    var eye = function (m) { var a = [m[0], m[1], m[2]], b = [m[4], m[5], m[6]], c = [m[8], m[9], m[10]], d = [-m[12], -m[13], -m[14]], x = function (p, q) { return [p[1] * q[2] - p[2] * q[1], p[2] * q[0] - p[0] * q[2], p[0] * q[1] - p[1] * q[0]]; }, o = function (p, q) { return p[0] * q[0] + p[1] * q[1] + p[2] * q[2]; }, D = o(a, x(b, c)); return [o(d, x(b, c)) / D, o(a, x(d, c)) / D, o(a, x(b, d)) / D]; };
+    // One picture a refresh goes to the graphics chip: several at once would hold up whatever moves meanwhile.
+    var put = function (i) { turn = turn.then(function () { return createImageBitmap(blobs[i], { premultiplyAlpha: 'premultiply' }); }).then(function (img) { return new Promise(function (ok) { requestAnimationFrame(function () {
+      var t = gl.createTexture(); gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, t); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img); img.close();
+      [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]].forEach(function (p) { gl.texParameteri(gl.TEXTURE_2D, p[0], p[1]); }); pics[i] = t; ok();
+    }); }); }).catch(function () {}); return turn; };
+    cv.addEventListener('webglcontextlost', function (e) { e.preventDefault(); pics = {}; });   // (phones take it away from pages that wait in the background)
+    cv.addEventListener('webglcontextrestored', function () { start(); Object.keys(blobs).forEach(put); });
+    start(); var box = cv.getAttribute('data-box').split(';').map(function (b) { return b.split(',').map(Number); });   // the pictures are cut to what is in them: left, top, width, height, each 0 to 1
+    return {
+      put: function (i, blob) { blobs[i] = blob; return put(i); },
+      has: function (i) { return !!pics[i]; },
+      size: function (w) { if (cv.width !== w) cv.width = cv.height = w; },
+      draw: function (list, f) {
+        gl.viewport(0, 0, cv.width, cv.height); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.uniform1f(U.f, f);
+        list.forEach(function (d) {
+          gl.uniformMatrix4fv(U.T, false, d[2]); gl.uniformMatrix4fv(U.A, false, d[3]); gl.uniformMatrix4fv(U.B, false, d[4]); gl.uniform3fv(U.ea, eye(d[3])); gl.uniform3fv(U.eb, eye(d[4])); gl.uniform4fv(U.ba, box[d[5]]); gl.uniform4fv(U.bb, box[d[6]]);
+          gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, pics[d[5]]); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, pics[d[6]]); gl.drawArrays(gl.TRIANGLES, d[0], d[1]);
+        });
+      }
+    };
+  }
+
+  // The iPhone: a slab with round corners and the camera's plateau on its back. All in its own height (16.334 cm); x to the right, y away from the camera, z up. The numbers were fitted to the renders.
+  // data-keys: the moments the pictures show, 0 to 1. way(v, k): how it stands at moment v (k: of which movement), in the words of tools/phones.py. way.of: which pictures belong to movement k.
+  function Phone(cv, way, of) {
+    var W = .2402, H = .5009, R = .0875, E = .002, FRONT = -.0321, BACK = .0143, LENS = [-.216, .216, .255, .472, .044], faces = [], cos = Math.cos, sin = Math.sin;
+    var tri = function (P, N) { P.forEach(function (p, i) { faces.push(p[0], p[1], p[2], N[i][0], N[i][1], N[i][2], 0); }); }, same = function (n) { return [n, n, n]; };
+    var line = function (inset) { var o = [], r = R - inset; [[1, 1, 0], [-1, 1, 1], [-1, -1, 2], [1, -1, 3]].forEach(function (c) { for (var i = 0; i <= 12; i++) { var t = (c[2] + i / 12) * Math.PI / 2; o.push([c[0] * (W - R) + r * cos(t), c[1] * (H - R) + r * sin(t), cos(t), sin(t)]); } }); return o; }, out = line(0), ins = line(E);
+    var band = function (L, M, y0, y1, n0, n1) { L.forEach(function (l, i) {
+      var j = (i + 1) % L.length, a = L[j], m = M[i], b = M[j], n = function (v, k) { return [v[2] * k[0], k[1], v[3] * k[0]]; };
+      tri([[l[0], y0, l[1]], [m[0], y1, m[1]], [a[0], y0, a[1]]], [n(l, n0), n(m, n1), n(a, n0)]); tri([[a[0], y0, a[1]], [m[0], y1, m[1]], [b[0], y1, b[1]]], [n(a, n0), n(m, n1), n(b, n1)]);
+    }); };
+    var cap = function (y, n) { ins.forEach(function (l, i) { var a = ins[(i + 1) % ins.length]; tri([[0, y, 0], [l[0], y, l[1]], [a[0], y, a[1]]], same([0, n, 0])); }); };
+    [[0, 2, 1, 2, 0, -1], [1, 2, 1, 3, 1, 0], [1, 3, 0, 3, 0, 1], [0, 3, 0, 2, -1, 0]].forEach(function (s) { var a = LENS[s[0]], b = LENS[s[1]], c = LENS[s[2]], d = LENS[s[3]], n = same([s[4], 0, s[5]]); tri([[a, BACK, b], [a, LENS[4], b], [c, BACK, d]], n); tri([[c, BACK, d], [a, LENS[4], b], [c, LENS[4], d]], n); });
+    cap(BACK, 1); band(out, ins, BACK - E, BACK, [1, 0], [.5, .86]); band(out, out, FRONT + E, BACK - E, [1, 0], [1, 0]); band(ins, out, FRONT, FRONT + E, [.5, -.86], [1, 0]); cap(FRONT, -1);
+    var solid = null, wide = 0, keys = cv.getAttribute('data-keys').split(',').map(Number), seq = new Seq(cv), self = this, left = keys.length;
+    // what takes a point of the iPhone into the square picture (and its depth)
+    var mul = function (A, B) { var o = []; for (var i = 0; i < 3; i++) for (var j = 0; j < 3; j++) o.push(A[i * 3] * B[j] + A[i * 3 + 1] * B[3 + j] + A[i * 3 + 2] * B[6 + j]); return o; };
+    var X = function (d) { d *= Math.PI / 180; return [1, 0, 0, 0, cos(d), -sin(d), 0, sin(d), cos(d)]; }, Y = function (d) { d *= Math.PI / 180; return [cos(d), 0, sin(d), 0, 1, 0, -sin(d), 0, cos(d)]; }, Z = function (d) { d *= Math.PI / 180; return [cos(d), -sin(d), 0, sin(d), cos(d), 0, 0, 0, 1]; };
+    var pose = function (p) {
+      var M = p.rise !== undefined ? mul(mul(Z(-35 * p.rise), X(-78 * p.rise)), Y(40 * p.rise)) : mul(mul(mul(Y(-p.roll), X(p.up)), Z(p.yaw)), X(-p.lean)), d = p.dist || 2.1, o = [];
+      for (var k = 0; k < 3; k++) o.push(.5 * M[3 + k] / d + M[k] / 1.24, .5 * M[3 + k] / d - M[6 + k] / 1.24, M[3 + k] / d, 0); return o.concat([.5, .5, 1, 1]);
+    };
+    this.ready = this.lost = false;
+    this.fetch = function () {
+      solid = Solid(cv, faces); if (!solid) { self.lost = true; return Promise.resolve(false); } if (wide) solid.size(wide);
+      seq.onpic = function (i, blob) { solid.put(i, blob).then(function () { if (!--left) { self.to(.5, 0); self.ready = true; if (self.onready) self.onready(); } }); };   // (drawn once unseen: the first time takes longest)
+      return seq.fetch();
+    };
+    this.size = function (w) { wide = Math.min(1600, Math.round(w)); if (solid) solid.size(wide); };
+    // the iPhone at moment v of movement k. False: its pictures are not there
+    this.to = function (v, k) {
+      var P = of ? of[k] : keys.map(function (_, i) { return i; }), i = 0; while (i < P.length - 2 && keys[P[i + 1]] <= v) i++;
+      var a = P[i], b = P[i + 1]; if (!solid || !solid.has(a) || !solid.has(b)) return false;
+      solid.draw([[0, faces.length / 7, pose(way(v, k)), pose(way(keys[a], k)), pose(way(keys[b], k)), a, b]], Math.max(0, Math.min(1, (v - keys[a]) / (keys[b] - keys[a])))); return true;
+    };
+    // where the corners of its display are then, in the picture, 0 to 1: left and right top, right and left bottom
+    this.corners = function (v, k) { var M = pose(way(v, k)); return [[-.2235, .486], [.2236, .486], [.2236, -.4837], [-.2235, -.4837]].map(function (c) { var t = function (n) { return M[n] * c[0] + M[4 + n] * -.0312 + M[8 + n] * c[1] + M[12 + n]; }, w = t(2); return [t(0) / w, t(1) / w]; }); };
   }
 
   // ---------- hero: the lens turns to face the camera (its front is in view all along, never its rear: Owen, 12-30), and faces it for as long as LENS is the one picked.
@@ -664,10 +744,9 @@
     var UNFOLD = 2000, DUR = 1650, LANDED = DUR + 350, SLOW = 1.3, fly = 0, rolled = false, loaded = false, drew = -1, popped = null, stop = null, ready = false, broken = false;   // SLOW: how much it slows down toward the end
     // The phone's way in is one movement: it rises, stands up, and swivels to face the page all at once, on one curve (pose), from the first picture to
     // the last (Owen 12-23: "It should all be swiveling and moving up at the same time"; before, it rose lying flat and only then stood up).
-    // LOW: how far below the middle of each picture the phone reaches. One picture per refresh of the screen: DUR is LOW.length - 1 refreshes at 60 a
-    // second, and the pictures have the same curve in them (tools/iphone.py: pose).
+    // LOW: how far below its middle the phone reaches, at 100 moments of the way.
     // The icon and the headline move on the same curve, so everything starts and stops together (Owen 12-23: "They should be synced up").
-    var stand = $('.dvh-app__stand', app), seq = new Seq(stand), LOW = stand.getAttribute('data-low').split(',').map(Number), HIGH = .5 - stand.getAttribute('data-box').split(',')[1] / 300;
+    var stand = $('.dvh-app__stand', app), slab = new Phone(stand, function (v) { return { rise: (1 - v) * (1 - v) }; }), LOW = stand.getAttribute('data-low').split(',').map(Number), HIGH = .0967;
     var pose = function (u) { return 1 - (1 - u) * (1 - u); };
     // iPhone and iPad Safari cut pinned things off in a straight line above the address bar: the rising phone fades into the page there instead
     var dusk = pin.appendChild(document.createElement('span')); dusk.className = 'dvh-app__dusk';
@@ -724,7 +803,7 @@
         g.phone = { l: (P.width - pw) / 2, t: from }; g.does = { l: 22, t: from + ph + under + 16, w: P.width - 44 }; top = y;
       }
       does.style.left = g.does.l + 'px'; does.style.top = g.does.t + 'px'; does.style.width = g.does.w + 'px';
-      phone.style.height = ph + 'px'; phone.style.left = g.phone.l + 'px'; phone.style.top = g.phone.t + 'px';
+      slab.size(ph / .8117 * Math.min(3, window.devicePixelRatio || 1)); drew = -1; phone.style.height = ph + 'px'; phone.style.left = g.phone.l + 'px'; phone.style.top = g.phone.t + 'px';
       note.style.left = g.phone.l + pw / 2 + 'px'; note.style.top = g.phone.t + ph + 12 + 'px';
       g.phone.w = pw; g.phone.h = ph; g.H = P.height; climb(g, wide); head.style.transformOrigin = (ink.l + ink.r) / 2 - h.l + 'px 0'; g.top = top; g.wide = wide; return g;
     };
@@ -744,9 +823,9 @@
       var mid = F.t + F.h / 2, y = mid + (F.from - mid) * lie, over = y + LOW[i] * all * k - geo.H + 14;   // over: how far the phone still reaches past the bottom of the screen
       var dx = (geo.W / 2 + all * k * .05 - F.l - F.w / 2) * (geo.wide ? .06 : 1) * lie + (up ? 0 : (.08 + .18 * s) * geo.W * lie);   // comes in from farther right on wide screens, and keeps to the right until the headline has moved out of its way: clear of its last letters
       phone.style.transform = s === 1 || !q ? 'none' : 'translate(' + v(dx) + 'px,' + v(y - mid) + 'px) scale(' + k.toFixed(4) + ')';
-      phone.classList.toggle('is-moving', s < 1); if (q && i !== drew) drew = seq.frame(i) && seq.ready ? i : -1;   // the last frame stays under the still picture: Safari showed the page through for a moment while it swapped them
+      phone.classList.toggle('is-moving', s < 1); if (q && u !== drew) drew = slab.to(u) ? u : -1;   // the last frame stays under the still picture: Safari showed the page through for a moment while it swapped them
       dusk.style.opacity = ios ? Math.max(0, Math.min(1, over / 50)).toFixed(3) : 0; phone.style.visibility = q > 0 || p > .6 ? 'visible' : 'hidden';   // already there, unseen, while the words are up: Safari unpacks the big pictures then, and the landing only has to show them
-      stand.style.visibility = q > 0 && (s < 1 || seq.has(LOW.length - 1)) ? '' : 'hidden';   // landed before the last picture came (slow connection): the tilted one standing in for it must not show behind the phone
+      stand.style.visibility = q > 0 && slab.ready ? '' : 'hidden';
       stand.style.opacity = fly >= LANDED ? .001 : '';   // the still one has been seen: from now on the last picture, with the camera on its display, must not show through along the edge of the next page
       [].forEach.call(screens, function (e, i) { e.classList.toggle('is-on', i === +rolled); });
       var n = fly >= DUR; if (n !== popped) { popped = n; phone.classList.toggle('is-lit', n); }   // the flash is down until the phone has landed, then pops up
@@ -776,7 +855,7 @@
         if (this.asked) return; this.asked = true;
         whenCalm(function () {
           [].forEach.call(phone.querySelectorAll('img'), function (i) { i.loading = 'eager'; });
-          seq.onframe = function () { if (seq.here > seq.n / 2) loaded = true; }; seq.fetch().then(function () { loaded = true; });
+          slab.onready = function () { loaded = true; }; slab.fetch().then(function (ok) { if (!ok) loaded = true; });
           small().then(function (got) { if (!got[1] || !got[2] || !got[3]) throw 0; pics = got.slice(1); data = got[0]; if (app.classList.contains('is-live')) { measured(); unfold(); } }).catch(function () { broken = true; plain(); stacks.forEach(function (s) { s.size(); }); });
         });
       } };

@@ -5,21 +5,22 @@ For two hours that day a window of light lay across every display, with a diagon
 A wide, soft one was tried next to none: it only turned the app's black into gray. `phones.py` can still make one (`"shine"` in `STUDIO`, and `shine.py` for the SOFTWARE picture); show it to Owen before it goes on the page.
 
 1. `blender -b phone_ready.blend --python tools/phones.py -- <full path of tools> jobs.json` saves each device as two layers (the body with its display see-through, and the display with a page on it), and the display's four corners in `quads.json`.
-2. `phones_save.py <that folder> assets/home still|turn|lturn|rise [first last]` makes the webp pictures and, for the two series, the boxes for `data-box` in `src/home.html`. `over()` is the body with a see-through display, `put()` the same with the page on it.
+2. `phones_save.py <that folder> assets/home still|moves` makes the webp pictures; `moves` prints the `data-box` of the two series for `src/home.html`. Then `pack_pictures.py`. `over()` is the body with a see-through display, `put()` the same with the page on it.
 
 | picture | pose (yaw, up, lean, roll, distance) | page on it |
 |---|---|---|
 | `phone-burgundy.webp` (`front`, over) | 0, 0, 0, 0, 2.1 | the app section's pages lie under it |
 | `phone-turned.webp` (`cloud`, over), `cloud-phone.webp` (put) | -27, 12, 4.7, -8, 11 | Cloud |
-| `turn2-*` (`turn00` to `turn39`, over) | from the first to the second in even steps | the page lies under it |
-| `turn3-*` (`lturn00` to `lturn39`, over) | from the front to the film lock's 27, 12, 4.7, 8, 11 in even steps | the page lies under it, and goes black for the film |
-| `phone10-*` (`rise00` to `rise99`, put) | `"rise"`: lying to standing | `app/camera.webp` |
+| `iphone-turn/` (`lturn00`, `turn13`, `turn26`, `turn39`, `lturn13`, `lturn26`, `lturn39`, over) | from the first to the second, and to the film lock's 27, 12, 4.7, 8, 11; `way()` in home.js has the pose at every moment | the page lies under it |
+| `iphone-rise/` (`rise00`, 10, 20, 32, 46, 62, 80, `rise99`, put) | `"rise"`: lying to standing | `app/camera.webp` |
 | `cloud-ipad.webp` (`pad`, put) | 27, 12, 4.7, 0, 7 | `editor/cloud-pad.webp` |
 | `live-left.webp` silver, `live-right.webp` glacier (put) | 28 and -28, distance 5 | `app/album-join.webp`, `app/album.webp` |
 | `lock-phone.webp` (`lock`, put), `lock-glass.webp` (over) | 27, 12, 4.7, 8, 11 | the camera with a film lock on (`load_film.py`) |
 
 - **When a page of the app changes, every picture with that page baked in is made again** (all marked "put"), and its `?v=` goes up.
-- `turn2`: `data-quads` has the corners of the display in each picture, and home.js lays the app's page on them (`lay`).
+- THE IPHONE'S MOVEMENTS ARE DRAWN FROM A FEW PICTURES (January 2; home.js: `Solid`, `Phone`). Before, every moment was a picture of its own: 7.2 MB, which a slow line brought too late, so the movements were skipped. Now 15 pictures, 0.5 MB, are laid back on a slab with the iPhone's real size, in WebGL, and any pose between two of them is drawn from both. Held against the true renders it is the same to the eye, also four times enlarged.
+  `way()` must give the pose the pictures were rendered with. The slab's numbers (`W`, `H`, `R`, `FRONT`, `BACK`, in iPhone heights) were fitted to the renders; a new iPhone model needs its own.
+  A browser without WebGL shows the scenes one under the other, without the movements.
 - The live album's three iPhones are one size (`SIDE` in home.js; the side ones were .88, and Owen: "should be more similar size").
 - The SOFTWARE picture at the top is its own scene, all three devices in one render: `software_pick.py`.
 - The film lock: the app's own drawing of a roll going in (`Resources/LoadFilm.tiff` in the app, 102 drawings), 15 a second, as in the app (it ran twice as fast, and Owen, January 2: "why does the film lock animation play so fast?"). `load_film.py` says how the camera page is made.
