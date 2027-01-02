@@ -61,11 +61,11 @@ html body input:not([type=checkbox]):not([type=radio]):not([type=submit]):not([t
 html body .btn-outline, html body .btn-underline { color: var(--dv-fg) !important; }
 
 /* section wrappers carry their own white (set by id): let the dark page show through */
-/* (opaque, never see-through: the footer sits behind the page and is uncovered at the end) */
 html body .shopify-section:not(#_), html body [id^="shopify-section-"]:not(#_) { background-color: var(--dv-bg) !important; }
 html body header:not(#_), html body .site-header:not(#_), html body .shopify-section-group-header-group:not(#_) { background-color: var(--dv-bg) !important; }
 html body [id*="__footer"]:not(#_), html body footer.site-footer:not(#_) { background-color: #0e0e0e !important; }
-html body .shopify-section-group-footer-group.is-waiting { opacity: 0; }   /* bar.js: until the page is nearly over */
+/* The footer comes after the page like anything else. The store's theme pins every section to the bottom of the window, so the footer came up over the last lens (Owen, 1-2: "this should not be possible"). */
+html body .shopify-section-group-footer-group:not(#_) { position: relative !important; bottom: auto !important; }
 html body .site-header__cart-indicator { background: var(--dv-fg) !important; color: #000 !important; }
 
 /* color circles: a light edge so the black one shows on the dark page, and the picked one gets a white ring */
