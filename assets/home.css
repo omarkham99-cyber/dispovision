@@ -278,6 +278,7 @@ html body .dvh .dvh-hero__say { width: min(25em, 100% - 44px); margin: clamp(72p
   html body .dvh .dvh-hero__btn { grid-column: 2; grid-row: 4; justify-self: center; margin: clamp(22px, 3.6vh, 36px) 0 0; }
   .dvh-hero__art canvas { width: min(100%, 640px, 100vh - var(--ln) - 60px); width: min(100%, 640px, 100svh - var(--ln) - 60px); }
 }
+.dvh img:not([src]) { visibility: hidden; }   /* still waiting for its turn: Safari draws a thin white square around such a picture */
 .dvh-seq { opacity: 0; transition: opacity .5s ease; }
 .dvh-seq.is-on { opacity: 1; }
 /* The lens at the top is there from the start: the turn's first picture stands in until the turn is loaded and plays on from it. */
@@ -321,7 +322,7 @@ html body .dvh .dvh-sw button[aria-pressed="true"] { box-shadow: inset 0 0 0 1px
 .dvh-in__pin { height: calc(100vh - var(--ln)); height: calc(100svh - var(--ln)); display: flex; flex-direction: column; align-items: center; justify-content: center; padding: clamp(12px, 3vh, 40px) 0; }   /* nothing is cut off here: the growing lens pushes the headline out at the top of the screen (home.js) */
 .dvh-in__art { position: relative; flex: none; width: min(94vw, 820px, 100vh - var(--ln) - 2 * var(--air) - 74px); width: min(94vw, 820px, 100svh - var(--ln) - 2 * var(--air) - 74px); aspect-ratio: 1; margin-top: clamp(0px, 1vh, 12px); }
 .dvh-in__art canvas, .dvh-in__rest { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }   /* the lens in pieces is a picture; its movement is drawn over it */
-.dvh-in__rest:not([src]), .dvh-in.is-drawn .dvh-in__rest, .dvh-in:not(.is-drawn) .dvh-in__move { opacity: 0; }
+.dvh-in.is-drawn .dvh-in__rest, .dvh-in:not(.is-drawn) .dvh-in__move { opacity: 0; }
 .dvh-in__art, .dvh-in__head { will-change: transform; }
 .dvh-in__pin { visibility: hidden; } .dvh-in__pin > * { visibility: visible; }   /* pinned too: the same Safari strip (see the bar) */
 html body .dvh .dvh-tag { position: absolute; transform: translate(-50%, 0); font-size: clamp(15px, 1.45vw, 18px); line-height: 1.25; font-weight: 500; color: var(--fg); white-space: nowrap; opacity: 0; transition: opacity .35s ease; pointer-events: none; }

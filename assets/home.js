@@ -673,17 +673,17 @@
       };
       var pinTop = function () { return parseFloat(getComputedStyle(pin).getPropertyValue('--ln')) || 0; };   // one bar's height below the top
       var paint = function () {
-        var apart = at > .95 * WIDE && opens; inSec.classList.toggle('is-apart', apart);   // the part names show with the open view, once its picture is there
-        grow(1 - at / WIDE); if (trio.able) trio.to(at); inSec.classList.toggle('is-drawn', trio.able);   // (the drawing takes the picture's place as soon as it can: put up as the movement began, it cost Safari its first frames)
+        var now = trio.able || trio.lost ? at : WIDE; inSec.classList.toggle('is-apart', now > .95 * WIDE && opens);   // the part names show with the open view, once its picture is there. Until the lens can be drawn, it stands there in pieces
+        grow(1 - now / WIDE); if (trio.able) trio.to(now); inSec.classList.toggle('is-drawn', trio.able);   // (the drawing takes the picture's place as soon as it can: put up as the movement began, it cost Safari its first frames)
       };
       var set = function (e) { if (stop) stop(); stop = null; at = WIDE * (1 - e); if (e && trio.lost) inRest.src = inCv.getAttribute('data-first'); paint(); };
-      trio.onready = trio.onback = function () { if (!stop) paint(); };
+      var join = function (over) { stop = play(JOIN, function (t) { t /= JOIN; at = WIDE * (1 - (t < .5 ? 2 * t * t : 1 - 2 * (1 - t) * (1 - t))); paint(); }, function () { stop = null; if (over) over(); }); };
+      trio.onback = function () { if (!stop) paint(); };
+      // On a very slow line its pictures can come after its swipe: if it is still on the screen, it comes together then.
+      trio.onready = function () { var r = art.getBoundingClientRect(); if (!at && r.bottom > winH() * .35 && r.top < winH() * .65) join(); else if (!stop) paint(); };
       shot.inside = { cell: inSec, pin: pin, first: function () { set(0); }, last: function () { set(1); }, size: function () { geo = null; paint(); }, plain: function () { set(1); },
-        // It sets off with what it can start with; on a fast line all of it is there by then.
-        steps: [function (over) { until(function () { return trio.able || trio.lost; }, 4000, function () {
-          if (!trio.able) { set(1); return over(); }
-          stop = play(JOIN, function (t) { t /= JOIN; at = WIDE * (1 - (t < .5 ? 2 * t * t : 1 - 2 * (1 - t) * (1 - t))); paint(); }, function () { stop = null; over(); });
-        }); }],
+        // It sets off with what it can start with; on a fast line all of it is there by then. The page waits four seconds for it, and then goes on.
+        steps: [function (over) { until(function () { return trio.able || trio.lost; }, 4000, function () { if (trio.able) return join(over); set(1); over(); }); }],
         load: function () { if (this.asked) return; this.asked = true; whenCalm(trio.fetch); } };
     }
   }
