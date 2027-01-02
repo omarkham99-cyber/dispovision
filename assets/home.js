@@ -5,6 +5,10 @@
   var $ = function (s, r) { return (r || document).querySelector(s); }, $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
   var load = function (src, soon) { return new Promise(function (ok) { var i = new Image(); if (soon) i.fetchPriority = 'high'; i.onload = function () { (i.decode ? i.decode() : Promise.resolve()).then(function () { ok(i); }, function () { ok(i); }); }; i.onerror = function () { ok(null); }; i.src = src; }); };
   var pad = function (n) { return (n < 10 ? '0' : '') + n; };
+  // The window's size as the page is laid out in it. Never window.innerWidth and innerHeight on their own: while someone zooms in with two fingers, Safari gives those of the part that is
+  // looked at (1204 x 886 became 573 x 421), the scenes fell back to plain sections, and the page stood somewhere else (Owen, 1-2: "then zoom in with the trackpad, the website loads the every photo page"). And no scene moves while someone is zoomed in: panning is not scrolling.
+  var zoomed = function () { return window.visualViewport && window.visualViewport.scale > 1.01; };
+  var winW = function () { return zoomed() ? document.documentElement.clientWidth : window.innerWidth; }, winH = function () { return zoomed() ? document.documentElement.clientHeight : window.innerHeight; };
 
   // ---------- never an old copy ----------
   // A tab left open, or a copy the browser kept, can show yesterday's page. This asks the server which version is live and loads it once if this one is older.
@@ -73,14 +77,14 @@
       hero.style.width = px(w); hero.style.marginLeft = px(-w / 2); hero.style.top = px((geo.at.w - w) / RATIO / 2);
     };
     var size = function () {
-      var now = window.innerWidth + ' ' + document.documentElement.clientHeight + ' ' + joined(); if (!duo.offsetWidth || now === was) return; was = now;
-      if (window.innerHeight < 480) return geo ? plain() : undefined;   // a phone on its side
+      var now = winW() + ' ' + document.documentElement.clientHeight + ' ' + joined(); if (!duo.offsetWidth || now === was) return; was = now;
+      if (winH() < 480) return geo ? plain() : undefined;   // a phone on its side
       duo.classList.add('is-live'); artB.style.height = ''; artA.style.width = '1px'; var H = A.offsetHeight; artA.style.width = '';   // H: the screen under the bar
-      var W = pin.offsetWidth, shape = artA.offsetWidth / artA.offsetHeight, high = Math.min(artA.offsetHeight, H - (wrap[0].offsetHeight - artA.offsetHeight) - air() - 34);
+      var W = pin.offsetWidth, shape = artA.offsetWidth / artA.offsetHeight, room = parseFloat(getComputedStyle(A, '::before').minHeight) || 0, high = Math.min(artA.offsetHeight, H - (wrap[0].offsetHeight - artA.offsetHeight) - 2 * room);   // room: free above the title, and as much under the button (home.css: --room)
       if (high < 150) return plain();
       artA.style.width = px(high * shape);
       // the middle phone: as high as the screen has room for. With no room for the button as well, that comes after it, and shows as the page goes on.
-      var words = wrap[1].offsetHeight - artB.offsetHeight, foot = last.offsetHeight + parseFloat(getComputedStyle(artB).marginBottom), tall = H - words - air() - 34; if (tall < 320) tall = H - words + foot - air() - 20;
+      var words = wrap[1].offsetHeight - artB.offsetHeight, foot = last.offsetHeight + parseFloat(getComputedStyle(artB).marginBottom), tall = H - words - 2 * room; if (tall < 320) tall = H - words + foot - room - 20;
       var c = Math.min(tall, 640) * RATIO, gap = Math.min(56, W * .035); if (c * (1 + 2 * SIDE) + 2 * gap > W - 24) c = Math.min(c, Math.max(W < 600 ? .355 * W : 0, (W - 24 - 2 * gap) / (1 + 2 * SIDE)));   // on a phone there is no room for three in a row: the two look out from behind the one in the middle
       c = Math.round(Math.max(c, 130)); var s = Math.round(c * SIDE);
       artB.style.height = px(c / RATIO);
@@ -124,7 +128,7 @@
     var shots = $$('img', duo), asked = false, here2 = false;
     var come = function () { if (!asked && shots.every(function (i) { return i.complete && i.naturalWidth; })) { asked = true; Promise.all(shots.map(function (i) { return i.decode ? i.decode().catch(function () {}) : 0; })).then(function () { here2 = true; }); } return here2 && turned; };
     var ready = function (y) { return y > over || phone.classList.contains('is-lit') && roll.classList.contains('is-on') && performance.now() - (phone.dvTurned || 0) > 1300 && come(); };
-    var tick = function () {
+    var tick = function () { if (zoomed()) return;
       if (!duo.offsetWidth) return hold(); size(); if (!geo) return hold();
       var r = duo.getBoundingClientRect(), y = bar() - r.top, p = (y - over) / geo.far;
       if (ios && r.top !== lastTop) { var down = lastTop === null || r.top < lastTop; lastTop = r.top; pin.classList.toggle('is-off', y - (r.height - pin.offsetHeight) > (down ? 1 : 4)); }
@@ -134,7 +138,7 @@
       if (over) { if (y < BACKA * over) wantA = false; else if (y >= GOA * over && !wantA) { if (a || ready(y)) wantA = true; else { clearTimeout(again); again = setTimeout(tick, 90); } } } else wantA = true;
       if (want) wantA = true;
       hold();
-      if (r.top > window.innerHeight || r.bottom < 0) { if (!still2()) { t = want ? END : 0; a = wantA ? IN : 0; draw(); } return; }   // out of sight: nothing to play
+      if (r.top > winH() || r.bottom < 0) { if (!still2()) { t = want ? END : 0; a = wantA ? IN : 0; draw(); } return; }   // out of sight: nothing to play
       if (running || still2()) return; running = true; var then = performance.now();
       requestAnimationFrame(function step(now) {
         var d = Math.max(0, Math.min(50, now - then)); then = now; if (!geo) { running = false; return; } if (a < IN) low = Math.min(0, bar() - duo.getBoundingClientRect().top);
@@ -187,7 +191,7 @@
       if (name === (root.getAttribute('data-open') || '')) return;
       if (e.hasUAVisualTransition || !phone.matches) open(name); else slide(name ? 'in' : 'out', name);   // (a swipe from the screen's edge has moved the page already)
     });
-    phone.addEventListener('change', function () { if (phone.matches && !root.hasAttribute('data-open') && (window.scrollY || document.body.scrollTop) > window.innerHeight / 2) root.setAttribute('data-open', root.getAttribute('data-on')); });   // a phone turned upright again while reading
+    phone.addEventListener('change', function () { if (phone.matches && !root.hasAttribute('data-open') && (window.scrollY || document.body.scrollTop) > winH() / 2) root.setAttribute('data-open', root.getAttribute('data-on')); });   // a phone turned upright again while reading
     // what each part opens with is fetched once the page is there, so it does not come in empty (a part that is out of the page loads nothing by itself)
     // On a computer and a tablet that is the editor's window. It goes ahead of the lens's many pictures, or a slow line showed an empty window.
     // (out: its place in the line while its part is out of the page. The visitor is still at the two: first. Gone down into the lens's part: after what is there.)
@@ -228,7 +232,7 @@
   // has moved on, pictures on their way to a part far off are called back.
   var line = (function () {
     var list = [], out = [], held = 0, wait = 0;
-    var far = function (q) { if (!q.cv.offsetWidth) return q.out ? q.out() : 99; var r = q.cv.getBoundingClientRect(), H = window.innerHeight; if (r.top > H || r.bottom < 0) return .3 + (r.top > H ? r.top - H : -2 * r.bottom) / H;
+    var far = function (q) { if (!q.cv.offsetWidth) return q.out ? q.out() : 99; var r = q.cv.getBoundingClientRect(), H = winH(); if (r.top > H || r.bottom < 0) return .3 + (r.top > H ? r.top - H : -2 * r.bottom) / H;
       return Math.max(0, .3 - .6 * (Math.min(r.bottom, H) - Math.max(r.top, 0)) / Math.min(r.height, H)); };   // in screens; 0: at least half of it is on the screen. An edge of it (the caps above the last lens) doesn't count as much
     var next = function () { var best = null, b = 1e9; list.forEach(function (q) { if (!q.todo.length) return; var s = far(q) + (q.got < q.need ? 0 : .5 + q.got / q.all); if (s < b) { b = s; best = q; } }); return best; };
     var send = function (q, i) {
@@ -267,7 +271,7 @@
   function Seq(cv) {
     var x = cv.getContext('2d'), n = +cv.getAttribute('data-n'), dir = cv.getAttribute('data-dir'), ext = cv.getAttribute('data-ext') || 'webp', frames = [], self = this;
     // Phones, and anyone who asked their browser to save data, get the lighter set: fewer and smaller pictures.
-    var net = navigator.connection, light = cv.getAttribute('data-dir-s') && (window.innerWidth < 700 || (window.matchMedia('(pointer: coarse)').matches && window.innerHeight < 500) || (net && net.saveData));
+    var net = navigator.connection, light = cv.getAttribute('data-dir-s') && (winW() < 700 || (window.matchMedia('(pointer: coarse)').matches && winH() < 500) || (net && net.saveData));
     if (light) { dir = cv.getAttribute('data-dir-s'); n = +cv.getAttribute('data-n-s') || n; }
     // Big screens with fine pixels (tablets, Retina laptops) get the sharp set (data-dir-x): each picture is as large as it is shown there.
     else if (cv.getAttribute('data-dir-x') && (window.devicePixelRatio || 1) >= 1.5) dir = cv.getAttribute('data-dir-x');
@@ -326,13 +330,13 @@
         var part = function (l, h) { return h === l ? 0 : Math.max(0, Math.min(1, (a - Y[l][0]) / (Y[h][0] - Y[l][0]))); }, f = part(i, i + 1), p0 = P[Y[i][1]], p1 = P[Y[i + 1][1]], t = p0.map(function (v, n) { return v + (p1[n] - v) * f; });   // the lens now
         var lo = i, hi = i + 1; while (lo && !frames[Y[lo][1]]) lo--; while (hi < Y.length - 1 && !frames[Y[hi][1]]) hi++; if (!frames[Y[hi][1]]) hi = lo; f = part(lo, hi);   // the nearest pictures that have arrived
         x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, S, S);
-        m.layers.forEach(function (L) {   // [depth, radius of its circle, the circle's own depth]
+        m.layers.forEach(function (L) {   // [depth, radius of its circle, the circle's own depth, 1: this one does not turn]. The glass doesn't: what shines in it is the light, which stands still while the lens goes around (turned along, it jumped back at every new picture: Owen, 1-2, "the reflection of the light in the lens looks stuttery")
           var b = axes(t, L[0]), n, g; x.save(); x.setTransform(1, 0, 0, 1, 0, 0); x.beginPath();
           for (n = 0; n < 90; n++) { g = spot(t, L[1] * Math.cos(n * Math.PI / 45), L[1] * Math.sin(n * Math.PI / 45), L[2] || L[0]); x.lineTo(S * g[0], S * g[1]); }
           x.clip();
           [[lo, 1], [hi, f]].forEach(function (w) {
             if (w[1] < .03) return;
-            var p = axes(P[Y[w[0]][1]], L[0]), r = m.side ? 0 : (a - Y[w[0]][0]) * Math.PI / 180, c = Math.cos(r), s = Math.sin(r), D = p[2] * p[5] - p[4] * p[3], ax = b[2] * c + b[4] * s, ay = b[3] * c + b[5] * s, bx = b[4] * c - b[2] * s, by = b[5] * c - b[3] * s;   // the two axes, turned on by r
+            var p = axes(P[Y[w[0]][1]], L[0]), r = m.side || L[3] ? 0 : (a - Y[w[0]][0]) * Math.PI / 180, c = Math.cos(r), s = Math.sin(r), D = p[2] * p[5] - p[4] * p[3], ax = b[2] * c + b[4] * s, ay = b[3] * c + b[5] * s, bx = b[4] * c - b[2] * s, by = b[5] * c - b[3] * s;   // the two axes, turned on by r
             var A = (ax * p[5] - bx * p[3]) / D, B = (ay * p[5] - by * p[3]) / D, C = (bx * p[2] - ax * p[4]) / D, E = (by * p[2] - ay * p[4]) / D;
             x.globalAlpha = w[1]; x.globalCompositeOperation = w[0] === lo ? 'source-over' : 'source-atop';   // the next picture only where the lens is: no gray edge
             x.setTransform(A, B, C, E, S * (b[0] - A * p[0] - C * p[1]), S * (b[1] - B * p[0] - E * p[1])); x.drawImage(frames[Y[w[0]][1]], 0, 0, S, S);
@@ -395,7 +399,7 @@
   var row = $('.dvh-row__track');
   if (row) whenCalm(function () {
     var imgs = $$('img', row), urls = imgs.map(function (i) { return i.getAttribute('data-src'); });
-    line.add({ cv: row, need: Math.ceil(window.innerWidth / (imgs[0].offsetWidth * .7 || 200)) + 2, todo: urls.filter(function (u, k) { return urls.indexOf(u) === k; }), get: picture, put: function (u, i) { if (i) imgs.forEach(function (e, k) { if (urls[k] === u) e.src = u; }); } });
+    line.add({ cv: row, need: Math.ceil(winW() / (imgs[0].offsetWidth * .7 || 200)) + 2, todo: urls.filter(function (u, k) { return urls.indexOf(u) === k; }), get: picture, put: function (u, i) { if (i) imgs.forEach(function (e, k) { if (urls[k] === u) e.src = u; }); } });
   });
 
   // ---------- inside: the lens starts in pieces and comes together as the page scrolls ("don't change the animation just extend and
@@ -503,10 +507,10 @@
     new IntersectionObserver(function (e) { seen = e[e.length - 1].isIntersecting; if (seen && !played && run && !run.on) { clearTimeout(late); late = setTimeout(over, 5000); go(); } }, { threshold: .55 }).observe(art);   // a slow line: after five seconds the last picture simply stands there
   };
   var film = $('.dvh-lock__film'), lockArt = $('.dvh-lock__art');
-  if (film) {   // the drawing lies on the display, which is turned: 30 drawings a second, twice as fast as in the app
+  if (film) {   // the drawing lies on the display, which is turned: 15 drawings a second, as in the app (it ran twice as fast, and Owen, 1-2: "why does the film lock animation play so fast?")
     var flat = function () { var w = lockArt.offsetWidth, c = film.getAttribute('data-quad').split(',').map(function (v) { return v * w; }); if (w) film.style.transform = lay([[c[0], c[1]], [c[2], c[3]], [c[4], c[5]], [c[6], c[7]]], film.offsetWidth, film.offsetHeight); };
     if (window.ResizeObserver) new ResizeObserver(flat).observe(lockArt); flat();
-    finale(film, lockArt, 3400, 'dvh-load', $('.dvh-lock'));
+    finale(film, lockArt, 6800, 'dvh-load', $('.dvh-lock'));
   }
 
   // ---------- the last scene of the lens part: the lens spins like a prize wheel through the colors, and comes to rest on black ----------
@@ -552,7 +556,7 @@
   //            until it is: a color that was marked with the old lens still standing there looked broken (Owen, 1-1). Never a small picture as a stand-in ----------
   $$('.dvh-stage').forEach(function (stage) {
     var img = $('.dvh-stage__img', stage), label = $('.dvh-stage__label', stage), links = $$('a', stage), buttons = $$('.dvh-sw button', stage), kept = {}, want = 0;
-    var w = Math.min(+stage.getAttribute('data-w'), window.innerWidth < 700 ? 900 : 1400), src = function (b) { return b.getAttribute('data-img') + '&width=' + w; };
+    var w = Math.min(+stage.getAttribute('data-w'), winW() < 700 ? 900 : 1400), src = function (b) { return b.getAttribute('data-img') + '&width=' + w; };
     buttons.forEach(function (b) {
       b.addEventListener('click', function () {
         buttons.forEach(function (o) { o.setAttribute('aria-pressed', o === b ? 'true' : 'false'); });
@@ -586,7 +590,7 @@
       var from = performance.now();
       (function next() { timer = setTimeout(function () { step(done + 1); if (done < steps.length) next(); else tick(); }, Math.max(0, WHEN[done] - (performance.now() - from))); })();
     };
-    var tick = function () {
+    var tick = function () { if (zoomed()) return;
       var r = ed.getBoundingClientRect(), room = r.height - pin.offsetHeight; if (room <= 0) return;
       var ln = parseFloat(getComputedStyle(pin).getPropertyValue('--ln')) || 0, y = ln - r.top, p = y / room, i = p < AT[0] ? 0 : p < AT[1] ? 1 : 2;
       if (done < 0 && i) end();   // opened below the small view
@@ -598,7 +602,7 @@
       if (ios && r.top !== lastTop) { var down = lastTop === null || r.top < lastTop; lastTop = r.top; pin.classList.toggle('is-off', y - room > (down ? 1 : 4)); }
     };
     window.addEventListener('touchstart', function () { swiped = true; }, { passive: true }); window.addEventListener('keydown', function () { swiped = true; });
-    window.addEventListener('wheel', function (e) { if (e.timeStamp - lastWheel > 220) swiped = true; lastWheel = e.timeStamp; }, { passive: true });   // a pause before it: a new turn of the wheel, not the last one running out
+    window.addEventListener('wheel', function (e) { if (e.ctrlKey) return; if (e.timeStamp - lastWheel > 220) swiped = true; lastWheel = e.timeStamp; }, { passive: true });   // a pause before it: a new turn of the wheel, not the last one running out
     document.addEventListener('scroll', tick, { passive: true, capture: true }); window.addEventListener('resize', tick); tick();
     new IntersectionObserver(function (e, io) { if (e[0].isIntersecting) { io.disconnect(); pics.concat(zoom).map(function (p) { return $('img', p); }).concat(steps).forEach(function (i) { i.loading = 'eager'; }); } }, { rootMargin: '150% 0px' }).observe(ed);
     new IntersectionObserver(function (e) { if (e[e.length - 1].isIntersecting) play(); }, { threshold: .7 }).observe(art);
@@ -662,7 +666,7 @@
       [art, words, head, say].forEach(function (e) { e.style.transform = ''; });
       var P = pin.getBoundingClientRect(), box = function (e) { var r = e.getBoundingClientRect(); return { l: r.left - P.left, t: r.top - P.top, w: r.width, h: r.height }; };
       var pics = head.querySelectorAll('img'), one = box(pics[0]), two = box(pics[pics.length - 1]), ink = { l: Math.min(one.l, two.l), r: Math.max(one.l + one.w, two.l + two.w) }, a = box(art), h = box(head), t = box(say);
-      var g = { dy: P.height / 2 - (a.t + a.h / 2), W: P.width }, wide = P.width >= 700 && window.innerWidth >= window.innerHeight, w = ink.r - ink.l, ph, pw, k, top, under = note.offsetHeight + 12;   // under: the small line below the phone, and the space over it
+      var g = { dy: P.height / 2 - (a.t + a.h / 2), W: P.width }, wide = P.width >= 700 && winW() >= winH(), w = ink.r - ink.l, ph, pw, k, top, under = note.offsetHeight + 12;   // under: the small line below the phone, and the space over it
       if (wide) {
         var room = Math.min(1180, P.width - 44), col = room / 2 - 24, dx = -room / 4;
         k = Math.min(1, col / w); var lost = h.h * (1 - k) / 2;
@@ -718,7 +722,7 @@
     // On a phone the window scrolls, and is simply switched off. On a computer <body> scrolls: Safari on a Mac went on pushing a switched-off page up
     // and down by up to 70 px, so there the section is fixed on the screen, and what is left of the scroll runs out behind it.
     var held = null, KEYS = { ' ': 1, PageDown: 1, PageUp: 1, ArrowDown: 1, ArrowUp: 1, Home: 1, End: 1 };
-    var quiet = function (e) { if (e.cancelable && (e.type !== 'keydown' || KEYS[e.key])) e.preventDefault(); };
+    var quiet = function (e) { if (e.ctrlKey && e.type === 'wheel') return; if (e.cancelable && (e.type !== 'keydown' || KEYS[e.key])) e.preventDefault(); };
     var jump = function (far) { if (Math.abs(held.box.scrollTop - held.y) > far) held.box.scrollTo({ top: held.y, behavior: 'instant' }); };
     var free = function () {
       if (!held) return; jump(0); pin.classList.remove('is-held'); held.box.style.removeProperty('overflow-y'); document.documentElement.classList.remove('dvh-held'); held = null;
@@ -764,7 +768,7 @@
       if (r.top === lastTop) return; lastTop = r.top;
       pin.classList.toggle('is-off', past > (down ? 1 : Math.max(4, ln + (geo ? geo.top : 0) - 78)));
     };
-    var tick = function () { if (!app.offsetHeight) return; if (ios) unpin(); paint(); };   // no height: out of the page while Lens is picked
+    var tick = function () { if (zoomed()) return; if (!app.offsetHeight) return; if (ios) unpin(); paint(); };   // no height: out of the page while Lens is picked
     document.addEventListener('scroll', tick, { passive: true, capture: true });
     window.addEventListener('resize', function () { if (!data || !app.offsetHeight) return; geo = null; size(); if (at >= 0) { drawn = -1; show(performance.now()); } tick(); });
     // The logo and the icon are four small files. They are fetched once the page is there, long before anyone gets here: on a slow line these screens stayed empty until they came.

@@ -5,8 +5,8 @@
 import json, math, sys
 TURNS, SECONDS, LEAN = 2, 4.4, 32   # SECONDS: from full speed to rest, over the two turns
 # The parts of the lens from back to front, in centimeters: how deep each lies behind the front, and the circle it is seen in (radius, and the circle's own depth when it is another): the side in
-# four slices (the grips reach 3.1), the front, the cone, the glass. Measured on the pictures with the renderer's own camera: the circles cover the lens exactly, at every angle.
-LAYERS = [[1.4, 3.03], [1.15, 3.12], [.8, 3.12], [.45, 3.12], [0, 3.03], [.5, 1.8, .2], [.3, .7, .3]]
+# four slices (the grips reach 3.1), the front, the cone, the glass's rim, and the glass (1: it doesn't turn, the light in it stands still; what is behind it is round). Measured on the pictures with the renderer's own camera: the circles cover the lens exactly, at every angle.
+LAYERS = [[1.4, 3.03], [1.15, 3.12], [.8, 3.12], [.45, 3.12], [0, 3.03], [.5, 1.8, .2], [.3, .7, .3], [.3, .6, .3, 1]]
 COLORS = ['ac0300', 'fec4dd', '0f5ea0', '5fccb7', '04af47', 'f0c940', 'b7561f', '1f1f1f']   # red, pink, blue, teal, green, yellow, burnt orange, black
 def gap(e): d = e * 360 * TURNS; rest = 360 * TURNS - d; return min(7.5, 1.5 + rest * 6 / 200)   # degrees to the next picture: close together at the end, where every step shows
 def angles():

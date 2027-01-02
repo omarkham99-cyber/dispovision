@@ -97,7 +97,8 @@ html body .dvh .dvh-ln__a:hover { opacity: .6; }
 @media (max-width: 374px) { .dvh-ln__cp { padding: 0 2px 0 6px; } .dvh-ln__cp img { height: 27px; } }   /* no more room than this beside About */
 /* A scene held on screen stands in the middle of it, but its title never comes closer to the bar than --air: the two springs, above and below. (home.js reads --air off the bar's ::after.) */
 .dvh-ln::after { content: ""; position: absolute; height: var(--air); visibility: hidden; }
-.dvh-ed__pin::before, .dvh-duo.is-live .dvh-cloud::before { content: ""; flex: 1 1 0; min-height: var(--air); } .dvh-ed__pin::after, .dvh-duo.is-live .dvh-cloud::after { content: ""; flex: 1 1 0; min-height: clamp(20px, 3.4vh, 34px); }
+.dvh { --room: calc(var(--air) * .82); }   /* --room: what a scene held on screen keeps free above its title, and just as much under its button (Owen, 1-2: "not centered in the page, so much headroom while the coming soon box has no foot room": it was --air above and 34 px below) */
+:is(.dvh-ed__pin, .dvh-duo.is-live .dvh-cloud)::before, :is(.dvh-ed__pin, .dvh-duo.is-live .dvh-cloud)::after { content: ""; flex: 1 1 0; min-height: var(--room); }
 @media (max-width: 359px) { .dvh-ln__in { gap: 11px; } html body .dvh .dvh-ln .dvh-btn--s { padding: 0 11px; } html body .dvh .dvh-ln__a { font-size: 15px; } html body .dvh .dvh-ln .dvh-btn--s img { height: 11.9px; } }
 
 /* ---- the button: a white block; its word is a picture in the logo's lettering (tools/headlines.py) ---- */
@@ -166,7 +167,7 @@ html body .dvh .dvh-what .dvh-big { width: min(25em, 100% - 44px); margin: clamp
 .dvh-ed__pin.is-off { position: absolute; top: auto; bottom: 0; left: 0; right: 0; }
 html body .dvh .dvh-ed .dvh-h { font-size: clamp(34px, min(5vw, 7.4vh), 66px); max-width: none; }
 html body .dvh .dvh-ed .dvh-say { margin: clamp(6px, 1.2vh, 14px) auto clamp(12px, 2.4vh, 26px); text-wrap: balance; }
-.dvh-ed__art { position: relative; width: min(100%, 1180px, (100vh - var(--ln) - var(--air) - 236px) * 1.6); width: min(100%, 1180px, (100svh - var(--ln) - var(--air) - 236px) * 1.6); min-width: min(100%, 420px); aspect-ratio: 1.6; margin-bottom: clamp(14px, 2.6vh, 28px); border-radius: .85% / 1.36%; box-shadow: 0 0 0 1px rgba(255, 255, 255, .16); overflow: hidden; }
+.dvh-ed__art { position: relative; width: min(100%, 1180px, (100vh - var(--ln) - 2 * var(--room) - 206px) * 1.6); width: min(100%, 1180px, (100svh - var(--ln) - 2 * var(--room) - 206px) * 1.6); min-width: min(100%, 420px); aspect-ratio: 1.6; margin-bottom: clamp(14px, 2.6vh, 28px); border-radius: .85% / 1.36%; box-shadow: 0 0 0 1px rgba(255, 255, 255, .16); overflow: hidden; }
 .dvh-ed__art picture { position: absolute; inset: 0; opacity: .001; transition: opacity .6s ease; }   /* unseen, but kept unpacked, so the next one is there at once */
 .dvh-ed__art picture.is-on { opacity: 1; }
 /* The edit in the small view: the part of the window that changes, one picture a step, switched at once as the editor does it (home.js) */
@@ -194,7 +195,7 @@ html body .dvh .dvh-cloud .dvh-say + .dvh-say { margin-top: clamp(6px, 1vw, 12px
 html body .dvh .dvh-cloud__mac { left: 7%; top: 0; width: 86%; }
 .dvh-cloud__pad { left: -1%; bottom: 0; width: 39%; aspect-ratio: .763; }
 .dvh-cloud__phone { right: 2%; bottom: 0; width: 16%; aspect-ratio: .4781; }   /* beside the iPad it is as large as a real one: .65 of its height */
-html body .dvh .dvh-cloud__pad img { position: absolute; left: -31.25%; top: -12%; width: 162.5%; height: 124%; max-width: none; }
+html body .dvh .dvh-cloud__pad img { position: absolute; left: -31.25%; top: -12%; width: 162.5%; height: 124%; max-width: none; rotate: -4deg; }   /* rotate: a bit further counterclockwise than it was drawn (Owen, 1-2) */
 @media not all and (min-width: 700px) and (min-aspect-ratio: 1/1) {   /* upright screens: the tablet and the phone are larger, so their cloud marks can be seen */
   .dvh-cloud__art { aspect-ratio: 1.12; }
   html body .dvh .dvh-cloud__mac { left: 0; width: 100%; }
