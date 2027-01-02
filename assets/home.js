@@ -42,13 +42,17 @@
   // A scene: { cell, pin, steps: [function (over)], enter: function (over, no), arm, first, last, seen, busy, load, size, plain, over }. steps: its own movements, one a swipe. enter: the movement that brings it in place of the one before (without it, it
   // simply comes up as the page scrolls). first, last: how it looks before and after all of them. seen: it has come on the screen (what plays by itself starts). busy: that is still playing. over: what comes after the scenes may come.
   var play = function (ms, draw, over) {   // draw(how many milliseconds have played), once per refresh. Returns what stops it
-    var t = 0, then = performance.now(), off = false;
+    var t = 0, then = performance.now(), off = false, end = function () { if (!off) { off = true; moving--; more(); } }; moving++;
     requestAnimationFrame(function step(now) {
       if (off) return; var d = Math.max(0, Math.min(50, now - then)); then = now; if (d > 12) d = Math.round(d * .06) / .06;   // whole refreshes: the browser's clock is a little uneven, and that would show a picture twice
-      t = Math.min(ms, t + d); draw(t, now); if (t < ms) requestAnimationFrame(step); else if (over) over();
+      t = Math.min(ms, t + d); draw(t, now); if (t < ms) return requestAnimationFrame(step); end(); if (over) over();
     });
-    return function () { off = true; };
+    return end;
   };
+  // Pictures are unpacked, and handed to the graphics chip, while no movement plays, and three at a time: the 36 of the last lens came in just as the lens in pieces began to move, and Safari dropped its first frames for them.
+  var moving = 0, packed = [], hands = 0;
+  var unpack = function (f) { return new Promise(function (ok, no) { packed.push([f, ok, no]); more(); }); };
+  var more = function () { while (!moving && hands < 3 && packed.length) (function (p) { hands++; p[0]().then(p[1], p[2]).then(function () { hands--; more(); }); })(packed.shift()); };
   var until = function (there, most, yes, no) { var from = performance.now(); (function look() { if (there()) return yes(); if (performance.now() - from > most) return (no || yes)(); setTimeout(look, 60); })(); };
   var stacks = [], touchy = window.matchMedia('(pointer: coarse)').matches, KEYS = { ' ': 1, PageDown: 1, PageUp: 1, ArrowDown: 1, ArrowUp: 1, Home: 1, End: 1 };
   // What a swipe is: from the first finger on the trackpad to the end of its momentum, one turn of a wheel, one touch, one key. A new one starts after a pause, the other way, or where the momentum had died down and grows again.
@@ -389,7 +393,7 @@
     if (light) { dir = cv.getAttribute('data-dir-s'); n = +cv.getAttribute('data-n-s') || n; }
     // Big screens with fine pixels (tablets, Retina laptops) get the sharp set (data-dir-x): each picture is as large as it is shown there.
     else if (cv.getAttribute('data-dir-x') && (window.devicePixelRatio || 1) >= 1.5) dir = cv.getAttribute('data-dir-x');
-    this.light = !!light;
+    this.light = !!light; this.dir = dir;
     // The canvas holds as many pixels as the picture is shown at on a sharp screen (data-px; the lighter set has its own, data-px-s).
     var px = +cv.getAttribute(light ? 'data-px-s' : 'data-px'); if (px) cv.width = cv.height = px;
     var soft = +cv.getAttribute('data-soft') || 0;   // the pictures before this one pass too fast to need the large size
@@ -400,7 +404,7 @@
     // kept that way: unpacking one at the moment it is shown makes a movement that plays by itself stutter.
     var box = cv.getAttribute('data-box'); box = box && box.split(';').map(function (b) { return b.split(',').map(Number); });
     var move = cv.getAttribute('data-move'), flat = (box || move) && window.createImageBitmap;
-    var open = function (b) { return (flat ? createImageBitmap(b) : load(URL.createObjectURL(b))).catch(function () { return null; }); };
+    var open = function (b) { return (flat ? unpack(function () { return createImageBitmap(b); }) : load(URL.createObjectURL(b))).catch(function () { return null; }); };
     // While the pictures are still arriving, the nearest one that has arrived stands in.
     this.frame = function (i) { i = Math.max(0, Math.min(n - 1, i)); for (var d = 0, f, j; d < n; d++) { j = frames[i - d] ? i - d : i + d; f = frames[j]; if (f) { self.draw(f, box && box[j]); return true; } } return false; };
     this.has = function (i) { return !!frames[i]; };
@@ -409,7 +413,7 @@
       if (self.loading) return self.loading;
       // The pictures come in bundles (tools/pack_pictures.py): every 16th first, then the ones between, so the movement plays from the start and gets finer as more arrive. In the first bundle or two
       // (need) are those it can start with (see able). They lie on the store's fast host; a bundle that fails is asked for once more, from this site.
-      var packs = (window.DVpacks || {})[dir] || [], first = move ? 8 : 16, done = 0, good = 0, need = 0, todo = packs.map(function (p, k) { for (var j = 1; j < p.length; j += 3) if (keys || (p[j] - from) % first === 0 || (move && p[j] === n - 1)) need = k + 1; return k; }); frames = new Array(n);
+      var packs = (window.DVpacks || {})[dir] || [], first = move ? 8 : 16, done = 0, good = 0, need = 0, few = keys && ((window.DVpacks || {})[keys] || {}).need || n, sum = 0, todo = packs.map(function (p, k) { for (var j = 1; j < p.length; j += 3) if (keys ? sum++ < few : (p[j] - from) % first === 0 || (move && p[j] === n - 1)) need = k + 1; return k; }); frames = new Array(n);
       return (self.loading = new Promise(function (ok) {
         self.ask = { cv: cv, todo: todo, need: need,
           // Each picture is taken out as soon as it has arrived; the bundle may still be on its way.
@@ -462,15 +466,17 @@
   }
 
   // ---------- an object drawn from a few sharp pictures of it ----------
-  // Its real shape is known (tools/solid.md), and where the camera stood for each picture. So each picture can be laid back on the shape, and the shape shown in any pose between two of them, the one fading
+  // Its real shape is known (tools/lens-parts.md), and where the camera stood for each picture. So each picture can be laid back on the shape, and the shape shown in any pose between two of them, the one fading
   // into the other: even at every speed, as sharp as the pictures, and a tenth of the data of a frame for every moment (Owen, 1-2: the movements "need to play"; on a slow line the frames came too late for it).
   // faces: triangles, seven numbers a corner (where it is, which way it faces, its kind). draw(list, f): [first corner, corners, pose now, pose of picture a, pose of b, a, b] for each part, from back to front; f: 0 all a, 1 all b.
-  function Solid(cv, faces) {
+  function Solid(cv, faces, box) {
     var gl = cv.getContext('webgl', { alpha: true, antialias: true, depth: true, powerPreference: 'high-performance' }), U, pics = {}, blobs = {}, turn = Promise.resolve(); if (!gl) return null;
     var V = 'attribute vec3 p;attribute vec4 n;uniform mat4 T,A,B;varying vec3 a,b,q;varying vec4 m;void main(){vec4 P=vec4(p,1.);vec3 t=(T*P).xyz;a=(A*P).xyz;b=(B*P).xyz;q=p;m=n;gl_Position=vec4(2.*t.x-t.z,t.z-2.*t.y,1.2222*t.z-.6667,t.z);}';
     var F = 'precision highp float;varying vec3 a,b,q;varying vec4 m;uniform sampler2D s,u;uniform vec4 ba,bb;uniform vec3 ea,eb;uniform float f;' +
       'vec4 g(sampler2D t,vec3 h,vec4 b){vec2 c=(h.xy/h.z-b.xy)/b.zw;vec2 o=step(vec2(0.),c)*step(c,vec2(1.));return texture2D(t,c)*o.x*o.y;}' +
-      'float see(vec3 e){return smoothstep(0.,.12,dot(normalize(m.xyz),normalize(e-q)));}' +   // a picture counts for what faced its camera
+      // A picture counts for what its camera saw: kind 0: what faced it. The rest lies inside the lens (see Apart). 1: seen through the front of the hole. 2: and through its narrowest place. 3: through the insert's front.
+      'float thru(vec3 e,float z,float r){vec3 d=e-q;vec2 c=q.xy+d.xy*((z-q.z)/d.z);return 1.-smoothstep(r-.03,r+.01,length(c));}' +
+      'float see(vec3 e){if(m.w<.5)return smoothstep(0.,.12,dot(normalize(m.xyz),normalize(e-q)));if(m.w<1.5)return thru(e,0.,1.93);if(m.w<2.5)return thru(e,0.,1.93)*thru(e,.67,1.312);return thru(e,.225,.63);}' +
       'void main(){float x=(1.-f)*see(ea)+.0005*(1.-f),y=f*see(eb)+.0005*f;vec4 c=(g(s,a,ba)*x+g(u,b,bb)*y)/(x+y);if(c.a<.004)discard;gl_FragColor=c;}';
     var start = function () {
       var pr = gl.createProgram(); [[gl.VERTEX_SHADER, V], [gl.FRAGMENT_SHADER, F]].forEach(function (k) { var o = gl.createShader(k[0]); gl.shaderSource(o, k[1]); gl.compileShader(o); gl.attachShader(pr, o); });
@@ -481,25 +487,26 @@
     // where the camera is, seen from the object
     var eye = function (m) { var a = [m[0], m[1], m[2]], b = [m[4], m[5], m[6]], c = [m[8], m[9], m[10]], d = [-m[12], -m[13], -m[14]], x = function (p, q) { return [p[1] * q[2] - p[2] * q[1], p[2] * q[0] - p[0] * q[2], p[0] * q[1] - p[1] * q[0]]; }, o = function (p, q) { return p[0] * q[0] + p[1] * q[1] + p[2] * q[2]; }, D = o(a, x(b, c)); return [o(d, x(b, c)) / D, o(a, x(d, c)) / D, o(a, x(b, d)) / D]; };
     // One picture a refresh goes to the graphics chip: several at once would hold up whatever moves meanwhile.
-    var put = function (i) { turn = turn.then(function () { return createImageBitmap(blobs[i], { premultiplyAlpha: 'premultiply' }); }).then(function (img) { return new Promise(function (ok) { requestAnimationFrame(function () {
+    var put = function (i) { turn = turn.then(function () { return unpack(function () { return createImageBitmap(blobs[i], { premultiplyAlpha: 'premultiply' }).then(function (img) { return new Promise(function (ok) { requestAnimationFrame(function () {
       var t = gl.createTexture(); gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, t); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img); img.close();
       [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]].forEach(function (p) { gl.texParameteri(gl.TEXTURE_2D, p[0], p[1]); }); pics[i] = t; ok();
-    }); }); }).catch(function () {}); return turn; };
+    }); }); }); }); }).catch(function () {}); return turn; };
     cv.addEventListener('webglcontextlost', function (e) { e.preventDefault(); pics = {}; });   // (phones take it away from pages that wait in the background)
-    cv.addEventListener('webglcontextrestored', function () { start(); Object.keys(blobs).forEach(put); });
-    start(); var box = cv.getAttribute('data-box').split(';').map(function (b) { return b.split(',').map(Number); });   // the pictures are cut to what is in them: left, top, width, height, each 0 to 1
-    return {
+    cv.addEventListener('webglcontextrestored', function () { start(); Promise.all(Object.keys(blobs).map(put)).then(function () { if (me.onback) me.onback(); }); });
+    start(); box = box || cv.getAttribute('data-box').split(';').map(function (b) { return b.split(',').map(Number); });   // the pictures are cut to what is in them: left, top, width, height, each 0 to 1
+    var me = {
       put: function (i, blob) { blobs[i] = blob; return put(i); },
       has: function (i) { return !!pics[i]; },
       size: function (w) { if (cv.width !== w) cv.width = cv.height = w; },
-      draw: function (list, f) {
-        gl.viewport(0, 0, cv.width, cv.height); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.uniform1f(U.f, f);
+      draw: function (list) {   // each: first corner, corners, how it lies now and lay in pictures a and b, a, b, how much of b
+        gl.viewport(0, 0, cv.width, cv.height); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
         list.forEach(function (d) {
-          gl.uniformMatrix4fv(U.T, false, d[2]); gl.uniformMatrix4fv(U.A, false, d[3]); gl.uniformMatrix4fv(U.B, false, d[4]); gl.uniform3fv(U.ea, eye(d[3])); gl.uniform3fv(U.eb, eye(d[4])); gl.uniform4fv(U.ba, box[d[5]]); gl.uniform4fv(U.bb, box[d[6]]);
+          gl.uniform1f(U.f, d[7]); gl.uniformMatrix4fv(U.T, false, d[2]); gl.uniformMatrix4fv(U.A, false, d[3]); gl.uniformMatrix4fv(U.B, false, d[4]); gl.uniform3fv(U.ea, eye(d[3])); gl.uniform3fv(U.eb, eye(d[4])); gl.uniform4fv(U.ba, box[d[5]]); gl.uniform4fv(U.bb, box[d[6]]);
           gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, pics[d[5]]); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, pics[d[6]]); gl.drawArrays(gl.TRIANGLES, d[0], d[1]);
         });
       }
     };
+    return me;
   }
 
   // The iPhone: a slab with round corners and the camera's plateau on its back. All in its own height (16.334 cm); x to the right, y away from the camera, z up. The numbers were fitted to the renders.
@@ -534,10 +541,46 @@
     this.to = function (v, k) {
       var P = of ? of[k] : keys.map(function (_, i) { return i; }), i = 0; while (i < P.length - 2 && keys[P[i + 1]] <= v) i++;
       var a = P[i], b = P[i + 1]; if (!solid || !solid.has(a) || !solid.has(b)) return false;
-      solid.draw([[0, faces.length / 7, pose(way(v, k)), pose(way(keys[a], k)), pose(way(keys[b], k)), a, b]], Math.max(0, Math.min(1, (v - keys[a]) / (keys[b] - keys[a])))); return true;
+      solid.draw([[0, faces.length / 7, pose(way(v, k)), pose(way(keys[a], k)), pose(way(keys[b], k)), a, b, Math.max(0, Math.min(1, (v - keys[a]) / (keys[b] - keys[a])))]]); return true;
     };
     // where the corners of its display are then, in the picture, 0 to 1: left and right top, right and left bottom
     this.corners = function (v, k) { var M = pose(way(v, k)); return [[-.2235, .486], [.2236, .486], [.2236, -.4837], [-.2235, -.4837]].map(function (c) { var t = function (n) { return M[n] * c[0] + M[4 + n] * -.0312 + M[8 + n] * c[1] + M[12 + n]; }, w = t(2); return [t(0) / w, t(1) / w]; }); };
+  }
+
+  // The lens, whole or in its three parts. What is in assets/home/lens-parts.json (tools/lens_parts.py makes it; it comes in the page): keys: for each part (housing, insert, glass) the moments its pictures show, 0 whole to 95 apart;
+  // rows, at: how the camera stands at some moments, and how far along the axis each part has slid; box: where each picture lies; need: with this many of them (the first to come) it can start.
+  function Apart(cv) {
+    // The parts as simple round shapes, in cm, from the back to the front: [part, [kind (see Solid), z, r, z, r] ...], z from the front of the housing back, r from the axis.
+    var SHAPES = [
+      [0, [2, 1.94, 2, .82, 2], [2, .82, 2, .815, 1.875], [2, .815, 1.875, .73, 1.875]],
+      [1, [0, .85, 1.86, .71, 1.86], [0, .71, 1.86, .7, 1.335], [0, .7, 1.335, .57, 1.208], [0, .57, 1.208, .45, 1.094], [0, .45, 1.094, .35, .96], [0, .35, .96, .29, .866], [0, .29, .866, .225, .725], [0, .225, .725, .224, .611], [3, .355, .612, .226, .612], [3, .355, .612, .355, 0]],
+      [2, [0, .35, .612, .23, .612], [0, .23, .612, .2, .47], [0, .2, .47, .16, .3], [0, .16, .3, .145, 0]],
+      [0, [1, .67, 1.312, .01, 1.932], [0, 1.45, 3.02, 1.12, 3.02], [0, 1.12, 3.02, 1.04, 3.1], [0, 1.04, 3.1, .4, 3.1], [0, .4, 3.1, .3, 3.02], [0, .3, 3.02, .03, 3.01], [0, .03, 3.01, 0, 2.985], [0, 0, 2.985, 0, 1.932]]];
+    var D = (window.DVpacks || {})[cv.getAttribute('data-keys')], seq = new Seq(cv), self = this, solid = null, faces = [], from = [0, D.keys[0].length, D.keys[0].length + D.keys[1].length];
+    var parts = SHAPES.map(function (S) {
+      var first = faces.length / 7;
+      S.slice(1).forEach(function (w) {
+        var dz = w[3] - w[1], dr = w[4] - w[2], l = Math.hypot(dz, dr), nz = dr / l, nr = -dz / l;   // which way it faces: out of the part
+        for (var i = 0; i < 128; i++) [[0, i], [1, i], [0, i + 1], [0, i + 1], [1, i], [1, i + 1]].forEach(function (e) { var t = e[1] * Math.PI / 64, c = Math.cos(t), s = Math.sin(t), r = e[0] ? w[4] : w[2]; faces.push(r * c, r * s, e[0] ? w[3] : w[1], nr * c, nr * s, nz, w[0]); });
+      });
+      return [S[0], first, faces.length / 7 - first];
+    });
+    var at = function (f) { var R = D.rows, i = 0; while (i < R.length - 2 && R[i + 1] <= f) i++; var t = Math.max(0, Math.min(1, (f - R[i]) / (R[i + 1] - R[i]))); return D.at[i].map(function (v, k) { return v + (D.at[i + 1][k] - v) * t; }); };
+    var pose = function (v, p) { var z = [v[8], v[9], v[10]], d = v[11 + p]; return [v[2], v[3], v[4], 0, v[5], v[6], v[7], 0, z[0], z[1], z[2], 0, v[0] - d * z[0], v[1] - d * z[1], 1 - d * z[2], 1]; };
+    this.able = this.lost = false; var wide = 0;
+    var put = function (i, blob) { solid.put(i, blob).then(function () { if (!self.able && D.order.slice(0, D.need).every(solid.has)) { self.to(95); self.able = true; if (self.onready) self.onready(); } }); };   // (drawn once unseen: the first time takes longest)
+    this.fetch = function () {
+      solid = Solid(cv, faces, D.box[seq.dir]); if (!solid) { self.lost = true; return Promise.resolve(false); } if (wide) solid.size(wide); solid.onback = function () { if (self.onback) self.onback(); };
+      seq.onpic = put; return seq.fetch();
+    };
+    this.size = function (w) { wide = Math.min(1800, Math.round(w)); if (solid) solid.size(wide); };
+    // the lens at moment f: each part from its two nearest pictures that are there
+    this.to = function (f) {
+      var now = at(f), pick = D.keys.map(function (K, p) { var a = -1, b = -1; K.forEach(function (k, i) { if (solid.has(from[p] + i)) { if (k <= f || a < 0) a = i; if (k >= f && b < 0) b = i; } }); return [a, b < 0 ? a : b]; });
+      solid.draw(parts.map(function (d) {
+        var p = d[0], K = D.keys[p], a = pick[p][0], b = pick[p][1]; return [d[1], d[2], pose(now, p), pose(at(K[a]), p), pose(at(K[b]), p), from[p] + a, from[p] + b, a === b ? 0 : Math.max(0, Math.min(1, (f - K[a]) / (K[b] - K[a])))];
+      }));
+    };
   }
 
   // ---------- hero: the lens turns to face the camera (its front is in view all along, never its rear: Owen, 12-30), and faces it for as long as LENS is the one picked.
@@ -596,20 +639,15 @@
   });
 
   // ---------- inside: the lens starts in pieces, and a swipe brings it together ("don't change the animation just extend and
-  //            reverse it"). The frames are numbered whole lens first, so it runs through them from the last to the first. ----------
+  //            reverse it"). It is drawn anew at every refresh from a few pictures of its three parts (Apart); as 96 whole pictures it was 11 MB, and jumped on a slow line
+  //            (Owen, 1-2: "really jumpy"). Until it can be drawn it is a picture (.dvh-in__rest). The moments count from the whole lens, so it runs through them from the last to the first. ----------
   var inCv = $('#dvh-in-seq'), inSec = $('.dvh-in');
   if (inCv && inSec) {
-    var parts = new Seq(inCv), first = null, last = null, shown = -1;
-    if (still) { parts.still('data-rest'); inSec.classList.add('is-apart'); }
+    var inRest = $('.dvh-in__rest', inSec);
+    if (still) { inRest.src = inCv.getAttribute('data-rest'); inSec.classList.add('is-apart'); }
     else {
-      whenCalm(function () {
-        // first the lens in pieces, which it opens with; the whole one (the largest, for the end) once its movement is half there
-        line.add({ cv: inCv, need: 1, todo: ['data-rest', 'data-first'], get: function (a, signal) { return picture(inCv.getAttribute(a), signal).then(function (i) { return i && i.decode ? i.decode().then(function () { return i; }, function () { return i; }) : i; }); },
-          put: function (a, img) {
-            if (a === 'data-first') { first = img; if (shown <= 0) { shown = -1; show(Math.round(at)); } }
-            else { last = img; if (shown === parts.n - 1) { shown = -1; show(parts.n - 1); } paint(); }
-          } });
-      });
+      whenCalm(function () { line.add({ cv: inCv, need: 1, todo: ['data-rest'], get: function (a, signal) { return picture(inCv.getAttribute(a), signal); }, put: function (a, img) { if (img) { inRest.onload = function () { opens = true; paint(); }; inRest.src = img.src; } } }); });
+      var trio = new Apart(inCv), opens = false, WIDE = 95, at = WIDE, JOIN = 2300, stop = null;   // at: the moment it stands at; JOIN: milliseconds the movement takes
       var pin = $('.dvh-in__pin', inSec), art = $('.dvh-in__art', inSec), head = $('.dvh-in__head', inSec), spec = $('.dvh-in__spec', inSec), geo = null, ios = window.CSS && CSS.supports && CSS.supports('-webkit-touch-callout', 'none');
       // As the lens comes together it grows to fill the screen and pushes the headline out at the top ("As this grows, the text should be pushed out").
       var grow = function (e) {
@@ -622,6 +660,7 @@
           // The lens reaches .451 of its picture's side below the middle, and .448 above it.
           var s = Math.max(A, Math.min(pin.clientWidth * .96, (H + ln) * .85, 760)) / A, th = spec.offsetHeight, gap = Math.max(14, Math.min(40, H * .04)), low, mid;
           for (;; s *= .98) { low = A * s * .451; mid = (H + A * s * .448 - low - gap - th) / 2; if (s <= 1 || mid - A * s * .448 >= 6) break; }
+          trio.size(A * s * Math.max(2, window.devicePixelRatio || 1));   // (at least twice: smaller than its pictures, its ridges shimmered)
           geo = { s: s, mid: mid, dy: mid - (t0 + A / 2), up: t0 + ln + 12, head: head.offsetTop + ln, spec: mid + low + gap };
         }
         var f = Math.max(0, Math.min(1, (e - .62) / .24)); f = f * f * (3 - 2 * f);   // the line comes in while the insert slides into the housing
@@ -633,19 +672,19 @@
         if (ios) head.style.opacity = Math.max(0, Math.min(1, (geo.head - geo.up * e - 6) / 44)).toFixed(3);
       };
       var pinTop = function () { return parseFloat(getComputedStyle(pin).getPropertyValue('--ln')) || 0; };   // one bar's height below the top
-      var at = 0, JOIN = 2300, stop = null, soon = 0;   // at: the picture, along the movement; JOIN: milliseconds it takes
-      var show = function (i) {
-        if (i === shown) return;
-        var j = parts.n - 1 - i;   // i counts along the movement, j is the frame's number
-        if (j === 0 && first) parts.draw(first); else if (j === parts.n - 1 && last) parts.draw(last); else if (!parts.frame(j)) { if (last && shown < 0) parts.draw(last); return; }
-        shown = i;
+      var paint = function () {
+        var apart = at > .95 * WIDE && opens; inSec.classList.toggle('is-apart', apart);   // the part names show with the open view, once its picture is there
+        grow(1 - at / WIDE); if (trio.able) trio.to(at); inSec.classList.toggle('is-drawn', trio.able);   // (the drawing takes the picture's place as soon as it can: put up as the movement began, it cost Safari its first frames)
       };
-      var paint = function () { inSec.classList.toggle('is-apart', at < .05 * (parts.n - 1) && !!last); show(Math.round(at)); grow(at / (parts.n - 1)); };   // the part names show with the open view, once its picture is there
-      var set = function (e) { if (stop) stop(); stop = null; at = e * (parts.n - 1); shown = -1; paint(); };
-      parts.onframe = function () { if (!stop) { shown = -1; paint(); } };
+      var set = function (e) { if (stop) stop(); stop = null; at = WIDE * (1 - e); if (e && trio.lost) inRest.src = inCv.getAttribute('data-first'); paint(); };
+      trio.onready = trio.onback = function () { if (!stop) paint(); };
       shot.inside = { cell: inSec, pin: pin, first: function () { set(0); }, last: function () { set(1); }, size: function () { geo = null; paint(); }, plain: function () { set(1); },
-        steps: [function (over) { until(function () { return parts.here > parts.n / 3; }, 2500, function () { stop = play(JOIN, function (t) { t /= JOIN; at = (t < .5 ? 2 * t * t : 1 - 2 * (1 - t) * (1 - t)) * (parts.n - 1); paint(); }, function () { stop = null; over(); }); }); }],
-        load: function () { if (this.asked) return; this.asked = true; whenCalm(function () { parts.fetch().then(function () { shown = -1; paint(); }); }); } };
+        // It sets off with what it can start with; on a fast line all of it is there by then.
+        steps: [function (over) { until(function () { return trio.able || trio.lost; }, 4000, function () {
+          if (!trio.able) { set(1); return over(); }
+          stop = play(JOIN, function (t) { t /= JOIN; at = WIDE * (1 - (t < .5 ? 2 * t * t : 1 - 2 * (1 - t) * (1 - t))); paint(); }, function () { stop = null; over(); });
+        }); }],
+        load: function () { if (this.asked) return; this.asked = true; whenCalm(trio.fetch); } };
     }
   }
 

@@ -10,20 +10,23 @@ html = open(ROOT + 'src/home.html').read(); sets = {}; names = set()
 for tag in re.findall(r'<canvas[^>]*>', html):
     at = lambda k: (re.search(r'\b' + k + r'="([^"]*)"', tag) or [0, ''])[1]
     if not at('data-dir'): continue
+    keys = at('data-keys')
     first, soft, move, ext = int(at('data-from') or 0), int(at('data-soft') or 0), at('data-move'), at('data-ext') or 'webp'
     if move: sets[move] = json.load(open(ROOT + move.strip('/')))   # how it turns (lens_spin_move.py) goes into the page with the list
+    if keys.endswith('.json'): sets[keys] = json.load(open(ROOT + keys.strip('/')))   # how the lens comes apart (lens_parts.py): the same
     for kind in ('data-dir', 'data-dir-x', 'data-dir-s'):
         d = at(kind)
         if not d or d in sets: continue
         n = int(at('data-n-s') or at('data-n')) if kind == 'data-dir-s' else int(at('data-n')); order = [n - 1] if move else []; need = 0
-        if at('data-keys'): order, need = list(range(n)), n   # all of them are needed from the start (home.js: Solid)
+        if keys.endswith('.json'): order, need = sets[keys]['order'], sets[keys]['need']
+        elif keys: order, need = list(range(n)), n   # all of them are needed from the start (home.js: Solid)
         for step in (16, 8, 4, 2, 1):
             order += [i for i in range(first, n, step) if i not in order]
-            if step == (8 if move else 16) and not at('data-keys'): need = len(order)
+            if step == (8 if move else 16) and not keys: need = len(order)
         packs, now = [], []
         for k, i in enumerate(order):
             p = ROOT + (at('data-dir-s') if i < soft else d).strip('/') + '/%02d.%s' % (i, ext); b = open(p, 'rb').read()
-            if now and (k == need or sum(len(x[1]) for x in now) + len(b) > MOST and not at('data-keys')): packs.append(now); now = []
+            if now and (k == need or sum(len(x[1]) for x in now) + len(b) > MOST and not (keys and len(order) <= need)): packs.append(now); now = []
             now.append((i, b))
         packs.append(now); key = d.strip('/').split('/')[-1]; h = hashlib.sha1(b''.join(b for q in packs for _, b in q)).hexdigest()[:6]; rows = []
         for k, q in enumerate(packs):
